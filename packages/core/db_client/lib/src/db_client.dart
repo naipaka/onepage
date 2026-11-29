@@ -167,6 +167,23 @@ class DbClient extends _$DbClient {
     return query.get();
   }
 
+  /// Returns the diary entries of [ids] whose content contains [searchTerm],
+  /// matching it as [searchDiaries] does.
+  ///
+  /// Returns the entries in no particular order.
+  Future<List<DiaryEntry>> searchDiariesByIdIn({
+    required Iterable<int> ids,
+    required String searchTerm,
+  }) {
+    final query = select(diaries)
+      ..where(
+        (tbl) =>
+            tbl.id.isIn(ids) &
+            tbl.content.lower().contains(searchTerm.toLowerCase()),
+      );
+    return query.get();
+  }
+
   /// Counts unique days with diary entries containing non-empty content within
   /// a date range.
   ///
