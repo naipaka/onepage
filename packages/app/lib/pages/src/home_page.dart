@@ -745,7 +745,7 @@ class _SearchFailedView extends ConsumerWidget {
           textAlign: TextAlign.center,
         ),
         const Gap(16),
-        HapticFilledButton(
+        HapticTextButton(
           onPressed: () {
             ref.invalidate(diarySearchProvider);
           },
@@ -823,7 +823,7 @@ class _LoadMoreFailedItem extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const Gap(8),
-        HapticFilledButton(onPressed: onRetry, child: Text(t.retry)),
+        HapticTextButton(onPressed: onRetry, child: Text(t.retry)),
       ],
     );
   }
