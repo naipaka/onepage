@@ -16,7 +16,6 @@ import 'package:photo_client/photo_client.dart';
 import 'package:provider_utils/provider_utils.dart';
 import 'package:scroll_calendar/scroll_calendar.dart';
 import 'package:theme/theme.dart';
-import 'package:utils/utils.dart';
 import 'package:widgets/widgets.dart';
 
 import '../../adapters/adapters.dart';
@@ -542,50 +541,16 @@ class _SearchDiaryDialog extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final searchState = ref.watch(diarySearchProvider);
+    final searchTerm = ref.watch(diarySearchTermProvider);
+    final searchTermNotifier = ref.watch(diarySearchTermProvider.notifier);
 
-    final searchController = useTextEditingController();
+    final searchController = useTextEditingController(text: searchTerm);
     final searchFocusNode = useFocusNode();
-    final isSearching = useState(false);
-
-    // Debounce instance.
-    final debounce = useMemoized(
-      () => Debounce(delay: const Duration(seconds: 1)),
-    );
 
     useEffect(() {
-      // Set the previous search term as the initial value.
-      searchController.text = searchState.searchTerm;
       searchFocusNode.requestFocus();
-      return debounce.dispose;
+      return null;
     }, []);
-
-    Future<void> performSearch() async {
-      final trimmedText = searchController.text.trim();
-      if (trimmedText.isEmpty || trimmedText.length < 2) {
-        // Clear search results if empty or less than 2 characters.
-        isSearching.value = false;
-        ref.read(diarySearchProvider.notifier).clear();
-      } else {
-        isSearching.value = true;
-        await ref.read(diarySearchProvider.notifier).search(trimmedText);
-        isSearching.value = false;
-      }
-    }
-
-    void onTextChanged(String value) {
-      // Execute debounced search (search after 1 second).
-      final trimmedValue = value.trim();
-      if (trimmedValue.isEmpty || trimmedValue.length < 2) {
-        // Clear immediately if empty or less than 2 characters.
-        debounce.dispose();
-        isSearching.value = false;
-        ref.read(diarySearchProvider.notifier).clear();
-      } else {
-        isSearching.value = true;
-        debounce(performSearch);
-      }
-    }
 
     return Dialog(
       child: Container(
@@ -597,15 +562,10 @@ class _SearchDiaryDialog extends HookConsumerWidget {
             _SearchBar(
               controller: searchController,
               focusNode: searchFocusNode,
-              onChanged: onTextChanged,
-              onSubmitted: () async {
-                debounce.dispose();
-                await performSearch();
-              },
-              isSearching: isSearching.value,
+              onChanged: searchTermNotifier.set,
             ),
             const Gap(16),
-            Flexible(child: _SearchResults(searchState: searchState)),
+            const Flexible(child: _SearchResultsView()),
           ],
         ),
       ),
@@ -613,24 +573,23 @@ class _SearchDiaryDialog extends HookConsumerWidget {
   }
 }
 
-class _SearchBar extends HookWidget {
+class _SearchBar extends HookConsumerWidget {
   const new({
     required this.controller,
     required this.focusNode,
     required this.onChanged,
-    required this.onSubmitted,
-    required this.isSearching,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final void Function(String) onChanged;
-  final void Function() onSubmitted;
-  final bool isSearching;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = context.colorScheme;
+    final isSearching = ref.watch(
+      diarySearchProvider.select((search) => search.isLoading),
+    );
     final hasText = useListenableSelector(
       controller,
       () => controller.text.isNotEmpty,
@@ -668,7 +627,6 @@ class _SearchBar extends HookWidget {
               ),
               textInputAction: TextInputAction.search,
               onChanged: onChanged,
-              onSubmitted: (_) => onSubmitted(),
             ),
           ),
           if (isSearching) ...[
@@ -708,65 +666,165 @@ class _SearchBar extends HookWidget {
   }
 }
 
-class _SearchResults extends ConsumerWidget {
-  const new({required this.searchState});
-
-  final SearchResult searchState;
+class _SearchResultsView extends ConsumerWidget {
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.watch(diarySearchProvider.notifier);
+    final asyncResult = ref.watch(diarySearchProvider);
 
-    if (searchState.searchTerm.isEmpty) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.search,
-            size: 64,
-            color: context.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 16),
-          BodyLargeText(
-            context.t.search.placeholder,
-            color: context.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-          ),
-        ],
-      );
-    }
+    // While a new term is searched for, the value is the result of the
+    // previous term.
+    return switch (asyncResult.value) {
+      _ when asyncResult is AsyncError => const Padding(
+        padding: EdgeInsets.all(16),
+        child: _SearchFailedView(),
+      ),
+      null || SearchResult(searchTerm: '') => const _SearchPlaceholder(),
+      SearchResult(diaries: []) => const Padding(
+        padding: EdgeInsets.all(16),
+        child: _NoSearchResultsView(),
+      ),
+      final result => _SearchResultListView(
+        // A new term shows its results from the top.
+        key: ValueKey(result.searchTerm),
+        result: result,
+      ),
+    };
+  }
+}
 
-    if (searchState.diaries.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(16),
-        child: BodyLargeText(
-          context.t.search.noResults,
-          color: context.colorScheme.onSurfaceVariant,
+class _SearchPlaceholder extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.search,
+          size: 64,
+          color: context.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
         ),
-      );
+        const SizedBox(height: 16),
+        BodyLargeText(
+          context.t.search.placeholder,
+          color: context.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+        ),
+      ],
+    );
+  }
+}
+
+class _NoSearchResultsView extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return BodyLargeText(
+      context.t.search.noResults,
+      color: context.colorScheme.onSurfaceVariant,
+    );
+  }
+}
+
+class _SearchFailedView extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.search;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        BodyLargeText(
+          t.failed,
+          color: context.colorScheme.onSurfaceVariant,
+          textAlign: TextAlign.center,
+        ),
+        const Gap(16),
+        HapticFilledButton(
+          onPressed: () {
+            ref.invalidate(diarySearchProvider);
+          },
+          child: Text(t.retry),
+        ),
+      ],
+    );
+  }
+}
+
+class _SearchResultListView extends HookConsumerWidget {
+  const new({required this.result, super.key});
+
+  final SearchResult result;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tracker = ref.watch(trackerProvider);
+    final notifier = ref.watch(diarySearchProvider.notifier);
+    final loadMoreFailed = useState(false);
+
+    Future<void> loadMore() async {
+      loadMoreFailed.value = false;
+      try {
+        await notifier.loadMore();
+      } on Object catch (e, stackTrace) {
+        unawaited(tracker.recordError(e, stackTrace));
+        if (context.mounted) {
+          loadMoreFailed.value = true;
+        }
+      }
     }
 
     return ScrollEndReachedListener(
-      onEndReached: searchState.hasMore ? notifier.loadMore : null,
+      onEndReached: result.hasMore && !loadMoreFailed.value ? loadMore : null,
       child: ListView.separated(
         shrinkWrap: true,
-        itemCount: searchState.diaries.length + (searchState.hasMore ? 1 : 0),
+        itemCount: result.diaries.length + (result.hasMore ? 1 : 0),
         separatorBuilder: (context, index) => const Gap(8),
         itemBuilder: (context, index) {
-          if (index == searchState.diaries.length) {
-            return const _LoadingMoreItem();
+          if (index == result.diaries.length) {
+            return switch (loadMoreFailed.value) {
+              true => _LoadMoreFailedItem(onRetry: loadMore),
+              false => const _LoadingMoreItem(),
+            };
           }
 
-          final diary = searchState.diaries[index];
+          final diary = result.diaries[index];
           return _SearchResultTile(
             diary: diary,
-            searchTerm: searchState.searchTerm,
+            searchTerm: result.searchTerm,
             onTap: () {
               Navigator.of(context).pop(diary.date);
             },
           );
         },
       ),
+    );
+  }
+}
+
+class _LoadMoreFailedItem extends StatelessWidget {
+  const new({required this.onRetry});
+
+  final void Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.search;
+    return Column(
+      children: [
+        BodyMediumText(
+          t.loadMoreFailed,
+          color: context.colorScheme.onSurfaceVariant,
+          textAlign: TextAlign.center,
+        ),
+        const Gap(8),
+        HapticFilledButton(onPressed: onRetry, child: Text(t.retry)),
+      ],
     );
   }
 }

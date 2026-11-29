@@ -287,6 +287,15 @@ class Translations$search$en {
 
 	/// en: 'No search results found'
 	String get noResults => 'No search results found';
+
+	/// en: 'Couldn't search the diaries'
+	String get failed => 'Couldn\'t search the diaries';
+
+	/// en: 'Couldn't load more results'
+	String get loadMoreFailed => 'Couldn\'t load more results';
+
+	/// en: 'Retry'
+	String get retry => 'Retry';
 }
 
 // Path: notification
@@ -711,6 +720,9 @@ extension on Translations {
 			'search.searchHint' => 'Enter search keyword',
 			'search.placeholder' => 'Search results will appear here',
 			'search.noResults' => 'No search results found',
+			'search.failed' => 'Couldn\'t search the diaries',
+			'search.loadMoreFailed' => 'Couldn\'t load more results',
+			'search.retry' => 'Retry',
 			'notification.title' => 'Notifications',
 			'notification.timePickerConfirm' => 'OK',
 			'notification.addTime' => 'Add time',

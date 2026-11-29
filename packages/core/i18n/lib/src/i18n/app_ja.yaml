@@ -103,6 +103,9 @@ search:
   searchHint: "検索キーワードを入力"
   placeholder: "検索結果がここに表示されます"
   noResults: "検索結果がありません"
+  failed: "日記を検索できませんでした"
+  loadMoreFailed: "続きを読み込めませんでした"
+  retry: "再試行"
 notification:
   title: "Notifications"
   timePickerConfirm: "決定"
