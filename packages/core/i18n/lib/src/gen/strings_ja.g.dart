@@ -175,6 +175,9 @@ class _Translations$search$ja implements Translations$search$en {
 	@override String get searchHint => '検索キーワードを入力';
 	@override String get placeholder => '検索結果がここに表示されます';
 	@override String get noResults => '検索結果がありません';
+	@override String get failed => '日記を検索できませんでした';
+	@override String get loadMoreFailed => '続きを読み込めませんでした';
+	@override String get retry => '再試行';
 }
 
 // Path: notification
@@ -482,6 +485,9 @@ extension on TranslationsJa {
 			'search.searchHint' => '検索キーワードを入力',
 			'search.placeholder' => '検索結果がここに表示されます',
 			'search.noResults' => '検索結果がありません',
+			'search.failed' => '日記を検索できませんでした',
+			'search.loadMoreFailed' => '続きを読み込めませんでした',
+			'search.retry' => '再試行',
 			'notification.title' => 'Notifications',
 			'notification.timePickerConfirm' => '決定',
 			'notification.addTime' => '時間を追加',

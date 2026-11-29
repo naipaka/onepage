@@ -4,6 +4,8 @@ import 'package:async/async.dart';
 import 'package:clock/clock.dart';
 import 'package:db_client/db_client.dart';
 import 'package:diary/diary.dart';
+import 'package:flutter/foundation.dart';
+import 'package:provider_utils/provider_utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:scroll_calendar/scroll_calendar.dart';
 
@@ -209,69 +211,193 @@ class CachedDiaries extends _$CachedDiaries {
   }
 }
 
-/// Type definition for search result with pagination information.
-typedef SearchResult = ({
-  List<DiaryEntry> diaries,
-  bool hasMore,
-  String searchTerm,
-});
+/// The loaded results of a diary search.
+@immutable
+class SearchResult {
+  /// Creates the result of a search for [searchTerm].
+  const new({
+    required this.diaries,
+    required this.hasMore,
+    required this.searchTerm,
+  });
 
-/// Provides search functionality for diary entries.
-@Riverpod(keepAlive: true)
-class DiarySearch extends _$DiarySearch {
-  static const int _pageSize = 20;
+  /// Creates a result with no entries and no term.
+  const new empty() : diaries = const [], hasMore = false, searchTerm = '';
+
+  /// The loaded diary entries, from the newest one.
+  final List<DiaryEntry> diaries;
+
+  /// Whether more entries are left to load.
+  final bool hasMore;
+
+  /// The term that the entries contain.
+  final String searchTerm;
+
+  /// Creates a copy of this [SearchResult] with the given fields replaced
+  /// with new values.
+  SearchResult copyWith({
+    List<DiaryEntry>? diaries,
+    bool? hasMore,
+    String? searchTerm,
+  }) {
+    return SearchResult(
+      diaries: diaries ?? this.diaries,
+      hasMore: hasMore ?? this.hasMore,
+      searchTerm: searchTerm ?? this.searchTerm,
+    );
+  }
 
   @override
-  SearchResult build() {
-    return (diaries: [], hasMore: false, searchTerm: '');
-  }
-
-  /// Searches diary entries with the given search term.
-  ///
-  /// If [isLoadMore] is true, it appends results to existing ones.
-  /// Otherwise, it replaces the current results.
-  Future<void> search(String searchTerm, {bool isLoadMore = false}) async {
-    if (searchTerm.trim().isEmpty) {
-      state = (diaries: [], hasMore: false, searchTerm: '');
-      return;
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
     }
 
-    final diaryQuery = ref.read(diaryQueryProvider);
-    final currentState = state;
-    final offset = isLoadMore ? currentState.diaries.length : 0;
-
-    final results = await diaryQuery.searchDiaries(
-      searchTerm: searchTerm.trim(),
-      limit: _pageSize,
-      offset: offset,
-    );
-
-    final hasMore = results.length == _pageSize;
-    final diaries = isLoadMore
-        ? [...currentState.diaries, ...results]
-        : results;
-
-    state = (
-      diaries: diaries,
-      hasMore: hasMore,
-      searchTerm: searchTerm.trim(),
-    );
+    return other is SearchResult &&
+        listEquals(other.diaries, diaries) &&
+        other.hasMore == hasMore &&
+        other.searchTerm == searchTerm;
   }
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(diaries), hasMore, searchTerm);
+
+  @override
+  String toString() =>
+      'SearchResult(diaries: $diaries, hasMore: $hasMore, '
+      'searchTerm: $searchTerm)';
+}
+
+/// The term typed to search the diaries, kept to show it again when the
+/// search is opened again.
+@Riverpod(keepAlive: true)
+class DiarySearchTerm extends _$DiarySearchTerm {
+  @override
+  String build() => '';
+
+  /// Keeps the typed [searchTerm], without its surrounding spaces.
+  void set(String searchTerm) => state = searchTerm.trim();
+}
+
+/// Provides the search results of [diarySearchTermProvider], from the newest
+/// diary.
+///
+/// Searches after the term stops changing for a second, and has no results
+/// for a term shorter than 2 characters. Loads the next pages with
+/// [loadMore], and follows the changes made to the diaries of
+/// [cachedDiariesProvider].
+@riverpod
+class DiarySearch extends _$DiarySearch {
+  static const int _pageSize = 20;
+  static const int _minSearchTermLength = 2;
+  static const Duration _debounceDelay = Duration(seconds: 1);
+
+  DiaryQuery get _diaryQuery => ref.read(diaryQueryProvider);
 
   /// Runs one load at a time, so that calls during a load wait for it
   /// instead of loading the same results again.
   final _loadMore = AsyncCache<void>.ephemeral();
 
-  /// Loads more search results for the current search term.
-  Future<void> loadMore() => _loadMore.fetch(() async {
-    final currentState = state;
-    if (currentState.hasMore && currentState.searchTerm.isNotEmpty) {
-      await search(currentState.searchTerm, isLoadMore: true);
+  @override
+  Future<SearchResult> build() async {
+    final searchTerm = ref.watch(diarySearchTermProvider);
+    final diaryQuery = ref.watch(diaryQueryProvider);
+
+    ref.listen(cachedDiariesProvider, (previous, next) {
+      final before = previous?.value?.diaries;
+      final after = next.value?.diaries;
+      if (before == null || after == null) {
+        return;
+      }
+      final ids = _findChangedIds(before, after);
+      if (ids.isNotEmpty) {
+        unawaited(_syncWithChangedDiaries(ids));
+      }
+    });
+
+    if (searchTerm.length < _minSearchTermLength) {
+      return const SearchResult.empty();
     }
+    await ref.debounce(_debounceDelay);
+    if (!ref.mounted) {
+      // The build of the newer term gives the results.
+      return const SearchResult.empty();
+    }
+    final diaries = await diaryQuery.searchDiaries(
+      searchTerm: searchTerm,
+      limit: _pageSize,
+      offset: 0,
+    );
+    return SearchResult(
+      diaries: diaries,
+      hasMore: diaries.length == _pageSize,
+      searchTerm: searchTerm,
+    );
+  }
+
+  /// Loads the next page of the results.
+  ///
+  /// Throws the error of a failed load, leaving the loaded results as they
+  /// are.
+  Future<void> loadMore() => _loadMore.fetch(() async {
+    final current = state;
+    final loaded = current.value;
+    if (current.isLoading || loaded == null || !loaded.hasMore) {
+      return;
+    }
+    final diaries = await _diaryQuery.searchDiaries(
+      searchTerm: loaded.searchTerm,
+      limit: _pageSize,
+      offset: loaded.diaries.length,
+    );
+    if (!ref.mounted) {
+      return;
+    }
+    final latest = state.requireValue;
+    final latestIds = {for (final diary in latest.diaries) diary.id};
+    state = AsyncData(
+      latest.copyWith(
+        diaries: [
+          ...latest.diaries,
+          ...diaries.where((diary) => !latestIds.contains(diary.id)),
+        ],
+        hasMore: diaries.length == _pageSize,
+      ),
+    );
   });
 
-  /// Clears the search results.
-  void clear() {
-    state = (diaries: [], hasMore: false, searchTerm: '');
+  /// Returns the IDs of the entries in [after] that differ from [before].
+  List<int> _findChangedIds(List<Diary> before, List<Diary> after) {
+    final entries = {for (final diary in before) diary.entry.id: diary.entry};
+    return [
+      for (final diary in after)
+        if (entries[diary.entry.id] != diary.entry) diary.entry.id,
+    ];
+  }
+
+  /// Replaces the loaded entries of [ids] with the ones that contain the term
+  /// now, leaving out the ones older than the loaded entries.
+  Future<void> _syncWithChangedDiaries(List<int> ids) async {
+    final current = state;
+    final loaded = current.value;
+    if (current.isLoading || loaded == null || loaded.searchTerm.isEmpty) {
+      return;
+    }
+    final matched = await _diaryQuery.searchDiariesByIdIn(
+      ids: ids,
+      searchTerm: loaded.searchTerm,
+    );
+    if (!ref.mounted) {
+      return;
+    }
+    final latest = state.requireValue;
+    final oldestDate = latest.hasMore ? latest.diaries.last.date : null;
+    final diaries = [
+      ...latest.diaries.where((diary) => !ids.contains(diary.id)),
+      ...matched.where(
+        (diary) => oldestDate == null || !diary.date.isBefore(oldestDate),
+      ),
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    state = AsyncData(latest.copyWith(diaries: diaries));
   }
 }

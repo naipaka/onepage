@@ -106,6 +106,9 @@ search:
   searchHint: "Enter search keyword"
   placeholder: "Search results will appear here"
   noResults: "No search results found"
+  failed: "Couldn't search the diaries"
+  loadMoreFailed: "Couldn't load more results"
+  retry: "Retry"
 notification:
   title: "Notifications"
   timePickerConfirm: "OK"

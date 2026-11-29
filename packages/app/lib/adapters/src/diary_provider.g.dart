@@ -312,22 +312,102 @@ abstract class _$CachedDiaries extends $AsyncNotifier<DiariesWithDates> {
   }
 }
 
-/// Provides search functionality for diary entries.
+/// The term typed to search the diaries, kept to show it again when the
+/// search is opened again.
+
+@ProviderFor(DiarySearchTerm)
+final diarySearchTermProvider = DiarySearchTermProvider._();
+
+/// The term typed to search the diaries, kept to show it again when the
+/// search is opened again.
+final class DiarySearchTermProvider
+    extends $NotifierProvider<DiarySearchTerm, String> {
+  /// The term typed to search the diaries, kept to show it again when the
+  /// search is opened again.
+  DiarySearchTermProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'diarySearchTermProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$diarySearchTermHash();
+
+  @$internal
+  @override
+  DiarySearchTerm create() => DiarySearchTerm();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$diarySearchTermHash() => r'7923b128f678e855b1cc63bd51f4a77f5941cd6d';
+
+/// The term typed to search the diaries, kept to show it again when the
+/// search is opened again.
+
+abstract class _$DiarySearchTerm extends $Notifier<String> {
+  String build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String, String>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Provides the search results of [diarySearchTermProvider], from the newest
+/// diary.
+///
+/// Searches after the term stops changing for a second, and has no results
+/// for a term shorter than 2 characters. Loads the next pages with
+/// [loadMore], and follows the changes made to the diaries of
+/// [cachedDiariesProvider].
 
 @ProviderFor(DiarySearch)
 final diarySearchProvider = DiarySearchProvider._();
 
-/// Provides search functionality for diary entries.
+/// Provides the search results of [diarySearchTermProvider], from the newest
+/// diary.
+///
+/// Searches after the term stops changing for a second, and has no results
+/// for a term shorter than 2 characters. Loads the next pages with
+/// [loadMore], and follows the changes made to the diaries of
+/// [cachedDiariesProvider].
 final class DiarySearchProvider
-    extends $NotifierProvider<DiarySearch, SearchResult> {
-  /// Provides search functionality for diary entries.
+    extends $AsyncNotifierProvider<DiarySearch, SearchResult> {
+  /// Provides the search results of [diarySearchTermProvider], from the newest
+  /// diary.
+  ///
+  /// Searches after the term stops changing for a second, and has no results
+  /// for a term shorter than 2 characters. Loads the next pages with
+  /// [loadMore], and follows the changes made to the diaries of
+  /// [cachedDiariesProvider].
   DiarySearchProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'diarySearchProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -338,31 +418,29 @@ final class DiarySearchProvider
   @$internal
   @override
   DiarySearch create() => DiarySearch();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(SearchResult value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<SearchResult>(value),
-    );
-  }
 }
 
-String _$diarySearchHash() => r'3d54c125b7c06c36894bd659c57f63f9a7c6a27f';
+String _$diarySearchHash() => r'd7ca7a6e3782f16b134191defdbceebfcf853932';
 
-/// Provides search functionality for diary entries.
+/// Provides the search results of [diarySearchTermProvider], from the newest
+/// diary.
+///
+/// Searches after the term stops changing for a second, and has no results
+/// for a term shorter than 2 characters. Loads the next pages with
+/// [loadMore], and follows the changes made to the diaries of
+/// [cachedDiariesProvider].
 
-abstract class _$DiarySearch extends $Notifier<SearchResult> {
-  SearchResult build();
+abstract class _$DiarySearch extends $AsyncNotifier<SearchResult> {
+  FutureOr<SearchResult> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<SearchResult, SearchResult>;
+    final ref = this.ref as $Ref<AsyncValue<SearchResult>, SearchResult>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<SearchResult, SearchResult>,
-              SearchResult,
+              AnyNotifier<AsyncValue<SearchResult>, SearchResult>,
+              AsyncValue<SearchResult>,
               Object?,
               Object?
             >;

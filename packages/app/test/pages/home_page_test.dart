@@ -276,7 +276,8 @@ void main() {
         await pumpFrames(tester);
         await pumpFrames(tester);
         final container = ProviderScope.containerOf(tester.element(field));
-        int loadedCount() => container.read(diarySearchProvider).diaries.length;
+        int loadedCount() =>
+            container.read(diarySearchProvider).requireValue.diaries.length;
         expect(loadedCount(), 20);
 
         final position = tester
@@ -310,6 +311,47 @@ void main() {
           ),
           findsNothing,
         );
+      });
+
+      testWidgets('shows the last term from the top when opened again', (
+        tester,
+      ) async {
+        ScrollPosition resultsPosition() => tester
+            .state<ScrollableState>(
+              find.descendant(
+                of: find.descendant(
+                  of: find.byType(Dialog),
+                  matching: find.byType(ListView),
+                ),
+                matching: find.byType(Scrollable),
+              ),
+            )
+            .position;
+
+        await pumpHome(tester);
+        await tester.tap(find.byIcon(Icons.search).first);
+        await pumpFrames(tester);
+        await tester.enterText(field, 'cafe');
+        // Waits for the search after typing stops.
+        await pumpFrames(tester);
+        await pumpFrames(tester);
+        resultsPosition().jumpTo(resultsPosition().maxScrollExtent);
+        await pumpFrames(tester);
+
+        Navigator.of(tester.element(field)).pop();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.search).first);
+        await pumpFrames(tester);
+        // Waits for the search of the term again.
+        await pumpFrames(tester);
+
+        final container = ProviderScope.containerOf(tester.element(field));
+        expect(tester.widget<TextField>(field).controller?.text, 'cafe');
+        expect(
+          container.read(diarySearchProvider).requireValue.diaries,
+          hasLength(20),
+        );
+        expect(resultsPosition().pixels, 0);
       });
     });
 

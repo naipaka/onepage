@@ -124,6 +124,24 @@ class _LoadingMoreSearch extends DiarySearch {
   Future<void> loadMore() => Completer<void>().future;
 }
 
+/// A search that fails for every term.
+class _FailingSearch extends DiarySearch {
+  @override
+  Future<SearchResult> build() async {
+    final searchTerm = ref.watch(diarySearchTermProvider);
+    if (searchTerm.isEmpty) {
+      return const SearchResult.empty();
+    }
+    throw Exception('failed');
+  }
+}
+
+/// A search whose next page fails to load.
+class _FailingLoadMoreSearch extends DiarySearch {
+  @override
+  Future<void> loadMore() => Future.error(Exception('failed'));
+}
+
 void main() {
   group('HomePage Golden Tests', () {
     Future<void> expectGoldenMatches(
@@ -329,6 +347,8 @@ void main() {
             await tester.pump(const Duration(milliseconds: 500));
           },
         );
+        // Lets the waiting search end before the test ends.
+        await tester.pump(const Duration(seconds: 1));
       });
 
       testWidgets('renders the search results loading more with '
@@ -337,7 +357,9 @@ void main() {
           tester,
           'home_page_search_results',
           variant: variant,
-          overrides: [diarySearchProvider.overrideWith(_LoadingMoreSearch.new)],
+          overrides: [
+            diarySearchProvider.overrideWith(_LoadingMoreSearch.new),
+          ],
           act: (tester, texts) async {
             await search(tester, texts.found);
             final position = tester
@@ -355,6 +377,50 @@ void main() {
             // The loading indicator keeps moving, so the frames never settle.
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 500));
+          },
+        );
+      });
+
+      testWidgets('renders a failed search with ${variant.suffix}', (
+        tester,
+      ) async {
+        await expectGoldenMatches(
+          tester,
+          'home_page_search_failed',
+          variant: variant,
+          overrides: [
+            diarySearchProvider.overrideWith(_FailingSearch.new),
+          ],
+          act: (tester, texts) => search(tester, texts.found),
+        );
+      });
+
+      testWidgets('renders a failed load of more search results with '
+          '${variant.suffix}', (tester) async {
+        await expectGoldenMatches(
+          tester,
+          'home_page_search_load_more_failed',
+          variant: variant,
+          overrides: [
+            diarySearchProvider.overrideWith(_FailingLoadMoreSearch.new),
+          ],
+          act: (tester, texts) async {
+            await search(tester, texts.found);
+            final position = tester
+                .state<ScrollableState>(
+                  find.descendant(
+                    of: find.descendant(
+                      of: find.byType(Dialog),
+                      matching: find.byType(ListView),
+                    ),
+                    matching: find.byType(Scrollable),
+                  ),
+                )
+                .position;
+            position.jumpTo(position.maxScrollExtent);
+            await tester.pump();
+            position.jumpTo(position.maxScrollExtent);
+            await tester.pump(const Duration(seconds: 1));
           },
         );
       });

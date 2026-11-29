@@ -92,6 +92,15 @@ void main() {
 
         expect(diaries, isEmpty);
       });
+
+      test('searchDiariesByIdIn returns the matches among the IDs', () async {
+        final diaries = await diaryQuery.searchDiariesByIdIn(
+          ids: [newer.id],
+          searchTerm: 'tokyo',
+        );
+
+        expect(diaries, [newer]);
+      });
     });
 
     test('countUniqueDaysWithContentInRange counts the written days', () async {

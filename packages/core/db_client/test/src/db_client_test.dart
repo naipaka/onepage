@@ -404,6 +404,26 @@ void main() {
         expect(secondPage[1].content, 'Test diary 3');
       });
 
+      test('searchDiariesByIdIn matches only the diaries of the IDs', () async {
+        final now = clock.now();
+        final tokyo = await dbClient.insertDiary(
+          content: 'Today I went to Tokyo',
+          date: now.subtract(const Duration(days: 2)),
+        );
+        final osaka = await dbClient.insertDiary(
+          content: 'Yesterday I visited Osaka',
+          date: now.subtract(const Duration(days: 1)),
+        );
+        await dbClient.insertDiary(content: 'I love TOKYO', date: now);
+
+        final searchResults = await dbClient.searchDiariesByIdIn(
+          ids: [tokyo.id, osaka.id],
+          searchTerm: 'tokyo',
+        );
+
+        expect(searchResults, [tokyo]);
+      });
+
       test('should return empty list when no matches found', () async {
         final now = clock.now();
 

@@ -50,6 +50,15 @@ class DiaryQuery {
     );
   }
 
+  /// Returns the diaries of [ids] whose content contains [searchTerm], in no
+  /// particular order.
+  Future<List<DiaryEntry>> searchDiariesByIdIn({
+    required Iterable<int> ids,
+    required String searchTerm,
+  }) async {
+    return dbClient.searchDiariesByIdIn(ids: ids, searchTerm: searchTerm);
+  }
+
   /// Counts unique days with diary entries containing non-empty content within
   /// a date range.
   ///
