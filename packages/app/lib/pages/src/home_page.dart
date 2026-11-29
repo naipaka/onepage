@@ -543,9 +543,6 @@ class _SearchDiaryDialog extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final searchTerm = ref.watch(diarySearchTermProvider);
     final searchTermNotifier = ref.watch(diarySearchTermProvider.notifier);
-    final recentSearchTermsNotifier = ref.watch(
-      recentDiarySearchTermsProvider.notifier,
-    );
 
     final searchController = useTextEditingController(text: searchTerm);
     final hasText = useListenableSelector(
@@ -567,13 +564,6 @@ class _SearchDiaryDialog extends HookConsumerWidget {
       searchTermNotifier.set(term);
     }
 
-    Future<void> saveSubmittedTerm() async {
-      final term = searchController.text.trim();
-      if (term.length >= DiarySearch.minSearchTermLength) {
-        await recentSearchTermsNotifier.add(term);
-      }
-    }
-
     return Dialog(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
@@ -585,7 +575,6 @@ class _SearchDiaryDialog extends HookConsumerWidget {
               controller: searchController,
               focusNode: searchFocusNode,
               onChanged: searchTermNotifier.set,
-              onSubmitted: saveSubmittedTerm,
             ),
             const Gap(16),
             Flexible(
@@ -606,13 +595,11 @@ class _SearchBar extends HookConsumerWidget {
     required this.controller,
     required this.focusNode,
     required this.onChanged,
-    required this.onSubmitted,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final void Function(String) onChanged;
-  final void Function() onSubmitted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -657,7 +644,6 @@ class _SearchBar extends HookConsumerWidget {
               ),
               textInputAction: TextInputAction.search,
               onChanged: onChanged,
-              onSubmitted: (_) => onSubmitted(),
             ),
           ),
           if (isSearching) ...[

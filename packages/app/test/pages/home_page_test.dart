@@ -395,18 +395,6 @@ void main() {
         expect(prefsClient.recentDiarySearchTerms, ['cafe']);
       });
 
-      testWidgets('saves the submitted term as a recent term', (tester) async {
-        await pumpHome(tester);
-        await openSearch(tester);
-        await tester.enterText(field, 'cafe');
-
-        await tester.testTextInput.receiveAction(TextInputAction.search);
-        await pumpFrames(tester);
-        await pumpFrames(tester);
-
-        expect(prefsClient.recentDiarySearchTerms, ['cafe']);
-      });
-
       testWidgets('searches a recent term when it is tapped', (tester) async {
         prefsClient = createPrefsClient(recentDiarySearchTerms: ['cafe']);
         await pumpHome(tester);
