@@ -469,6 +469,69 @@ void main() {
         expect(searchResults.length, 1);
         expect(searchResults[0].content, 'Programming is fun');
       });
+
+      test(r'matches %, _ and \ in the term only as themselves', () async {
+        final now = clock.now();
+
+        await dbClient.insertDiary(content: '100% sure', date: now);
+        await dbClient.insertDiary(
+          content: '1000 times',
+          date: now.subtract(const Duration(days: 1)),
+        );
+        await dbClient.insertDiary(
+          content: 'snake_case',
+          date: now.subtract(const Duration(days: 2)),
+        );
+        await dbClient.insertDiary(
+          content: 'snakeXcase',
+          date: now.subtract(const Duration(days: 3)),
+        );
+        await dbClient.insertDiary(
+          content: r'C:\temp',
+          date: now.subtract(const Duration(days: 4)),
+        );
+
+        final percent = await dbClient.searchDiaries(searchTerm: '100%');
+        final underscore = await dbClient.searchDiaries(searchTerm: 'e_c');
+        final backslash = await dbClient.searchDiaries(searchTerm: r':\t');
+
+        expect(percent.map((d) => d.content), ['100% sure']);
+        expect(underscore.map((d) => d.content), ['snake_case']);
+        expect(backslash.map((d) => d.content), [r'C:\temp']);
+      });
+
+      test('matches characters other than ASCII letters as they are', () async {
+        final now = clock.now();
+
+        await dbClient.insertDiary(content: 'Æble', date: now);
+        await dbClient.insertDiary(
+          content: 'æble',
+          date: now.subtract(const Duration(days: 1)),
+        );
+
+        final searchResults = await dbClient.searchDiaries(searchTerm: 'Æb');
+
+        expect(searchResults.map((d) => d.content), ['Æble']);
+      });
+
+      test('searchDiariesByIdIn matches % only as itself', () async {
+        final now = clock.now();
+        final percent = await dbClient.insertDiary(
+          content: '100% sure',
+          date: now,
+        );
+        final other = await dbClient.insertDiary(
+          content: '1000 times',
+          date: now.subtract(const Duration(days: 1)),
+        );
+
+        final searchResults = await dbClient.searchDiariesByIdIn(
+          ids: [percent.id, other.id],
+          searchTerm: '100%',
+        );
+
+        expect(searchResults, [percent]);
+      });
     });
 
     group('countUniqueDaysWithContentInRange', () {
