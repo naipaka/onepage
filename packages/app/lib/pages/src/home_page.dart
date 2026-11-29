@@ -545,12 +545,24 @@ class _SearchDiaryDialog extends HookConsumerWidget {
     final searchTermNotifier = ref.watch(diarySearchTermProvider.notifier);
 
     final searchController = useTextEditingController(text: searchTerm);
+    final hasText = useListenableSelector(
+      searchController,
+      () => searchController.text.trim().isNotEmpty,
+    );
     final searchFocusNode = useFocusNode();
 
     useEffect(() {
       searchFocusNode.requestFocus();
       return null;
     }, []);
+
+    void searchRecentTerm(String term) {
+      searchController.value = TextEditingValue(
+        text: term,
+        selection: TextSelection.collapsed(offset: term.length),
+      );
+      searchTermNotifier.set(term);
+    }
 
     return Dialog(
       child: Container(
@@ -565,7 +577,12 @@ class _SearchDiaryDialog extends HookConsumerWidget {
               onChanged: searchTermNotifier.set,
             ),
             const Gap(16),
-            const Flexible(child: _SearchResultsView()),
+            Flexible(
+              child: switch (hasText) {
+                true => const _SearchResultsView(),
+                false => _RecentSearchTermsView(onSelected: searchRecentTerm),
+              },
+            ),
           ],
         ),
       ),
@@ -718,6 +735,71 @@ class _SearchPlaceholder extends StatelessWidget {
   }
 }
 
+class _RecentSearchTermsView extends ConsumerWidget {
+  const new({required this.onSelected});
+
+  final void Function(String term) onSelected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.search;
+    final colorScheme = context.colorScheme;
+    final terms = ref.watch(recentDiarySearchTermsProvider);
+    final notifier = ref.watch(recentDiarySearchTermsProvider.notifier);
+
+    if (terms.isEmpty) {
+      return const _SearchPlaceholder();
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TitleSmallText(
+                t.recentTitle,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            HapticTextButton(
+              onPressed: notifier.clear,
+              child: Text(t.clearRecent),
+            ),
+          ],
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                for (final term in terms)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.history,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    title: BodyLargeText(term, maxLines: 1),
+                    trailing: IconButton(
+                      tooltip: t.removeRecent,
+                      onPressed: () => notifier.remove(term),
+                      icon: Icon(
+                        Icons.close,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    onTap: () => onSelected(term),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _NoSearchResultsView extends StatelessWidget {
   const new();
 
@@ -745,7 +827,7 @@ class _SearchFailedView extends ConsumerWidget {
           textAlign: TextAlign.center,
         ),
         const Gap(16),
-        HapticFilledButton(
+        HapticTextButton(
           onPressed: () {
             ref.invalidate(diarySearchProvider);
           },
@@ -765,6 +847,9 @@ class _SearchResultListView extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tracker = ref.watch(trackerProvider);
     final notifier = ref.watch(diarySearchProvider.notifier);
+    final recentSearchTermsNotifier = ref.watch(
+      recentDiarySearchTermsProvider.notifier,
+    );
     final loadMoreFailed = useState(false);
 
     Future<void> loadMore() async {
@@ -797,8 +882,11 @@ class _SearchResultListView extends HookConsumerWidget {
           return _SearchResultTile(
             diary: diary,
             searchTerm: result.searchTerm,
-            onTap: () {
-              Navigator.of(context).pop(diary.date);
+            onTap: () async {
+              await recentSearchTermsNotifier.add(result.searchTerm);
+              if (context.mounted) {
+                Navigator.of(context).pop(diary.date);
+              }
             },
           );
         },
@@ -823,7 +911,7 @@ class _LoadMoreFailedItem extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const Gap(8),
-        HapticFilledButton(onPressed: onRetry, child: Text(t.retry)),
+        HapticTextButton(onPressed: onRetry, child: Text(t.retry)),
       ],
     );
   }

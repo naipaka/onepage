@@ -420,7 +420,7 @@ final class DiarySearchProvider
   DiarySearch create() => DiarySearch();
 }
 
-String _$diarySearchHash() => r'd7ca7a6e3782f16b134191defdbceebfcf853932';
+String _$diarySearchHash() => r'8780ee758080f5e924cb8cfbb7480c25124f2534';
 
 /// Provides the search results of [diarySearchTermProvider], from the newest
 /// diary.

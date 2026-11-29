@@ -289,6 +289,7 @@ class DiarySearchTerm extends _$DiarySearchTerm {
 @riverpod
 class DiarySearch extends _$DiarySearch {
   static const int _pageSize = 20;
+
   static const int _minSearchTermLength = 2;
   static const Duration _debounceDelay = Duration(seconds: 1);
 

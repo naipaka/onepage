@@ -37,6 +37,39 @@ class HapticFilledButton extends ConsumerWidget {
   }
 }
 
+/// {@template app.HapticTextButton}
+/// A TextButton that provides haptic feedback when pressed.
+///
+/// This widget wraps a standard TextButton and automatically triggers
+/// button tap haptic feedback when the button is pressed.
+/// {@endtemplate}
+class HapticTextButton extends ConsumerWidget {
+  /// {@macro app.HapticTextButton}
+  const new({
+    super.key,
+    required this.onPressed,
+    required this.child,
+  });
+
+  /// Callback called when the button is pressed.
+  final VoidCallback onPressed;
+
+  /// The widget to display inside the button.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final haptics = ref.watch(hapticsProvider);
+    return TextButton(
+      onPressed: () {
+        haptics.buttonTapFeedback();
+        onPressed();
+      },
+      child: child,
+    );
+  }
+}
+
 /// {@template app.HapticIconButton}
 /// An IconButton that provides haptic feedback when pressed.
 ///
