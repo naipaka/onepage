@@ -353,6 +353,92 @@ void main() {
         );
         expect(resultsPosition().pixels, 0);
       });
+
+      Finder result(String content) => find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text(content, findRichText: true),
+      );
+
+      Future<void> openSearch(WidgetTester tester) async {
+        await tester.tap(find.byIcon(Icons.search).first);
+        await pumpFrames(tester);
+      }
+
+      Future<void> search(WidgetTester tester, String term) async {
+        await openSearch(tester);
+        await tester.enterText(field, term);
+        // Waits for the search after typing stops.
+        await pumpFrames(tester);
+        await pumpFrames(tester);
+      }
+
+      testWidgets('shows the recent terms when the field is empty', (
+        tester,
+      ) async {
+        prefsClient = createPrefsClient(recentDiarySearchTerms: ['cafe']);
+        await pumpHome(tester);
+        await openSearch(tester);
+
+        expect(find.text('Recent searches'), findsOneWidget);
+        expect(find.text('cafe'), findsOneWidget);
+      });
+
+      testWidgets('saves the term of an opened result as a recent term', (
+        tester,
+      ) async {
+        await pumpHome(tester);
+        await search(tester, 'cafe');
+
+        await tester.tap(result('cafe 1'));
+        await tester.pumpAndSettle();
+
+        expect(prefsClient.recentDiarySearchTerms, ['cafe']);
+      });
+
+      testWidgets('saves the submitted term as a recent term', (tester) async {
+        await pumpHome(tester);
+        await openSearch(tester);
+        await tester.enterText(field, 'cafe');
+
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await pumpFrames(tester);
+        await pumpFrames(tester);
+
+        expect(prefsClient.recentDiarySearchTerms, ['cafe']);
+      });
+
+      testWidgets('searches a recent term when it is tapped', (tester) async {
+        prefsClient = createPrefsClient(recentDiarySearchTerms: ['cafe']);
+        await pumpHome(tester);
+        await openSearch(tester);
+
+        await tester.tap(find.text('cafe'));
+        // Waits for the search after the term changes.
+        await pumpFrames(tester);
+        await pumpFrames(tester);
+
+        expect(tester.widget<TextField>(field).controller?.text, 'cafe');
+        expect(result('cafe 1'), findsOneWidget);
+      });
+
+      testWidgets('removes one recent term, and then every term', (
+        tester,
+      ) async {
+        prefsClient = createPrefsClient(
+          recentDiarySearchTerms: ['cafe', 'rain', 'tea'],
+        );
+        await pumpHome(tester);
+        await openSearch(tester);
+
+        await tester.tap(find.byTooltip('Remove').first);
+        await pumpFrames(tester);
+        expect(prefsClient.recentDiarySearchTerms, ['rain', 'tea']);
+
+        await tester.tap(find.text('Clear All'));
+        await pumpFrames(tester);
+        expect(prefsClient.recentDiarySearchTerms, isEmpty);
+        expect(find.text('Recent searches'), findsNothing);
+      });
     });
 
     testWidgets('shows a failed load and loads again on retry', (

@@ -543,14 +543,36 @@ class _SearchDiaryDialog extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final searchTerm = ref.watch(diarySearchTermProvider);
     final searchTermNotifier = ref.watch(diarySearchTermProvider.notifier);
+    final recentSearchTermsNotifier = ref.watch(
+      recentDiarySearchTermsProvider.notifier,
+    );
 
     final searchController = useTextEditingController(text: searchTerm);
+    final hasText = useListenableSelector(
+      searchController,
+      () => searchController.text.trim().isNotEmpty,
+    );
     final searchFocusNode = useFocusNode();
 
     useEffect(() {
       searchFocusNode.requestFocus();
       return null;
     }, []);
+
+    void searchRecentTerm(String term) {
+      searchController.value = TextEditingValue(
+        text: term,
+        selection: TextSelection.collapsed(offset: term.length),
+      );
+      searchTermNotifier.set(term);
+    }
+
+    Future<void> saveSubmittedTerm() async {
+      final term = searchController.text.trim();
+      if (term.length >= DiarySearch.minSearchTermLength) {
+        await recentSearchTermsNotifier.add(term);
+      }
+    }
 
     return Dialog(
       child: Container(
@@ -563,9 +585,15 @@ class _SearchDiaryDialog extends HookConsumerWidget {
               controller: searchController,
               focusNode: searchFocusNode,
               onChanged: searchTermNotifier.set,
+              onSubmitted: saveSubmittedTerm,
             ),
             const Gap(16),
-            const Flexible(child: _SearchResultsView()),
+            Flexible(
+              child: switch (hasText) {
+                true => const _SearchResultsView(),
+                false => _RecentSearchTermsView(onSelected: searchRecentTerm),
+              },
+            ),
           ],
         ),
       ),
@@ -578,11 +606,13 @@ class _SearchBar extends HookConsumerWidget {
     required this.controller,
     required this.focusNode,
     required this.onChanged,
+    required this.onSubmitted,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final void Function(String) onChanged;
+  final void Function() onSubmitted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -627,6 +657,7 @@ class _SearchBar extends HookConsumerWidget {
               ),
               textInputAction: TextInputAction.search,
               onChanged: onChanged,
+              onSubmitted: (_) => onSubmitted(),
             ),
           ),
           if (isSearching) ...[
@@ -718,6 +749,71 @@ class _SearchPlaceholder extends StatelessWidget {
   }
 }
 
+class _RecentSearchTermsView extends ConsumerWidget {
+  const new({required this.onSelected});
+
+  final void Function(String term) onSelected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.search;
+    final colorScheme = context.colorScheme;
+    final terms = ref.watch(recentDiarySearchTermsProvider);
+    final notifier = ref.watch(recentDiarySearchTermsProvider.notifier);
+
+    if (terms.isEmpty) {
+      return const _SearchPlaceholder();
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TitleSmallText(
+                t.recentTitle,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            HapticTextButton(
+              onPressed: notifier.clear,
+              child: Text(t.clearRecent),
+            ),
+          ],
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                for (final term in terms)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.history,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    title: BodyLargeText(term, maxLines: 1),
+                    trailing: IconButton(
+                      tooltip: t.removeRecent,
+                      onPressed: () => notifier.remove(term),
+                      icon: Icon(
+                        Icons.close,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    onTap: () => onSelected(term),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _NoSearchResultsView extends StatelessWidget {
   const new();
 
@@ -765,6 +861,9 @@ class _SearchResultListView extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tracker = ref.watch(trackerProvider);
     final notifier = ref.watch(diarySearchProvider.notifier);
+    final recentSearchTermsNotifier = ref.watch(
+      recentDiarySearchTermsProvider.notifier,
+    );
     final loadMoreFailed = useState(false);
 
     Future<void> loadMore() async {
@@ -797,8 +896,11 @@ class _SearchResultListView extends HookConsumerWidget {
           return _SearchResultTile(
             diary: diary,
             searchTerm: result.searchTerm,
-            onTap: () {
-              Navigator.of(context).pop(diary.date);
+            onTap: () async {
+              await recentSearchTermsNotifier.add(result.searchTerm);
+              if (context.mounted) {
+                Navigator.of(context).pop(diary.date);
+              }
             },
           );
         },

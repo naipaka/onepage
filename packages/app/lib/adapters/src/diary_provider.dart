@@ -289,7 +289,9 @@ class DiarySearchTerm extends _$DiarySearchTerm {
 @riverpod
 class DiarySearch extends _$DiarySearch {
   static const int _pageSize = 20;
-  static const int _minSearchTermLength = 2;
+
+  /// The shortest term that is searched for.
+  static const int minSearchTermLength = 2;
   static const Duration _debounceDelay = Duration(seconds: 1);
 
   DiaryQuery get _diaryQuery => ref.read(diaryQueryProvider);
@@ -315,7 +317,7 @@ class DiarySearch extends _$DiarySearch {
       }
     });
 
-    if (searchTerm.length < _minSearchTermLength) {
+    if (searchTerm.length < minSearchTermLength) {
       return const SearchResult.empty();
     }
     await ref.debounce(_debounceDelay);

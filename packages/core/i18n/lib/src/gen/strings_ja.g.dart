@@ -178,6 +178,9 @@ class _Translations$search$ja implements Translations$search$en {
 	@override String get failed => '日記を検索できませんでした';
 	@override String get loadMoreFailed => '続きを読み込めませんでした';
 	@override String get retry => '再試行';
+	@override String get recentTitle => '最近の検索';
+	@override String get clearRecent => 'すべて消す';
+	@override String get removeRecent => '削除';
 }
 
 // Path: notification
@@ -488,6 +491,9 @@ extension on TranslationsJa {
 			'search.failed' => '日記を検索できませんでした',
 			'search.loadMoreFailed' => '続きを読み込めませんでした',
 			'search.retry' => '再試行',
+			'search.recentTitle' => '最近の検索',
+			'search.clearRecent' => 'すべて消す',
+			'search.removeRecent' => '削除',
 			'notification.title' => 'Notifications',
 			'notification.timePickerConfirm' => '決定',
 			'notification.addTime' => '時間を追加',

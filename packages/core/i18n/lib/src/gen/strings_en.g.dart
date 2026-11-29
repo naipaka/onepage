@@ -296,6 +296,15 @@ class Translations$search$en {
 
 	/// en: 'Retry'
 	String get retry => 'Retry';
+
+	/// en: 'Recent searches'
+	String get recentTitle => 'Recent searches';
+
+	/// en: 'Clear All'
+	String get clearRecent => 'Clear All';
+
+	/// en: 'Remove'
+	String get removeRecent => 'Remove';
 }
 
 // Path: notification
@@ -723,6 +732,9 @@ extension on Translations {
 			'search.failed' => 'Couldn\'t search the diaries',
 			'search.loadMoreFailed' => 'Couldn\'t load more results',
 			'search.retry' => 'Retry',
+			'search.recentTitle' => 'Recent searches',
+			'search.clearRecent' => 'Clear All',
+			'search.removeRecent' => 'Remove',
 			'notification.title' => 'Notifications',
 			'notification.timePickerConfirm' => 'OK',
 			'notification.addTime' => 'Add time',

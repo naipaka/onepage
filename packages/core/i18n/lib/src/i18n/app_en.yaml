@@ -109,6 +109,9 @@ search:
   failed: "Couldn't search the diaries"
   loadMoreFailed: "Couldn't load more results"
   retry: "Retry"
+  recentTitle: "Recent searches"
+  clearRecent: "Clear All"
+  removeRecent: "Remove"
 notification:
   title: "Notifications"
   timePickerConfirm: "OK"

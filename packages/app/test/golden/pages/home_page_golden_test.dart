@@ -150,6 +150,7 @@ void main() {
       required GoldenVariant variant,
       Widget page = const HomePage(),
       bool recoveryRuns = false,
+      List<String> recentDiarySearchTerms = const [],
       List<Override> overrides = const [],
       Future<void> Function(WidgetTester tester, _Texts texts)? act,
     }) async {
@@ -163,6 +164,10 @@ void main() {
         now: _now,
         dbClient: dbClient,
         photoStorage: photoStorage,
+        prefsClient: createPrefsClient(
+          hapticsEnabled: true,
+          recentDiarySearchTerms: recentDiarySearchTerms,
+        ),
         overrides: [
           devicePhotosProvider.overrideWithValue(FakeDevicePhotos()),
           photoRecoveryCommandProvider.overrideWithValue(
@@ -378,6 +383,21 @@ void main() {
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 500));
           },
+        );
+      });
+
+      testWidgets('renders the recent search terms with ${variant.suffix}', (
+        tester,
+      ) async {
+        await expectGoldenMatches(
+          tester,
+          'home_page_search_recent',
+          variant: variant,
+          recentDiarySearchTerms: [
+            _textsOf(variant).found,
+            _textsOf(variant).missing,
+          ],
+          act: (tester, _) => openSearch(tester),
         );
       });
 
