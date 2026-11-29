@@ -148,18 +148,17 @@ class DbClient extends _$DbClient {
   /// Searches diary entries by content.
   ///
   /// This method takes a [searchTerm] parameter and searches for diary entries
-  /// that contain the search term in their content. The search is
-  /// case-insensitive. Returns a list of [DiaryEntry] objects ordered by date
-  /// in descending order.
+  /// that contain the search term in their content. The search ignores the
+  /// case of ASCII letters, and every other character of the term matches only
+  /// itself. Returns a list of [DiaryEntry] objects ordered by date in
+  /// descending order.
   Future<List<DiaryEntry>> searchDiaries({
     required String searchTerm,
     int? limit,
     int? offset,
   }) {
     final query = select(diaries)
-      ..where(
-        (tbl) => tbl.content.lower().contains(searchTerm.toLowerCase()),
-      )
+      ..where((tbl) => tbl.content.containsText(searchTerm))
       ..orderBy([(tbl) => OrderingTerm.desc(tbl.date)]);
     if (limit != null) {
       query.limit(limit, offset: offset);
@@ -176,11 +175,7 @@ class DbClient extends _$DbClient {
     required String searchTerm,
   }) {
     final query = select(diaries)
-      ..where(
-        (tbl) =>
-            tbl.id.isIn(ids) &
-            tbl.content.lower().contains(searchTerm.toLowerCase()),
-      );
+      ..where((tbl) => tbl.id.isIn(ids) & tbl.content.containsText(searchTerm));
     return query.get();
   }
 
@@ -276,5 +271,16 @@ class DbClient extends _$DbClient {
   }) async {
     final query = update(diaryImages)..where((tbl) => tbl.id.equals(id));
     await query.write(DiaryImagesCompanion(fileName: Value(fileName)));
+  }
+}
+
+extension on Expression<String> {
+  /// Whether this contains [text], ignoring the case of ASCII letters.
+  Expression<bool> containsText(String text) {
+    final position = FunctionCallExpression<int>('instr', [
+      lower(),
+      Variable(text).lower(),
+    ]);
+    return position.isBiggerThanValue(0);
   }
 }
