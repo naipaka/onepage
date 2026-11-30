@@ -44,8 +44,10 @@ class _NotificationPermissionStatus extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final permissionState = ref.watch(notificationPermissionGrantedProvider);
-    return permissionState.when(
+    final notificationPermissionGranted = ref.watch(
+      notificationPermissionGrantedProvider,
+    );
+    return notificationPermissionGranted.when(
       data: (isGranted) {
         if (isGranted) {
           return const SizedBox.shrink(); // Don't show anything if granted
@@ -106,49 +108,44 @@ class _NotificationSettingsList extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(notificationSettingsProvider);
-    final settingsNotifier = ref.watch(notificationSettingsProvider.notifier);
+    final notificationSettings = ref.watch(notificationSettingsProvider);
+    final notificationSettingsNotifier = ref.watch(
+      notificationSettingsProvider.notifier,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ...settings.map(
+        ...notificationSettings.map(
           (setting) => _NotificationSettingTile(
             key: ValueKey(setting.id),
             setting: setting,
             onToggle: (enabled) async {
-              if (enabled) {
-                // Request permission first when enabling notification
-                final granted = await ref.read(
-                  notificationPermissionGrantedProvider.future,
+              final toggled = await notificationSettingsNotifier
+                  .toggleNotification(setting.id);
+              if (!toggled && context.mounted) {
+                showErrorToast(
+                  context,
+                  title: context.t.notification.permission.deniedMessage,
                 );
-
-                if (!granted && context.mounted) {
-                  // Permission not granted, don't enable notification
-                  showErrorToast(
-                    context,
-                    title: context.t.notification.permission.deniedMessage,
-                  );
-                  return;
-                }
               }
-
-              await settingsNotifier.toggleNotification(setting.id);
             },
             onTimeChange: (time) async {
-              await settingsNotifier.updateNotificationTime(
+              await notificationSettingsNotifier.updateNotificationTime(
                 setting.id,
                 time.hour,
               );
             },
-            onRemove: settings.length > 1
+            onRemove: notificationSettings.length > 1
                 ? () async {
-                    await settingsNotifier.removeNotificationTime(setting.id);
+                    await notificationSettingsNotifier.removeNotificationTime(
+                      setting.id,
+                    );
                   }
                 : null,
           ),
         ),
-        if (settings.length < 3)
+        if (notificationSettings.length < 3)
           ListTile(
             leading: const Icon(Icons.add),
             title: Text(context.t.notification.addTime),
@@ -160,10 +157,10 @@ class _NotificationSettingsList extends HookConsumerWidget {
               if (time == null) {
                 return;
               }
-              await settingsNotifier.addNotificationTime(time.hour);
+              await notificationSettingsNotifier.addNotificationTime(time.hour);
             },
           ),
-        if (settings.length >= 3)
+        if (notificationSettings.length >= 3)
           Padding(
             padding: const EdgeInsets.all(16),
             child: LabelSmallText(

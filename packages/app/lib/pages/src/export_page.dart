@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider_utils/provider_utils.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:theme/theme.dart';
+import 'package:tracker/tracker.dart';
 import 'package:widgets/widgets.dart';
 
 import '../../adapters/adapters.dart';
@@ -29,23 +30,27 @@ class ExportPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t;
-    final colorScheme = context.colorScheme;
     final pdfExporter = ref.watch(pdfExporterProvider);
     final csvExporter = ref.watch(csvExporterProvider);
     final markdownExporter = ref.watch(markdownExporterProvider);
     final diaryQuery = ref.watch(diaryQueryProvider);
     final haptics = ref.watch(hapticsProvider);
+    final tracker = ref.watch(trackerProvider);
+    final isLoadingNotifier = ref.watch(isLoadingProvider.notifier);
 
     final selectedFormat = useState(ExportFormat.pdf);
-    final now = clock.now();
+    final now = useMemoized(clock.now);
     final selectedYear = useState(now.year);
     final selectedMonth = useState(now.month);
+
+    final t = context.t;
+    final colorScheme = context.colorScheme;
 
     void onExportPressed() {
       haptics.buttonTapFeedback();
       _export(
-        ref: ref,
+        tracker: tracker,
+        isLoadingNotifier: isLoadingNotifier,
         context: context,
         selectedYear: selectedYear.value,
         selectedMonth: selectedMonth.value,
@@ -160,7 +165,8 @@ class ExportPage extends HookConsumerWidget {
   }
 
   void _export({
-    required WidgetRef ref,
+    required Tracker tracker,
+    required IsLoading isLoadingNotifier,
     required BuildContext context,
     required int selectedYear,
     required int selectedMonth,
@@ -174,7 +180,8 @@ class ExportPage extends HookConsumerWidget {
   }) {
     unawaited(
       _performExport(
-        ref: ref,
+        tracker: tracker,
+        isLoadingNotifier: isLoadingNotifier,
         context: context,
         selectedYear: selectedYear,
         selectedMonth: selectedMonth,
@@ -190,7 +197,8 @@ class ExportPage extends HookConsumerWidget {
   }
 
   Future<void> _performExport({
-    required WidgetRef ref,
+    required Tracker tracker,
+    required IsLoading isLoadingNotifier,
     required BuildContext context,
     required int selectedYear,
     required int selectedMonth,
@@ -203,7 +211,7 @@ class ExportPage extends HookConsumerWidget {
     required ExportFormat format,
   }) async {
     try {
-      ref.showLoading();
+      isLoadingNotifier.show();
       await Future<void>.delayed(
         const Duration(milliseconds: 500),
       );
@@ -274,7 +282,6 @@ class ExportPage extends HookConsumerWidget {
         );
       }
     } on Object catch (e) {
-      final tracker = ref.read(trackerProvider);
       unawaited(
         tracker.recordError(
           e,
@@ -288,7 +295,7 @@ class ExportPage extends HookConsumerWidget {
         );
       }
     } finally {
-      ref.hideLoading();
+      isLoadingNotifier.hide();
     }
   }
 }

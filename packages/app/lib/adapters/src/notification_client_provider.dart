@@ -62,23 +62,17 @@ Future<bool> notificationPermissionGranted(Ref ref) async {
 @Riverpod(keepAlive: true)
 class NotificationScheduler extends _$NotificationScheduler {
   @override
-  void build() {
-    ref.listen(notificationSettingsProvider, (_, _) => _reschedule());
+  Future<void> build() async {
+    final notificationClientInitializing = ref.watch(
+      notificationClientInitializingProvider.future,
+    );
+    final notificationSettings = ref.watch(notificationSettingsProvider);
 
-    unawaited(_reschedule());
-  }
-
-  Future<void> _reschedule() async {
-    final notificationClient = ref.read(notificationClientProvider);
-    final settings = ref.read(notificationSettingsProvider);
-
-    final title = t.notification.notificationTitle;
-    final message = t.notification.notificationBody;
-
+    final notificationClient = await notificationClientInitializing;
     await notificationClient.scheduleNotifications(
-      settings,
-      title: title,
-      message: message,
+      notificationSettings,
+      title: t.notification.notificationTitle,
+      message: t.notification.notificationBody,
     );
   }
 }

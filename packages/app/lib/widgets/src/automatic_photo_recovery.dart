@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:device_photos/device_photos.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:i18n/i18n.dart';
@@ -24,36 +23,27 @@ class AutomaticPhotoRecovery extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dbClient = ref.watch(dbClientProvider);
-
-    Future<void> recoverAndRemind() async {
-      final recovery = ref.read(photoRecoveryProvider.notifier);
-      await recovery.recoverFromDevice();
-      final diaryQuery = ref.read(diaryQueryProvider);
-      final images = await diaryQuery.getExternalDiaryImages();
-      final devicePhotos = ref.read(devicePhotosProvider);
-      final option = await devicePhotos.accessOption([
-        for (final image in images) image.photoId!,
-      ]);
-      final dismissed = ref.read(photoRecoveryDismissedProvider);
-      if (images.isEmpty ||
-          dismissed ||
-          option == DevicePhotoAccessOption.none ||
-          !context.mounted) {
-        return;
-      }
-      final t = context.t;
-      showActionSnackBar(
-        context,
-        message: t.photoRecovery.banner,
-        actionLabel: t.photoRecovery.remind,
-        onAction: () {
-          ref.read(routerProvider).go(const PhotoRecoveryRouteData().location);
-        },
-      );
-    }
+    final photoRecoveryNotifier = ref.watch(photoRecoveryProvider.notifier);
+    final router = ref.watch(routerProvider);
 
     // Runs for each database, so that restored photos are recovered too.
     useEffect(() {
+      Future<void> recoverAndRemind() async {
+        final shouldRemind = await photoRecoveryNotifier.recoverAutomatically();
+        if (!shouldRemind || !context.mounted) {
+          return;
+        }
+        final t = context.t;
+        showActionSnackBar(
+          context,
+          message: t.photoRecovery.banner,
+          actionLabel: t.photoRecovery.remind,
+          onAction: () {
+            router.go(const PhotoRecoveryRouteData().location);
+          },
+        );
+      }
+
       // Riverpod does not allow changing a provider during a build.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {

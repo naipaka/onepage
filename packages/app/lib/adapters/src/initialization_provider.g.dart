@@ -10,17 +10,18 @@ part of 'initialization_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Providers that need to initialize asynchronously only once at startup.
+/// Initializes the providers that need to initialize asynchronously once at
+/// startup, at the same time.
 
-@ProviderFor(initialization)
+@ProviderFor(Initialization)
 final initializationProvider = InitializationProvider._();
 
-/// Providers that need to initialize asynchronously only once at startup.
-
+/// Initializes the providers that need to initialize asynchronously once at
+/// startup, at the same time.
 final class InitializationProvider
-    extends $FunctionalProvider<AsyncValue<void>, void, FutureOr<void>>
-    with $FutureModifier<void>, $FutureProvider<void> {
-  /// Providers that need to initialize asynchronously only once at startup.
+    extends $AsyncNotifierProvider<Initialization, void> {
+  /// Initializes the providers that need to initialize asynchronously once at
+  /// startup, at the same time.
   InitializationProvider._()
     : super(
         from: null,
@@ -37,13 +38,28 @@ final class InitializationProvider
 
   @$internal
   @override
-  $FutureProviderElement<void> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<void> create(Ref ref) {
-    return initialization(ref);
-  }
+  Initialization create() => Initialization();
 }
 
-String _$initializationHash() => r'fb03d2ee875dbcff8db5a131d6a335c5961ad537';
+String _$initializationHash() => r'a54f10eb1aa9f1bae20a4c3136a5199191d8c2ac';
+
+/// Initializes the providers that need to initialize asynchronously once at
+/// startup, at the same time.
+
+abstract class _$Initialization extends $AsyncNotifier<void> {
+  FutureOr<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<void>, void>,
+              AsyncValue<void>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

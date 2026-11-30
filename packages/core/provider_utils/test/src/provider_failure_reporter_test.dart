@@ -37,7 +37,10 @@ void main() {
     test('passes an error once when a provider reads the failed one', () {
       final error = StateError('failed');
       final failing = Provider<int>((ref) => throw error);
-      final reading = Provider<int>((ref) => ref.watch(failing) + 1);
+      final reading = Provider<int>((ref) {
+        final value = ref.watch(failing);
+        return value + 1;
+      });
 
       expect(() => container.read(reading), throwsA(anything));
 

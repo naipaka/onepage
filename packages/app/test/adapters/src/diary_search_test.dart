@@ -31,6 +31,29 @@ class _FailingNextPageQuery extends DiaryQuery {
   }
 }
 
+/// A query whose searches fail while [fails] is true.
+class _FailingQuery extends DiaryQuery {
+  new(DbClient dbClient) : super(dbClient: dbClient);
+
+  bool fails = true;
+
+  @override
+  Future<List<DiaryEntry>> searchDiaries({
+    required String searchTerm,
+    int? limit,
+    int? offset,
+  }) {
+    if (fails) {
+      return Future.error(Exception('failed'));
+    }
+    return super.searchDiaries(
+      searchTerm: searchTerm,
+      limit: limit,
+      offset: offset,
+    );
+  }
+}
+
 void main() {
   late DbClient dbClient;
   late ProviderContainer container;
@@ -152,6 +175,18 @@ void main() {
         expect(state.value?.diaries, hasLength(20));
       },
     );
+
+    test('retry searches again after a failed search', () async {
+      final diaryQuery = _FailingQuery(dbClient);
+      container = createContainer(diaryQuery: diaryQuery);
+      await expectLater(search('cafe'), throwsException);
+
+      diaryQuery.fails = false;
+      notifier().retry();
+
+      final searched = await container.read(diarySearchProvider.future);
+      expect(searched.diaries, hasLength(20));
+    });
 
     group('follows the changes of the diaries', () {
       late CachedDiaries diaries;

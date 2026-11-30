@@ -33,10 +33,10 @@ class HomePage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = context.colorScheme;
-
-    final haptic = ref.watch(hapticsProvider);
-    final inAppReview = ref.watch(inAppReviewerProvider);
+    final haptics = ref.watch(hapticsProvider);
+    final inAppReviewer = ref.watch(inAppReviewerProvider);
+    final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
+    final isLoadingNotifier = ref.watch(isLoadingProvider.notifier);
 
     // Get the list of dates for the previous month for calendar display.
     final now = useMemoized(() => clock.now());
@@ -46,47 +46,34 @@ class HomePage extends HookConsumerWidget {
     // Create a controller to manage the scroll position of the calendar.
     final scrollCalendarController = useMemoized(ScrollCalendarController.new);
 
+    final colorScheme = context.colorScheme;
+
     // Jump to a specified date in the calendar.
     Future<void> jumpToSpecifiedDate(DateTime? date) async {
       if (date == null || !context.mounted) {
         return;
       }
 
-      ref.showLoading();
+      isLoadingNotifier.show();
 
       // Ensure the selected date is loaded before scrolling.
-      final notifier = ref.read(cachedDiariesProvider.notifier);
-
-      // Load data until the selected date is available.
-      await Future.doWhile(() async {
-        final cachedDiaries = await ref.read(cachedDiariesProvider.future);
-        final availableDates = cachedDiaries.dates;
-        if (availableDates.any((d) => DateUtils.isSameDay(d, date))) {
-          return false;
-        }
-        if (date.isBefore(availableDates.first)) {
-          await notifier.loadMoreOlder();
-        } else {
-          await notifier.loadMoreNewer();
-        }
-        return true;
-      });
+      await cachedDiariesNotifier.loadThrough(date);
 
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        ref.hideLoading();
+        isLoadingNotifier.hide();
 
         // Scroll to selected date.
         await scrollCalendarController.scrollToDate(date);
 
         // Feedback for successful date selection.
-        haptic.successFeedback();
+        haptics.successFeedback();
 
         await scrollCalendarController.highlightDate(date);
       });
     }
 
     Future<void> checkInAppReview() async {
-      await switch (inAppReview) {
+      await switch (inAppReviewer) {
         AsyncData(:final value) => value.checkAndShowReviewIfEligible(),
         _ => Future<void>.value(),
       };
@@ -144,9 +131,8 @@ class HomePage extends HookConsumerWidget {
           bottom: false,
           child: Consumer(
             builder: (context, ref, child) {
-              final asyncDiaries = ref.watch(cachedDiariesProvider);
-              final notifier = ref.watch(cachedDiariesProvider.notifier);
-              return asyncDiaries.when(
+              final cachedDiaries = ref.watch(cachedDiariesProvider);
+              return cachedDiaries.when(
                 loading: () => centerLoadingIndicator,
                 error: (_, _) => Center(
                   child: Column(
@@ -160,11 +146,7 @@ class HomePage extends HookConsumerWidget {
                       ),
                       const Gap(16),
                       HapticFilledButton(
-                        onPressed: () {
-                          ref
-                            ..invalidate(diariesProvider)
-                            ..invalidate(cachedDiariesProvider);
-                        },
+                        onPressed: cachedDiariesNotifier.retry,
                         child: Text(context.t.home.retry),
                       ),
                     ],
@@ -182,8 +164,8 @@ class HomePage extends HookConsumerWidget {
                       key: K.diaryCalendar,
                       controller: scrollCalendarController,
                       dates: dates,
-                      loadMoreOlder: notifier.loadMoreOlder,
-                      loadMoreNewer: notifier.loadMoreNewer,
+                      loadMoreOlder: cachedDiariesNotifier.loadMoreOlder,
+                      loadMoreNewer: cachedDiariesNotifier.loadMoreNewer,
                       onVisibleDateChanged: (date) {
                         visibleDateState.value = date;
                       },
@@ -260,10 +242,15 @@ class _DiaryItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t;
-    final haptic = ref.watch(hapticsProvider);
+    final haptics = ref.watch(hapticsProvider);
     final tracker = ref.watch(trackerProvider);
-    final notifier = ref.watch(cachedDiariesProvider.notifier);
+    final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
+    final photoStorage = ref.watch(photoStorageProvider);
+    final isRecoveringPhotos = ref.watch(
+      photoRecoveryProvider.select((status) => status != null),
+    );
+
+    final t = context.t;
 
     final entry = diary?.entry;
     final images = diary?.images ?? [];
@@ -286,7 +273,7 @@ class _DiaryItem extends ConsumerWidget {
 
       try {
         Navigator.pop(context);
-        await notifier.deleteImage(imageId: image.id);
+        await cachedDiariesNotifier.deleteImage(imageId: image.id);
       } on Object catch (e) {
         unawaited(tracker.recordError(e, StackTrace.current));
       }
@@ -311,7 +298,7 @@ class _DiaryItem extends ConsumerWidget {
               key: K.diaryTextField(date),
               content: entry?.content,
               onChanged: (_) {
-                haptic.textInputFeedback();
+                haptics.textInputFeedback();
               },
               onFocusChanged: (hasFocus) async {
                 if (hasFocus) {
@@ -321,9 +308,15 @@ class _DiaryItem extends ConsumerWidget {
               save: (content) async {
                 try {
                   if (entry == null) {
-                    await notifier.addDiary(date: date, content: content);
+                    await cachedDiariesNotifier.addDiary(
+                      date: date,
+                      content: content,
+                    );
                   } else {
-                    await notifier.updateDiary(id: entry.id, content: content);
+                    await cachedDiariesNotifier.updateDiary(
+                      id: entry.id,
+                      content: content,
+                    );
                   }
                 } on Object catch (e) {
                   unawaited(
@@ -345,7 +338,7 @@ class _DiaryItem extends ConsumerWidget {
             const Gap(8),
             PhotoThumbnail(
               file: switch (image.fileName) {
-                final fileName? => ref.watch(photoFileProvider(fileName)),
+                final fileName? => photoStorage.file(fileName),
                 null => null,
               },
               width: 64,
@@ -355,9 +348,7 @@ class _DiaryItem extends ConsumerWidget {
               onMissingTap: () {
                 PhotoRecoveryRouteData(imageId: image.id).go(context);
               },
-              loading: ref.watch(
-                photoRecoveryProvider.select((status) => status != null),
-              ),
+              loading: isRecoveringPhotos,
             ),
           ],
         ],
@@ -493,10 +484,9 @@ class _DiaryEntryDatePickerDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final diariesWithDates = ref.watch(cachedDiariesProvider).value;
-    final notifier = ref.watch(cachedDiariesProvider.notifier);
+    final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
 
     final diaries = diariesWithDates?.diaries ?? [];
-    final dates = diariesWithDates?.dates ?? [];
 
     final entries = diaries.where((diary) {
       return diary.entry.content.trim().isNotEmpty;
@@ -508,18 +498,8 @@ class _DiaryEntryDatePickerDialog extends ConsumerWidget {
     return CalendarDatePickerDialog(
       initialDate: initialDate,
       markedDates: entryDates,
-      onMonthChanged: (date) async {
-        if (dates.isEmpty || dates.any((d) => DateUtils.isSameDay(d, date))) {
-          // If the selected month is already in the diary dates, do nothing.
-          return;
-        }
-        // Load the month to mark its diaries.
-        if (date.isBefore(dates.first)) {
-          await notifier.loadMoreOlder();
-        } else {
-          await notifier.loadMoreNewer();
-        }
-      },
+      // Loads the month to mark its diaries.
+      onMonthChanged: cachedDiariesNotifier.loadThrough,
       cancelLabel: t.home.datePickerCancel,
       confirmLabel: t.home.datePickerConfirm,
     );
@@ -541,10 +521,12 @@ class _SearchDiaryDialog extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final searchTerm = ref.watch(diarySearchTermProvider);
-    final searchTermNotifier = ref.watch(diarySearchTermProvider.notifier);
+    final diarySearchTerm = ref.watch(diarySearchTermProvider);
+    final diarySearchTermNotifier = ref.watch(
+      diarySearchTermProvider.notifier,
+    );
 
-    final searchController = useTextEditingController(text: searchTerm);
+    final searchController = useTextEditingController(text: diarySearchTerm);
     final hasText = useListenableSelector(
       searchController,
       () => searchController.text.trim().isNotEmpty,
@@ -561,7 +543,7 @@ class _SearchDiaryDialog extends HookConsumerWidget {
         text: term,
         selection: TextSelection.collapsed(offset: term.length),
       );
-      searchTermNotifier.set(term);
+      diarySearchTermNotifier.set(term);
     }
 
     return Dialog(
@@ -574,7 +556,7 @@ class _SearchDiaryDialog extends HookConsumerWidget {
             _SearchBar(
               controller: searchController,
               focusNode: searchFocusNode,
-              onChanged: searchTermNotifier.set,
+              onChanged: diarySearchTermNotifier.set,
             ),
             const Gap(16),
             Flexible(
@@ -603,7 +585,6 @@ class _SearchBar extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = context.colorScheme;
     final isSearching = ref.watch(
       diarySearchProvider.select((search) => search.isLoading),
     );
@@ -611,6 +592,8 @@ class _SearchBar extends HookConsumerWidget {
       controller,
       () => controller.text.isNotEmpty,
     );
+
+    final colorScheme = context.colorScheme;
 
     return Container(
       height: 36,
@@ -688,12 +671,12 @@ class _SearchResultsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncResult = ref.watch(diarySearchProvider);
+    final diarySearch = ref.watch(diarySearchProvider);
 
     // While a new term is searched for, the value is the result of the
     // previous term.
-    return switch (asyncResult.value) {
-      _ when asyncResult is AsyncError => const Padding(
+    return switch (diarySearch.value) {
+      _ when diarySearch is AsyncError => const Padding(
         padding: EdgeInsets.all(16),
         child: _SearchFailedView(),
       ),
@@ -742,12 +725,15 @@ class _RecentSearchTermsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final recentDiarySearchTerms = ref.watch(recentDiarySearchTermsProvider);
+    final recentDiarySearchTermsNotifier = ref.watch(
+      recentDiarySearchTermsProvider.notifier,
+    );
+
     final t = context.t.search;
     final colorScheme = context.colorScheme;
-    final terms = ref.watch(recentDiarySearchTermsProvider);
-    final notifier = ref.watch(recentDiarySearchTermsProvider.notifier);
 
-    if (terms.isEmpty) {
+    if (recentDiarySearchTerms.isEmpty) {
       return const _SearchPlaceholder();
     }
 
@@ -764,7 +750,7 @@ class _RecentSearchTermsView extends ConsumerWidget {
               ),
             ),
             HapticTextButton(
-              onPressed: notifier.clear,
+              onPressed: recentDiarySearchTermsNotifier.clear,
               child: Text(t.clearRecent),
             ),
           ],
@@ -773,7 +759,7 @@ class _RecentSearchTermsView extends ConsumerWidget {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                for (final term in terms)
+                for (final term in recentDiarySearchTerms)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
@@ -783,7 +769,8 @@ class _RecentSearchTermsView extends ConsumerWidget {
                     title: BodyLargeText(term, maxLines: 1),
                     trailing: IconButton(
                       tooltip: t.removeRecent,
-                      onPressed: () => notifier.remove(term),
+                      onPressed: () =>
+                          recentDiarySearchTermsNotifier.remove(term),
                       icon: Icon(
                         Icons.close,
                         color: colorScheme.onSurfaceVariant,
@@ -817,6 +804,8 @@ class _SearchFailedView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final diarySearchNotifier = ref.watch(diarySearchProvider.notifier);
+
     final t = context.t.search;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -828,9 +817,7 @@ class _SearchFailedView extends ConsumerWidget {
         ),
         const Gap(16),
         HapticTextButton(
-          onPressed: () {
-            ref.invalidate(diarySearchProvider);
-          },
+          onPressed: diarySearchNotifier.retry,
           child: Text(t.retry),
         ),
       ],
@@ -846,8 +833,8 @@ class _SearchResultListView extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tracker = ref.watch(trackerProvider);
-    final notifier = ref.watch(diarySearchProvider.notifier);
-    final recentSearchTermsNotifier = ref.watch(
+    final diarySearchNotifier = ref.watch(diarySearchProvider.notifier);
+    final recentDiarySearchTermsNotifier = ref.watch(
       recentDiarySearchTermsProvider.notifier,
     );
     final loadMoreFailed = useState(false);
@@ -855,7 +842,7 @@ class _SearchResultListView extends HookConsumerWidget {
     Future<void> loadMore() async {
       loadMoreFailed.value = false;
       try {
-        await notifier.loadMore();
+        await diarySearchNotifier.loadMore();
       } on Object catch (e, stackTrace) {
         unawaited(tracker.recordError(e, stackTrace));
         if (context.mounted) {
@@ -883,7 +870,7 @@ class _SearchResultListView extends HookConsumerWidget {
             diary: diary,
             searchTerm: result.searchTerm,
             onTap: () async {
-              await recentSearchTermsNotifier.add(result.searchTerm);
+              await recentDiarySearchTermsNotifier.add(result.searchTerm);
               if (context.mounted) {
                 Navigator.of(context).pop(diary.date);
               }
@@ -1107,11 +1094,12 @@ class _ImageSelectionActionButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t.home.photoSelector;
-    final asyncDiaries = ref.watch(cachedDiariesProvider);
-    final cachedDiaries = ref.watch(cachedDiariesProvider.notifier);
+    final cachedDiaries = ref.watch(cachedDiariesProvider);
+    final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
     final tracker = ref.watch(trackerProvider);
     final prefsClient = ref.watch(prefsClientProvider);
+
+    final t = context.t.home.photoSelector;
 
     return ListenableBuilder(
       listenable: FocusManager.instance,
@@ -1124,7 +1112,7 @@ class _ImageSelectionActionButton extends ConsumerWidget {
           );
         }
 
-        final diaries = asyncDiaries.value?.diaries ?? [];
+        final diaries = cachedDiaries.value?.diaries ?? [];
         final diary = diaries.firstWhereOrNull((d) {
           return DateUtils.isSameDay(d.entry.date, diaryContext.date);
         });
@@ -1177,7 +1165,7 @@ class _ImageSelectionActionButton extends ConsumerWidget {
             }
 
             try {
-              await cachedDiaries.addImage(
+              await cachedDiariesNotifier.addImage(
                 date: diaryContext.date,
                 path: photo.path,
               );

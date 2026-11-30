@@ -113,7 +113,7 @@ final class PhotoRecoveryCommandProvider
 }
 
 String _$photoRecoveryCommandHash() =>
-    r'a4de3375449733de8334c909dbfb3f7b08975a5e';
+    r'3f9390e87de5775b000cb3f78505a453086e6e98';
 
 /// Provides how the app can get access to more of the photos to recover.
 
@@ -160,7 +160,7 @@ final class DevicePhotoAccessOptionProvider
 }
 
 String _$devicePhotoAccessOptionHash() =>
-    r'720196f78f3185076bbd2a35678d73eb8f7298b5';
+    r'6fb4af9ca0ddd6709a3278bbaa2774d2907f7d69';
 
 /// Recovers photos. The state is the progress of the running recovery.
 
@@ -198,7 +198,7 @@ final class PhotoRecoveryProvider
   }
 }
 
-String _$photoRecoveryHash() => r'fb19db275849b1019b1a595d02fa59aae42c3dc3';
+String _$photoRecoveryHash() => r'305df0a3eb188e2e814a4893940d982dd022a3a7';
 
 /// Recovers photos. The state is the progress of the running recovery.
 

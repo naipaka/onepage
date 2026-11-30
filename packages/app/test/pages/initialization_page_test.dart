@@ -7,6 +7,7 @@ import 'package:onepage/pages/pages.dart';
 import 'package:provider_utils/provider_utils.dart';
 
 import '../utils/clients.dart';
+import '../utils/fake_initialization.dart';
 
 void main() {
   group('InitializationPage', () {
@@ -21,11 +22,16 @@ void main() {
           retry: noRetry,
           overrides: [
             prefsClientProvider.overrideWithValue(createPrefsClient()),
-            initializationProvider.overrideWith((ref) async {
-              if (failing) {
-                throw Exception('failed');
-              }
-            }),
+            notificationClientInitializingProvider.overrideWith(
+              (ref) async => createNotificationClient(),
+            ),
+            initializationProvider.overrideWith(
+              () => FakeInitialization(() async {
+                if (failing) {
+                  throw Exception('failed');
+                }
+              }),
+            ),
             updateRequestMessageProvider.overrideWithValue(null),
           ],
           child: TranslationProvider(

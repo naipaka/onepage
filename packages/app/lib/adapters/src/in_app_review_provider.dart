@@ -40,11 +40,13 @@ Future<bool> isEligibleForInAppReview(Ref ref) async {
 /// dependencies (eligibility status and PrefsClient) injected.
 @riverpod
 Future<InAppReviewer> inAppReviewer(Ref ref) async {
-  final isEligible = await ref.watch(isEligibleForInAppReviewProvider.future);
+  final isEligibleForInAppReview = await ref.watch(
+    isEligibleForInAppReviewProvider.future,
+  );
   final prefsClient = ref.watch(prefsClientProvider);
 
   return InAppReviewer(
-    isEligible: isEligible,
+    isEligible: isEligibleForInAppReview,
     prefsClient: prefsClient,
   );
 }

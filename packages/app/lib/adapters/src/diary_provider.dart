@@ -38,8 +38,8 @@ DiaryQuery diaryQuery(Ref ref) {
 /// closing during a restore.
 @riverpod
 Future<List<DiaryImage>> externalDiaryImages(Ref ref) {
-  final query = ref.watch(diaryQueryProvider);
-  return query.getExternalDiaryImages();
+  final diaryQuery = ref.watch(diaryQueryProvider);
+  return diaryQuery.getExternalDiaryImages();
 }
 
 /// Provides a list of diaries within the specified date range.
@@ -50,8 +50,8 @@ Future<List<Diary>> diaries(
   required DateTime fromDate,
   required DateTime toDate,
 }) async {
-  final query = ref.watch(diaryQueryProvider);
-  return query.getDiaries(from: fromDate, to: toDate);
+  final diaryQuery = ref.watch(diaryQueryProvider);
+  return diaryQuery.getDiaries(from: fromDate, to: toDate);
 }
 
 /// Type definition for a list of diaries with dates.
@@ -60,11 +60,13 @@ typedef DiariesWithDates = ({List<Diary> diaries, List<DateTime> dates});
 /// Provides a list of diaries with dates within the specified date range.
 @riverpod
 class CachedDiaries extends _$CachedDiaries {
-  final DateTime _now = clock.now();
+  /// The dates loaded first: the months before, of, and after today.
+  final List<DateTime> _initialDates = clock.now().datesInMonths(-1, 1);
 
   DiaryCommand get _diaryCommand => ref.read(diaryCommandProvider);
 
-  DiaryImageCommand get _imageCommand => ref.read(diaryImageCommandProvider);
+  DiaryImageCommand get _diaryImageCommand =>
+      ref.read(diaryImageCommandProvider);
 
   /// Runs one load of each direction at a time, so that calls during a load
   /// wait for it instead of loading the same month again.
@@ -73,52 +75,87 @@ class CachedDiaries extends _$CachedDiaries {
 
   @override
   Future<DiariesWithDates> build() async {
-    final dates = _now.datesInMonths(-1, 1);
     final diaries = await ref.watch(
-      diariesProvider(fromDate: dates.first, toDate: dates.last).future,
+      diariesProvider(
+        fromDate: _initialDates.first,
+        toDate: _initialDates.last,
+      ).future,
     );
-    return (diaries: diaries, dates: dates);
+    return (diaries: diaries, dates: _initialDates);
+  }
+
+  /// Loads the diaries again after a failed load.
+  void retry() {
+    ref
+      ..invalidate(diariesProvider)
+      ..invalidateSelf();
   }
 
   /// Loads the diaries of the month before the loaded dates.
-  Future<void> loadMoreOlder() => _olderLoad.fetch(_loadOlder);
+  Future<void> loadMoreOlder() => _olderLoad.fetch(() => _loadOlder(1));
 
   /// Loads the diaries of the month after the loaded dates.
-  Future<void> loadMoreNewer() => _newerLoad.fetch(_loadNewer);
+  Future<void> loadMoreNewer() => _newerLoad.fetch(() => _loadNewer(1));
 
-  Future<void> _loadOlder() async {
+  /// Loads the diaries from the loaded dates through the month of [date].
+  Future<void> loadThrough(DateTime date) async {
+    while (true) {
+      final loaded = await future;
+      final first = loaded.dates.first;
+      final last = loaded.dates.last;
+      if (date.isBefore(first)) {
+        final months = (first.year - date.year) * 12 + first.month - date.month;
+        await _olderLoad.fetch(() => _loadOlder(months));
+      } else if (date.isAfter(last)) {
+        final months = (date.year - last.year) * 12 + date.month - last.month;
+        await _newerLoad.fetch(() => _loadNewer(months));
+      } else {
+        return;
+      }
+    }
+  }
+
+  /// Loads the diaries of the [months] months before the loaded dates.
+  Future<void> _loadOlder(int months) async {
     if (state.isLoading || !state.hasValue) {
       // Do nothing if the state is loading or has no value.
       return;
     }
-    final month = state.requireValue.dates.first.previousMonthDates;
-    final diaries = await _diariesIn(month);
+    final first = state.requireValue.dates.first;
+    final dates = DateTime(
+      first.year,
+      first.month - months,
+    ).datesInMonths(0, months - 1);
+    final diaries = await _diariesIn(dates);
     final latest = state.requireValue;
     state = AsyncValue.data((
       diaries: [...diaries, ...latest.diaries],
-      dates: [...month, ...latest.dates],
+      dates: [...dates, ...latest.dates],
     ));
   }
 
-  Future<void> _loadNewer() async {
+  /// Loads the diaries of the [months] months after the loaded dates.
+  Future<void> _loadNewer(int months) async {
     if (state.isLoading || !state.hasValue) {
       // Do nothing if the state is loading or has no value.
       return;
     }
-    final month = state.requireValue.dates.last.nextMonthDates;
-    final diaries = await _diariesIn(month);
+    final last = state.requireValue.dates.last;
+    final dates = DateTime(
+      last.year,
+      last.month + 1,
+    ).datesInMonths(0, months - 1);
+    final diaries = await _diariesIn(dates);
     final latest = state.requireValue;
     state = AsyncValue.data((
       diaries: [...latest.diaries, ...diaries],
-      dates: [...latest.dates, ...month],
+      dates: [...latest.dates, ...dates],
     ));
   }
 
-  Future<List<Diary>> _diariesIn(List<DateTime> month) {
-    return ref.read(
-      diariesProvider(fromDate: month.first, toDate: month.last).future,
-    );
-  }
+  Future<List<Diary>> _diariesIn(List<DateTime> dates) => ref.read(
+    diariesProvider(fromDate: dates.first, toDate: dates.last).future,
+  );
 
   /// Add a new diary entry.
   Future<void> addDiary({
@@ -159,10 +196,10 @@ class CachedDiaries extends _$CachedDiaries {
     required DateTime date,
     required String path,
   }) async {
-    final fileName = await _imageCommand.storePhoto(path);
+    final fileName = await _diaryImageCommand.storePhoto(path);
     // Cannot use unawaited for optimistic update
     // because the diary entry and its image are needed for state update.
-    final (:entry, :image) = await _imageCommand.addDiaryImage(
+    final (:entry, :image) = await _diaryImageCommand.addDiaryImage(
       date: date,
       fileName: fileName,
     );
@@ -186,7 +223,11 @@ class CachedDiaries extends _$CachedDiaries {
 
   /// Delete an image from a diary entry.
   Future<void> deleteImage({required int imageId}) async {
-    unawaited(_imageCommand.deleteDiaryImage(id: imageId));
+    unawaited(
+      _diaryImageCommand
+          .deleteDiaryImage(id: imageId)
+          .then((_) => ref.invalidate(externalDiaryImagesProvider)),
+    );
     final current = state.requireValue;
     final updatedDiaries = current.diaries.map((diary) {
       return diary.copyWith(
@@ -198,7 +239,8 @@ class CachedDiaries extends _$CachedDiaries {
 
   /// Delete the images whose photo data is outside the app.
   Future<void> deleteExternalImages() async {
-    await _imageCommand.deleteExternalDiaryImages();
+    await _diaryImageCommand.deleteExternalDiaryImages();
+    ref.invalidate(externalDiaryImagesProvider);
     final current = state.requireValue;
     final updatedDiaries = current.diaries.map((diary) {
       return diary.copyWith(
@@ -301,7 +343,7 @@ class DiarySearch extends _$DiarySearch {
 
   @override
   Future<SearchResult> build() async {
-    final searchTerm = ref.watch(diarySearchTermProvider);
+    final diarySearchTerm = ref.watch(diarySearchTermProvider);
     final diaryQuery = ref.watch(diaryQueryProvider);
 
     ref.listen(cachedDiariesProvider, (previous, next) {
@@ -316,7 +358,7 @@ class DiarySearch extends _$DiarySearch {
       }
     });
 
-    if (searchTerm.length < _minSearchTermLength) {
+    if (diarySearchTerm.length < _minSearchTermLength) {
       return const SearchResult.empty();
     }
     await ref.debounce(_debounceDelay);
@@ -325,16 +367,19 @@ class DiarySearch extends _$DiarySearch {
       return const SearchResult.empty();
     }
     final diaries = await diaryQuery.searchDiaries(
-      searchTerm: searchTerm,
+      searchTerm: diarySearchTerm,
       limit: _pageSize,
       offset: 0,
     );
     return SearchResult(
       diaries: diaries,
       hasMore: diaries.length == _pageSize,
-      searchTerm: searchTerm,
+      searchTerm: diarySearchTerm,
     );
   }
+
+  /// Searches again after a failed search.
+  void retry() => ref.invalidateSelf();
 
   /// Loads the next page of the results.
   ///

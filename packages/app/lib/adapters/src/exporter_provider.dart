@@ -8,8 +8,9 @@ part 'exporter_provider.g.dart';
 /// {@macro exporter.PdfExporter}
 @riverpod
 PdfExporter pdfExporter(Ref ref) {
+  final packageInfo = ref.watch(packageInfoProvider);
   return PdfExporter(
-    packageInfo: ref.watch(packageInfoProvider),
+    packageInfo: packageInfo,
     locale: t.$meta.locale.languageCode,
     noEntryText: t.export.noEntry,
   );
@@ -18,16 +19,16 @@ PdfExporter pdfExporter(Ref ref) {
 /// {@macro exporter.CsvExporter}
 @riverpod
 CsvExporter csvExporter(Ref ref) {
-  return CsvExporter(
-    packageInfo: ref.watch(packageInfoProvider),
-  );
+  final packageInfo = ref.watch(packageInfoProvider);
+  return CsvExporter(packageInfo: packageInfo);
 }
 
 /// {@macro exporter.MarkdownExporter}
 @riverpod
 MarkdownExporter markdownExporter(Ref ref) {
+  final packageInfo = ref.watch(packageInfoProvider);
   return MarkdownExporter(
-    packageInfo: ref.watch(packageInfoProvider),
+    packageInfo: packageInfo,
     locale: t.$meta.locale.languageCode,
     noEntryText: t.export.noEntry,
     exportedFromText: t.export.exportedFrom,

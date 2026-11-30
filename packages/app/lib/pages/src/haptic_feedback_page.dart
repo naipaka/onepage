@@ -15,12 +15,12 @@ class HapticFeedbackPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textInputHaptic = ref.watch(textInputHapticEnabledProvider);
-    final textInputHapticNotifier = ref.watch(
+    final textInputHapticEnabled = ref.watch(textInputHapticEnabledProvider);
+    final textInputHapticEnabledNotifier = ref.watch(
       textInputHapticEnabledProvider.notifier,
     );
-    final otherHaptic = ref.watch(otherHapticEnabledProvider);
-    final otherHapticNotifier = ref.watch(
+    final otherHapticEnabled = ref.watch(otherHapticEnabledProvider);
+    final otherHapticEnabledNotifier = ref.watch(
       otherHapticEnabledProvider.notifier,
     );
     return Scaffold(
@@ -35,18 +35,18 @@ class HapticFeedbackPage extends HookConsumerWidget {
             _HapticSettingsItem(
               title: context.t.settings.textInput,
               subtitle: context.t.settings.textInputDescription,
-              value: textInputHaptic,
+              value: textInputHapticEnabled,
               onChanged: (value) async {
-                await textInputHapticNotifier.setEnabled(enabled: value);
+                await textInputHapticEnabledNotifier.setEnabled(enabled: value);
               },
             ),
             const Gap(16),
             _HapticSettingsItem(
               title: context.t.settings.other,
               subtitle: context.t.settings.otherDescription,
-              value: otherHaptic,
+              value: otherHapticEnabled,
               onChanged: (value) async {
-                await otherHapticNotifier.setEnabled(enabled: value);
+                await otherHapticEnabledNotifier.setEnabled(enabled: value);
               },
             ),
           ],
@@ -71,8 +71,8 @@ class _HapticSettingsItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = context.colorScheme;
     final haptics = ref.watch(hapticsProvider);
+    final colorScheme = context.colorScheme;
     return Row(
       children: [
         Expanded(

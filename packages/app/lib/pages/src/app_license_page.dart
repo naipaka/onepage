@@ -16,13 +16,13 @@ class AppLicensePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final packageInfo = ref.watch(packageInfoProvider);
+
     final t = context.t;
     final colorScheme = context.colorScheme;
     final theme = Theme.of(context);
 
     final now = clock.now();
-
-    final packageInfo = ref.watch(packageInfoProvider);
 
     return Theme(
       data: theme.copyWith(

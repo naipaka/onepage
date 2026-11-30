@@ -178,7 +178,7 @@ final notificationSchedulerProvider = NotificationSchedulerProvider._();
 /// settings, diary entries, or skip preferences change.
 /// {@endtemplate}
 final class NotificationSchedulerProvider
-    extends $NotifierProvider<NotificationScheduler, void> {
+    extends $AsyncNotifierProvider<NotificationScheduler, void> {
   /// {@template onepage.NotificationScheduler}
   /// Notifier that manages notification scheduling based on settings changes.
   /// This notifier automatically schedules/reschedules notifications when
@@ -201,18 +201,10 @@ final class NotificationSchedulerProvider
   @$internal
   @override
   NotificationScheduler create() => NotificationScheduler();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
 }
 
 String _$notificationSchedulerHash() =>
-    r'30ec68bda05e15c5d388abc0fbbbcac2e91d6793';
+    r'3d77fb0584e430633aa3fcd77e0dfe702da9103d';
 
 /// {@template onepage.NotificationScheduler}
 /// Notifier that manages notification scheduling based on settings changes.
@@ -220,17 +212,17 @@ String _$notificationSchedulerHash() =>
 /// settings, diary entries, or skip preferences change.
 /// {@endtemplate}
 
-abstract class _$NotificationScheduler extends $Notifier<void> {
-  void build();
+abstract class _$NotificationScheduler extends $AsyncNotifier<void> {
+  FutureOr<void> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
+    final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
+              AnyNotifier<AsyncValue<void>, void>,
+              AsyncValue<void>,
               Object?,
               Object?
             >;

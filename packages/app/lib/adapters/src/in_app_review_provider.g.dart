@@ -112,4 +112,4 @@ final class InAppReviewerProvider
   }
 }
 
-String _$inAppReviewerHash() => r'b9358e1e69a2ed80eaa62e0fc31df13f6201fae9';
+String _$inAppReviewerHash() => r'31a921383d3a48eaca2b5eeebea584852b024af3';
