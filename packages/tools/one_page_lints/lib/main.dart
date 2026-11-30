@@ -11,6 +11,8 @@ import 'src/rules/avoid_hardcoded_color.dart';
 import 'src/rules/avoid_hardcoded_text.dart';
 import 'src/rules/avoid_ignore_comments.dart';
 import 'src/rules/avoid_optional_parameters_in_immutable_classes.dart';
+import 'src/rules/avoid_ref_invalidate_in_widgets.dart';
+import 'src/rules/avoid_ref_read_in_widgets.dart';
 import 'src/rules/avoid_shrink_wrap_in_list_view.dart';
 import 'src/rules/avoid_single_child.dart';
 import 'src/rules/include_all_fields.dart';
@@ -20,6 +22,9 @@ import 'src/rules/prefer_app_asset.dart';
 import 'src/rules/prefer_clock_now.dart';
 import 'src/rules/prefer_dedicated_media_query_methods.dart';
 import 'src/rules/prefer_enum_over_sealed_class.dart';
+import 'src/rules/prefer_provider_name_for_ref_watch.dart';
+import 'src/rules/prefer_ref_read_in_getters.dart';
+import 'src/rules/prefer_ref_watch_at_top_of_build.dart';
 import 'src/rules/prefer_space_between_elements.dart';
 import 'src/rules/prefer_to_include_sliver_in_name.dart';
 import 'src/rules/prefer_widget_class.dart';
@@ -43,6 +48,8 @@ class OnePageLintsPlugin extends Plugin {
       ..registerLintRule(AvoidHardcodedText())
       ..registerLintRule(AvoidIgnoreComments())
       ..registerLintRule(AvoidOptionalParametersInImmutableClasses())
+      ..registerLintRule(AvoidRefInvalidateInWidgets())
+      ..registerLintRule(AvoidRefReadInWidgets())
       ..registerLintRule(AvoidShrinkWrapInListView())
       ..registerLintRule(AvoidSingleChild())
       ..registerLintRule(IncludeAllFields())
@@ -52,6 +59,9 @@ class OnePageLintsPlugin extends Plugin {
       ..registerLintRule(PreferClockNow())
       ..registerLintRule(PreferDedicatedMediaQueryMethods())
       ..registerLintRule(PreferEnumOverSealedClass())
+      ..registerLintRule(PreferProviderNameForRefWatch())
+      ..registerLintRule(PreferRefReadInGetters())
+      ..registerLintRule(PreferRefWatchAtTopOfBuild())
       ..registerLintRule(PreferSpaceBetweenElements())
       ..registerLintRule(PreferToIncludeSliverInName())
       ..registerLintRule(PreferWidgetClass())

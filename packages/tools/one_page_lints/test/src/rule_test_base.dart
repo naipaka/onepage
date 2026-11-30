@@ -183,6 +183,129 @@ class MethodChannel {
     return lib;
   }
 
+  /// Adds mocks of riverpod and flutter_riverpod to the test package, with the
+  /// classes and members that the rules look for.
+  void addRiverpod() {
+    newPackage('riverpod').addFile('lib/riverpod.dart', '''
+abstract class ProviderListenable<T> {}
+
+abstract class Ref {
+  T watch<T>(ProviderListenable<T> provider) => throw 0;
+
+  T read<T>(ProviderListenable<T> provider) => throw 0;
+
+  void listen<T>(
+    ProviderListenable<T> provider,
+    void Function(T? previous, T next) listener,
+  ) {}
+
+  void invalidate(Object provider) {}
+
+  void invalidateSelf() {}
+}
+
+abstract class AnyNotifier<StateT, ValueT> {
+  Ref get ref => throw 0;
+
+  StateT get state => throw 0;
+
+  set state(StateT value) {}
+}
+
+abstract class Notifier<T> extends AnyNotifier<T, T> {
+  T build();
+}
+
+abstract class AsyncNotifier<T> extends AnyNotifier<Future<T>, T> {
+  Future<T> build();
+}
+
+final class ProviderContainer {
+  T read<T>(ProviderListenable<T> provider) => throw 0;
+
+  void invalidate(Object provider) {}
+}
+
+class Provider<T> implements ProviderListenable<T> {
+  Provider(T Function(Ref ref) create);
+
+  ProviderListenable<S> select<S>(S Function(T value) selector) => throw 0;
+
+  ProviderListenable<Future<T>> get future => throw 0;
+}
+
+class NotifierProvider<N, T> implements ProviderListenable<T> {
+  NotifierProvider(N Function() create);
+
+  ProviderListenable<N> get notifier => throw 0;
+
+  ProviderListenable<Future<T>> get future => throw 0;
+}
+
+class ProviderFamily<T, A> {
+  Provider<T> call(A argument) => throw 0;
+}
+''');
+    newPackage('flutter_riverpod').addFile('lib/flutter_riverpod.dart', '''
+import 'package:flutter/widgets.dart';
+import 'package:riverpod/riverpod.dart';
+
+export 'package:riverpod/riverpod.dart';
+
+abstract class WidgetRef {
+  T watch<T>(ProviderListenable<T> provider) => throw 0;
+
+  T read<T>(ProviderListenable<T> provider) => throw 0;
+
+  void listen<T>(
+    ProviderListenable<T> provider,
+    void Function(T? previous, T next) listener,
+  ) {}
+
+  void invalidate(Object provider) {}
+}
+
+abstract class ConsumerWidget extends StatefulWidget {
+  const ConsumerWidget({super.key});
+
+  Widget build(BuildContext context, WidgetRef ref);
+
+  @override
+  State<ConsumerWidget> createState() => throw 0;
+}
+
+abstract class ConsumerStatefulWidget extends StatefulWidget {
+  const ConsumerStatefulWidget({super.key});
+}
+
+abstract class ConsumerState<T extends ConsumerStatefulWidget>
+    extends State<T> {
+  WidgetRef get ref => throw 0;
+}
+
+class Consumer extends StatefulWidget {
+  const Consumer({
+    super.key,
+    required Widget Function(BuildContext context, WidgetRef ref, Widget? child)
+    builder,
+  });
+
+  @override
+  State<Consumer> createState() => throw 0;
+}
+
+class ProviderScope extends StatelessWidget {
+  const ProviderScope({super.key});
+
+  static ProviderContainer containerOf(BuildContext context) => throw 0;
+
+  @override
+  Widget build(BuildContext context) => throw 0;
+}
+''');
+    writeTestPackageConfig2();
+  }
+
   /// Asserts that the rule reports [code] exactly on [targets], each of which
   /// appears once in [code].
   Future<void> assertLintsOn(String code, List<String> targets) =>
