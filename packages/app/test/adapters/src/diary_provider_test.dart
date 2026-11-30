@@ -8,15 +8,27 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:onepage/adapters/adapters.dart';
 import 'package:provider_utils/provider_utils.dart';
 
-/// Returns a diary for every day of the range when [everyDay] is true.
+/// Returns a diary for every day of the range when [everyDay] is true, and
+/// fails to load the diaries when [fails] is true.
 class _FakeDiaryQuery implements DiaryQuery {
   bool everyDay = false;
+  bool fails = false;
+  int externalDiaryImagesReads = 0;
+
+  @override
+  Future<List<DiaryImage>> getExternalDiaryImages() async {
+    externalDiaryImagesReads++;
+    return [];
+  }
 
   @override
   Future<List<Diary>> getDiaries({
     required DateTime from,
     required DateTime to,
   }) async {
+    if (fails) {
+      throw Exception('load');
+    }
     if (!everyDay) {
       return [];
     }
@@ -105,6 +117,12 @@ class _FakeDiaryImageCommand implements DiaryImageCommand {
     );
     return (entry: entry, image: image);
   }
+
+  @override
+  Future<void> deleteDiaryImage({required int id}) async {}
+
+  @override
+  Future<void> deleteExternalDiaryImages() async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -198,6 +216,38 @@ void main() {
       expectOneDiaryADay();
     });
 
+    test('loadThrough loads the older months through a date at once', () async {
+      await notifier.loadThrough(DateTime(2026, 6, 15));
+
+      expect(read().dates.first, DateTime(2026, 6));
+      expectOneDiaryADay();
+    });
+
+    test('loadThrough loads the newer months through a date at once', () async {
+      await notifier.loadThrough(DateTime(2027, 3, 3));
+
+      expect(read().dates.last, DateTime(2027, 3, 31));
+      expectOneDiaryADay();
+    });
+
+    test('loadThrough loads nothing for a loaded date', () async {
+      final before = read();
+
+      await notifier.loadThrough(DateTime(2026, 12, 31));
+
+      expect(read(), same(before));
+    });
+
+    test('loadThrough waits for a load running in the other call', () async {
+      await Future.wait([
+        notifier.loadMoreOlder(),
+        notifier.loadThrough(DateTime(2026, 5)),
+      ]);
+
+      expect(read().dates.first, DateTime(2026, 5));
+      expectOneDiaryADay();
+    });
+
     test('keeps a diary added during a load', () async {
       final loading = notifier.loadMoreOlder();
       await notifier.addDiary(date: DateTime(2026, 11, 30), content: 'new');
@@ -205,6 +255,56 @@ void main() {
 
       expect(read().diaries.map((d) => d.entry.content), contains('new'));
     });
+  });
+
+  group('retry', () {
+    test('loads the diaries again after a failed load', () async {
+      diaryQuery.fails = true;
+      container
+        ..invalidate(diariesProvider)
+        ..invalidate(cachedDiariesProvider);
+      await expectLater(
+        container.read(cachedDiariesProvider.future),
+        throwsException,
+      );
+
+      diaryQuery.fails = false;
+      container.read(cachedDiariesProvider.notifier).retry();
+
+      await expectLater(
+        container.read(cachedDiariesProvider.future),
+        completes,
+      );
+    });
+  });
+
+  group('deleting images', () {
+    setUp(() async {
+      container.listen(externalDiaryImagesProvider, (_, _) {});
+      await container.read(externalDiaryImagesProvider.future);
+    });
+
+    test('deleteImage loads the images outside the app again', () async {
+      await container
+          .read(cachedDiariesProvider.notifier)
+          .deleteImage(imageId: 1);
+      await pumpEventQueue();
+      await container.read(externalDiaryImagesProvider.future);
+
+      expect(diaryQuery.externalDiaryImagesReads, 2);
+    });
+
+    test(
+      'deleteExternalImages loads the images outside the app again',
+      () async {
+        await container
+            .read(cachedDiariesProvider.notifier)
+            .deleteExternalImages();
+        await container.read(externalDiaryImagesProvider.future);
+
+        expect(diaryQuery.externalDiaryImagesReads, 2);
+      },
+    );
   });
 
   group('addImage', () {

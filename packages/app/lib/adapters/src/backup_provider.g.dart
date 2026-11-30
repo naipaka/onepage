@@ -59,4 +59,62 @@ final class BackupControllerProvider
   }
 }
 
-String _$backupControllerHash() => r'f20d1f851a8b64ba2b30faecfe838318c09eaa08';
+String _$backupControllerHash() => r'632c01d9dc8d85889092fc103b782735388bab99';
+
+/// Restores backups, and creates a new database client after each restore.
+
+@ProviderFor(BackupRestorer)
+final backupRestorerProvider = BackupRestorerProvider._();
+
+/// Restores backups, and creates a new database client after each restore.
+final class BackupRestorerProvider
+    extends $NotifierProvider<BackupRestorer, void> {
+  /// Restores backups, and creates a new database client after each restore.
+  BackupRestorerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backupRestorerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$backupRestorerHash();
+
+  @$internal
+  @override
+  BackupRestorer create() => BackupRestorer();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$backupRestorerHash() => r'412f2cf9607117585b8c228838597cd1b886ba11';
+
+/// Restores backups, and creates a new database client after each restore.
+
+abstract class _$BackupRestorer extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

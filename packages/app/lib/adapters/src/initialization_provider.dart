@@ -9,18 +9,47 @@ import 'prefs_client_provider.dart';
 
 part 'initialization_provider.g.dart';
 
-/// Providers that need to initialize asynchronously only once at startup.
+/// Initializes the providers that need to initialize asynchronously once at
+/// startup, at the same time.
 @Riverpod(keepAlive: true)
-Future<void> initialization(Ref ref) async {
-  // Concurrent initialization
-  await Future.wait([
-    ref.watch(dbConnectionProvider).ensureDatabaseFileMigration(),
-    ref.watch(prefsClientInitializingProvider.future),
-    ref.watch(photoStorageInitializingProvider.future),
-    ref.watch(packageInfoInitializingProvider.future),
-    ref.watch(configuratorInitializingProvider.future),
-    ref.watch(notificationClientInitializingProvider.future),
-  ]);
-  // Schedule notifications
-  ref.watch(notificationSchedulerProvider);
+class Initialization extends _$Initialization {
+  @override
+  Future<void> build() async {
+    final dbConnection = ref.watch(dbConnectionProvider);
+    final prefsClientInitializing = ref.watch(
+      prefsClientInitializingProvider.future,
+    );
+    final photoStorageInitializing = ref.watch(
+      photoStorageInitializingProvider.future,
+    );
+    final packageInfoInitializing = ref.watch(
+      packageInfoInitializingProvider.future,
+    );
+    final configuratorInitializing = ref.watch(
+      configuratorInitializingProvider.future,
+    );
+    final notificationClientInitializing = ref.watch(
+      notificationClientInitializingProvider.future,
+    );
+
+    await Future.wait([
+      dbConnection.ensureDatabaseFileMigration(),
+      prefsClientInitializing,
+      photoStorageInitializing,
+      packageInfoInitializing,
+      configuratorInitializing,
+      notificationClientInitializing,
+    ]);
+  }
+
+  /// Initializes the providers again after a failed initialization.
+  void retry() {
+    ref
+      ..invalidate(prefsClientInitializingProvider)
+      ..invalidate(photoStorageInitializingProvider)
+      ..invalidate(packageInfoInitializingProvider)
+      ..invalidate(configuratorInitializingProvider)
+      ..invalidate(notificationClientInitializingProvider)
+      ..invalidateSelf();
+  }
 }

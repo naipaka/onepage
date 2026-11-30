@@ -156,7 +156,7 @@ final class TextInputHapticEnabledProvider
 }
 
 String _$textInputHapticEnabledHash() =>
-    r'fc559251adce43491fd984dbfaceca7c85e6f745';
+    r'5792e13d5b1558e7c4e3e3001407873bdbbf04c1';
 
 /// Provider for text input haptic feedback enabled state.
 ///
@@ -230,7 +230,7 @@ final class OtherHapticEnabledProvider
 }
 
 String _$otherHapticEnabledHash() =>
-    r'361a3a32267621eaf08262a99b5df7d63c39bd1e';
+    r'f773e4c2f86e63cf493e2ee0959f6249b5252061';
 
 /// Provider for other haptic feedback enabled state.
 ///
@@ -271,7 +271,7 @@ final class PhotoRecoveryDismissedProvider
         argument: null,
         retry: null,
         name: r'photoRecoveryDismissedProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -293,7 +293,7 @@ final class PhotoRecoveryDismissedProvider
 }
 
 String _$photoRecoveryDismissedHash() =>
-    r'8d3f1788c56c94d2e46ebe959e3322c2b7331135';
+    r'78a6926dc8341fb481fd0e452ef962b12f566b06';
 
 /// Provider for whether the user declined to recover the remaining photos.
 
@@ -370,7 +370,7 @@ final class RecentDiarySearchTermsProvider
 }
 
 String _$recentDiarySearchTermsHash() =>
-    r'd4591dff45b4d0d2cd32f494a65050a81983eb96';
+    r'b7ebcf24f957ab8472c8a8bfd8f13a4391245f31';
 
 /// {@template onepage.RecentDiarySearchTerms}
 /// The diary search terms that the user used recently, the newest first.
@@ -441,7 +441,7 @@ final class NotificationSettingsProvider
 }
 
 String _$notificationSettingsHash() =>
-    r'1c106e81a576dcf1c62c1076b02b25df4dcb5ffb';
+    r'7f622d5a5b62093bf9cb999b8dee0a2c720e6674';
 
 /// {@template onepage.NotificationSettingsNotifier}
 /// Notifier for managing notification settings.

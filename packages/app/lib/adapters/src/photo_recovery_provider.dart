@@ -1,4 +1,5 @@
 import 'package:device_photos/device_photos.dart';
+import 'package:diary/diary.dart';
 import 'package:photo_recovery/photo_recovery.dart';
 import 'package:photo_storage/photo_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -6,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'db_client_provider.dart';
 import 'diary_provider.dart';
 import 'photo_storage_provider.dart';
+import 'prefs_client_provider.dart';
 
 part 'photo_recovery_provider.g.dart';
 
@@ -21,27 +23,40 @@ DevicePhotos devicePhotos(Ref ref) => const DevicePhotos();
 /// {@macro photo_recovery.PhotoRecoveryCommand}
 @Riverpod(keepAlive: true)
 PhotoRecoveryCommand photoRecoveryCommand(Ref ref) {
+  final dbClient = ref.watch(dbClientProvider);
+  final devicePhotos = ref.watch(devicePhotosProvider);
+  final photoStorage = ref.watch(photoStorageProvider);
   return PhotoRecoveryCommand(
-    dbClient: ref.watch(dbClientProvider),
-    devicePhotos: ref.watch(devicePhotosProvider),
+    dbClient: dbClient,
+    devicePhotos: devicePhotos,
     photoEncoder: const PhotoEncoder(),
-    photoStorage: ref.watch(photoStorageProvider),
+    photoStorage: photoStorage,
   );
 }
 
 /// Provides how the app can get access to more of the photos to recover.
 @riverpod
 Future<DevicePhotoAccessOption> devicePhotoAccessOption(Ref ref) async {
-  final images = await ref.watch(externalDiaryImagesProvider.future);
-  return ref.watch(devicePhotosProvider).accessOption([
-    for (final image in images) image.photoId!,
+  final externalDiaryImages = await ref.watch(
+    externalDiaryImagesProvider.future,
+  );
+  final devicePhotos = ref.watch(devicePhotosProvider);
+  return devicePhotos.accessOption([
+    for (final image in externalDiaryImages) image.photoId!,
   ]);
 }
 
 /// Recovers photos. The state is the progress of the running recovery.
 @Riverpod(keepAlive: true)
 class PhotoRecovery extends _$PhotoRecovery {
-  PhotoRecoveryCommand get _command => ref.read(photoRecoveryCommandProvider);
+  PhotoRecoveryCommand get _photoRecoveryCommand =>
+      ref.read(photoRecoveryCommandProvider);
+
+  DiaryQuery get _diaryQuery => ref.read(diaryQueryProvider);
+
+  DevicePhotos get _devicePhotos => ref.read(devicePhotosProvider);
+
+  bool get _photoRecoveryDismissed => ref.read(photoRecoveryDismissedProvider);
 
   @override
   PhotoRecoveryStatus? build() => null;
@@ -53,8 +68,25 @@ class PhotoRecovery extends _$PhotoRecovery {
     }
     state = (completed: 0, total: 0);
     await _waitForRecovery(
-      _command.recoverFromDevice(onProgress: _updateProgress),
+      _photoRecoveryCommand.recoverFromDevice(onProgress: _updateProgress),
     );
+  }
+
+  /// Recovers the photos that the device can read, and returns whether to
+  /// remind the user about the photos that remain.
+  ///
+  /// The user is not reminded after dismissing the reminder, or when the app
+  /// can get access to none of the remaining photos.
+  Future<bool> recoverAutomatically() async {
+    await recoverFromDevice();
+    final images = await _diaryQuery.getExternalDiaryImages();
+    if (images.isEmpty || _photoRecoveryDismissed) {
+      return false;
+    }
+    final option = await _devicePhotos.accessOption([
+      for (final image in images) image.photoId!,
+    ]);
+    return option != DevicePhotoAccessOption.none;
   }
 
   /// Asks the user to allow access to the photos to recover and recovers the
@@ -66,7 +98,7 @@ class PhotoRecovery extends _$PhotoRecovery {
       return null;
     }
     return _waitForRecovery(
-      _command.recoverRequested(onProgress: _updateProgress),
+      _photoRecoveryCommand.recoverRequested(onProgress: _updateProgress),
     );
   }
 

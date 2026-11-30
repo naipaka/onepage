@@ -8,14 +8,17 @@ import 'package:onepage/adapters/adapters.dart';
 import 'package:prefs_client/prefs_client.dart';
 import 'package:provider_utils/provider_utils.dart';
 
+import '../../utils/clients.dart';
 import '../../utils/mock.dart';
 
 void main() {
   group('PrefsClientProvider', () {
     late ProviderContainer container;
     late MockPrefsClient mockPrefsClient;
+    late MockNotificationClient notificationClient;
 
     setUp(() {
+      notificationClient = createNotificationClient();
       mockPrefsClient = MockPrefsClient();
       when(() => mockPrefsClient.textInputHapticEnabled).thenReturn(true);
       when(() => mockPrefsClient.otherHapticEnabled).thenReturn(false);
@@ -38,6 +41,7 @@ void main() {
         retry: noRetry,
         overrides: [
           prefsClientProvider.overrideWithValue(mockPrefsClient),
+          notificationClientProvider.overrideWithValue(notificationClient),
         ],
       );
     });
@@ -141,10 +145,35 @@ void main() {
     test('notificationSettingsProvider can toggle notification', () async {
       final notifier = container.read(notificationSettingsProvider.notifier);
 
-      await notifier.toggleNotification(1);
+      final toggled = await notifier.toggleNotification(1);
 
+      expect(toggled, isTrue);
+      expect(
+        container.read(notificationSettingsProvider).first.isEnabled,
+        true,
+      );
       verify(() => mockPrefsClient.setNotificationSettings(any()));
     });
+
+    test(
+      'notificationSettingsProvider keeps a notification off without the '
+      'permission',
+      () async {
+        when(
+          notificationClient.requestPermissions,
+        ).thenAnswer((_) async => false);
+        final notifier = container.read(notificationSettingsProvider.notifier);
+
+        final toggled = await notifier.toggleNotification(1);
+
+        expect(toggled, isFalse);
+        expect(
+          container.read(notificationSettingsProvider).first.isEnabled,
+          false,
+        );
+        verifyNever(() => mockPrefsClient.setNotificationSettings(any()));
+      },
+    );
   });
 
   group('RecentDiarySearchTerms', () {

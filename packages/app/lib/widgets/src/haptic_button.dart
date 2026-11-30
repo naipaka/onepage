@@ -137,9 +137,9 @@ class HapticNavigationListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final haptics = ref.watch(hapticsProvider);
     final textTheme = context.textTheme;
     final colorScheme = context.colorScheme;
-    final haptics = ref.watch(hapticsProvider);
     return ListTile(
       onTap: () {
         haptics.navigationFeedback();

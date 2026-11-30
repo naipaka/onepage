@@ -50,6 +50,6 @@ class UpdateRequestState extends _$UpdateRequestState {
 @riverpod
 String? updateRequestMessage(Ref ref) {
   final updateRequester = ref.watch(updateRequesterProvider);
-  final updateRequest = ref.watch(updateRequestStateProvider);
-  return updateRequester.updateRequestMessage(updateRequest);
+  final updateRequestState = ref.watch(updateRequestStateProvider);
+  return updateRequester.updateRequestMessage(updateRequestState);
 }

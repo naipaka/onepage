@@ -13,8 +13,7 @@ paths:
   - **HookConsumerWidget**: Use when you need both hooks and Riverpod providers
   - **ConsumerWidget**: Use when you only need Riverpod providers (no local state)
   - **StatelessWidget**: Use for widgets without any state
-- **ref.watch**: Use ONLY in build methods for reactive updates
-- **ref.read**: Use in event handlers/onPressed for one-time reads
+- **ref.watch, ref.read, ref.invalidate**: Where they go is checked by the `avoid_ref_read_in_widgets`, `avoid_ref_invalidate_in_widgets`, `prefer_ref_watch_at_top_of_build`, `prefer_provider_name_for_ref_watch`, and `prefer_ref_read_in_getters` rules of one_page_lints
 - For local state management, prefer `HookWidget` with `useState` over `StatefulWidget`
 
 ## Navigation

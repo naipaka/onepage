@@ -25,9 +25,13 @@ class BackupPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t;
-    final controller = ref.watch(backupControllerProvider);
+    final backupController = ref.watch(backupControllerProvider);
+    final backupRestorerNotifier = ref.watch(backupRestorerProvider.notifier);
     final haptics = ref.watch(hapticsProvider);
+    final tracker = ref.watch(trackerProvider);
+    final isLoadingNotifier = ref.watch(isLoadingProvider.notifier);
+
+    final t = context.t;
 
     Future<void> runWithProgress({
       required String title,
@@ -78,9 +82,10 @@ class BackupPage extends ConsumerWidget {
                         try {
                           await runWithProgress(
                             title: t.backup.progress.creating,
-                            task: (onProgress) => controller.createBackupFile(
-                              onProgress: onProgress,
-                            ),
+                            task: (onProgress) =>
+                                backupController.createBackupFile(
+                                  onProgress: onProgress,
+                                ),
                           );
                           if (!context.mounted) {
                             return;
@@ -92,7 +97,6 @@ class BackupPage extends ConsumerWidget {
                             icon: const Icon(Icons.backup_outlined),
                           );
                         } on Object catch (e) {
-                          final tracker = ref.read(trackerProvider);
                           unawaited(
                             tracker.recordError(
                               e,
@@ -120,8 +124,9 @@ class BackupPage extends ConsumerWidget {
                     HapticFilledButton(
                       onPressed: () async {
                         try {
-                          ref.showLoading();
-                          final backupFile = await controller.pickBackupFile();
+                          isLoadingNotifier.show();
+                          final backupFile = await backupController
+                              .pickBackupFile();
                           if (backupFile == null) {
                             // User canceled the file picker.
                             return;
@@ -131,7 +136,7 @@ class BackupPage extends ConsumerWidget {
                             if (!context.mounted) {
                               return;
                             }
-                            ref.hideLoading();
+                            isLoadingNotifier.hide();
                             final result = await showOkCancelAlertDialog(
                               context: context,
                               title: t.backup.legacyRestore.title,
@@ -143,21 +148,18 @@ class BackupPage extends ConsumerWidget {
                               return;
                             }
                           }
-                          ref.hideLoading();
+                          isLoadingNotifier.hide();
                           if (!context.mounted) {
                             return;
                           }
 
                           await runWithProgress(
                             title: t.backup.progress.restoring,
-                            task: (onProgress) => controller.restoreBackupFile(
-                              backupFile,
-                              onProgress: onProgress,
-                            ),
-                          ).whenComplete(
-                            // restoreBackupFile closes the client even when
-                            // it fails.
-                            () => ref.invalidate(dbClientProvider),
+                            task: (onProgress) =>
+                                backupRestorerNotifier.restore(
+                                  backupFile,
+                                  onProgress: onProgress,
+                                ),
                           );
 
                           if (!context.mounted) {
@@ -168,7 +170,6 @@ class BackupPage extends ConsumerWidget {
                           // while handling the loading indicator dismissal.
                           unawaited(_BackupRestoreDialog.show(context));
                         } on Object catch (e) {
-                          final tracker = ref.read(trackerProvider);
                           unawaited(
                             tracker.recordError(
                               e,
@@ -182,7 +183,7 @@ class BackupPage extends ConsumerWidget {
                             );
                           }
                         } finally {
-                          ref.hideLoading();
+                          isLoadingNotifier.hide();
                         }
                       },
                       child: Text(t.backup.actions.restore),

@@ -26,13 +26,20 @@ class PhotoRecoveryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t;
-    final status = ref.watch(photoRecoveryProvider);
-    final recovery = ref.read(photoRecoveryProvider.notifier);
+    final photoRecovery = ref.watch(photoRecoveryProvider);
+    final photoRecoveryNotifier = ref.watch(photoRecoveryProvider.notifier);
     final option = ref.watch(devicePhotoAccessOptionProvider).value;
     final devicePhotos = ref.watch(devicePhotosProvider);
-    final images = ref.watch(externalDiaryImagesProvider).value ?? [];
-    final dismissed = ref.watch(photoRecoveryDismissedProvider);
+    final externalDiaryImages = ref.watch(externalDiaryImagesProvider);
+    final photoRecoveryDismissed = ref.watch(photoRecoveryDismissedProvider);
+    final photoRecoveryDismissedNotifier = ref.watch(
+      photoRecoveryDismissedProvider.notifier,
+    );
+    final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
+    final tracker = ref.watch(trackerProvider);
+
+    final t = context.t;
+    final images = externalDiaryImages.value ?? [];
 
     Future<void> showSettingsDialog() async {
       final result = await showOkCancelAlertDialog(
@@ -50,7 +57,7 @@ class PhotoRecoveryPage extends ConsumerWidget {
       final request = await devicePhotos.requestAccess();
       switch (request) {
         case DevicePhotoAccessRequest.allowed:
-          await recovery.recoverFromDevice();
+          await photoRecoveryNotifier.recoverFromDevice();
         case DevicePhotoAccessRequest.unavailable:
           await showSettingsDialog();
         case DevicePhotoAccessRequest.declined:
@@ -60,7 +67,7 @@ class PhotoRecoveryPage extends ConsumerWidget {
 
     Future<void> recoverRequested() async {
       try {
-        final recovered = await recovery.recoverRequested();
+        final recovered = await photoRecoveryNotifier.recoverRequested();
         if (recovered != null && context.mounted) {
           showSuccessToast(
             context,
@@ -69,7 +76,6 @@ class PhotoRecoveryPage extends ConsumerWidget {
           );
         }
       } on Object catch (e, stackTrace) {
-        final tracker = ref.read(trackerProvider);
         unawaited(tracker.recordError(e, stackTrace));
         if (context.mounted) {
           showErrorToast(context, title: t.photoRecovery.failed);
@@ -84,8 +90,7 @@ class PhotoRecoveryPage extends ConsumerWidget {
         message: t.photoRecovery.dismiss.message,
       );
       if (result == OkCancelResult.ok) {
-        final dismissal = ref.read(photoRecoveryDismissedProvider.notifier);
-        await dismissal.dismiss();
+        await photoRecoveryDismissedNotifier.dismiss();
       }
     }
 
@@ -98,9 +103,7 @@ class PhotoRecoveryPage extends ConsumerWidget {
       if (result != OkCancelResult.ok) {
         return;
       }
-      final diaries = ref.read(cachedDiariesProvider.notifier);
-      await diaries.deleteImage(imageId: id);
-      ref.invalidate(externalDiaryImagesProvider);
+      await cachedDiariesNotifier.deleteImage(imageId: id);
       if (context.mounted) {
         Navigator.pop(context);
       }
@@ -117,9 +120,7 @@ class PhotoRecoveryPage extends ConsumerWidget {
       if (result != OkCancelResult.ok) {
         return;
       }
-      final diaries = ref.read(cachedDiariesProvider.notifier);
-      await diaries.deleteExternalImages();
-      ref.invalidate(externalDiaryImagesProvider);
+      await cachedDiariesNotifier.deleteExternalImages();
       if (context.mounted) {
         Navigator.pop(context);
       }
@@ -139,7 +140,7 @@ class PhotoRecoveryPage extends ConsumerWidget {
               ),
             ),
             const Gap(12),
-            if (status != null) ...[
+            if (photoRecovery != null) ...[
               TitleLargeText(
                 t.photoRecovery.progress,
                 textAlign: TextAlign.center,
@@ -147,15 +148,15 @@ class PhotoRecoveryPage extends ConsumerWidget {
               ),
               const Gap(24),
               LinearProgressIndicator(
-                value: status.total == 0
+                value: photoRecovery.total == 0
                     ? null
-                    : status.completed / status.total,
+                    : photoRecovery.completed / photoRecovery.total,
               ),
               const Gap(8),
               BodySmallText(
                 t.photoRecovery.progressCount(
-                  completed: status.completed,
-                  total: status.total,
+                  completed: photoRecovery.completed,
+                  total: photoRecovery.total,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -231,14 +232,14 @@ class PhotoRecoveryPage extends ConsumerWidget {
                     onPressed: deleteUnrecovered,
                     child: Text(t.photoRecovery.deleteUnrecovered.action),
                   ),
-                  if (!dismissed)
+                  if (!photoRecoveryDismissed)
                     TextButton(
                       onPressed: dismiss,
                       child: Text(t.photoRecovery.dismiss.action),
                     ),
                 ],
               },
-            if (status == null && imageId != null) ...[
+            if (photoRecovery == null && imageId != null) ...[
               const Gap(12),
               TextButton(
                 onPressed: () => deletePhoto(imageId!),

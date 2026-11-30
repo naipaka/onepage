@@ -2,6 +2,8 @@ import 'package:notification_client/notification_client.dart';
 import 'package:prefs_client/prefs_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'notification_client_provider.dart';
+
 part 'prefs_client_provider.g.dart';
 
 /// Initializes the shared preferences client once at startup.
@@ -24,6 +26,8 @@ PrefsClient prefsClient(Ref ref) {
 /// providing reactive updates when the preference changes.
 @riverpod
 class TextInputHapticEnabled extends _$TextInputHapticEnabled {
+  PrefsClient get _prefsClient => ref.read(prefsClientProvider);
+
   @override
   bool build() {
     final prefsClient = ref.watch(prefsClientProvider);
@@ -36,8 +40,7 @@ class TextInputHapticEnabled extends _$TextInputHapticEnabled {
   /// to SharedPreferences.
   Future<void> setEnabled({required bool enabled}) async {
     state = enabled;
-    final prefsClient = ref.read(prefsClientProvider);
-    await prefsClient.setTextInputHapticEnabled(enabled: enabled);
+    await _prefsClient.setTextInputHapticEnabled(enabled: enabled);
   }
 }
 
@@ -48,6 +51,8 @@ class TextInputHapticEnabled extends _$TextInputHapticEnabled {
 /// changes.
 @riverpod
 class OtherHapticEnabled extends _$OtherHapticEnabled {
+  PrefsClient get _prefsClient => ref.read(prefsClientProvider);
+
   @override
   bool build() {
     final prefsClient = ref.watch(prefsClientProvider);
@@ -60,14 +65,15 @@ class OtherHapticEnabled extends _$OtherHapticEnabled {
   /// to SharedPreferences.
   Future<void> setEnabled({required bool enabled}) async {
     state = enabled;
-    final prefsClient = ref.read(prefsClientProvider);
-    await prefsClient.setOtherHapticEnabled(enabled: enabled);
+    await _prefsClient.setOtherHapticEnabled(enabled: enabled);
   }
 }
 
 /// Provider for whether the user declined to recover the remaining photos.
-@riverpod
+@Riverpod(keepAlive: true)
 class PhotoRecoveryDismissed extends _$PhotoRecoveryDismissed {
+  PrefsClient get _prefsClient => ref.read(prefsClientProvider);
+
   @override
   bool build() {
     final prefsClient = ref.watch(prefsClientProvider);
@@ -77,8 +83,7 @@ class PhotoRecoveryDismissed extends _$PhotoRecoveryDismissed {
   /// Stops reminding the user about the remaining photos.
   Future<void> dismiss() async {
     state = true;
-    final prefsClient = ref.read(prefsClientProvider);
-    await prefsClient.setPhotoRecoveryDismissed(dismissed: true);
+    await _prefsClient.setPhotoRecoveryDismissed(dismissed: true);
   }
 }
 
@@ -93,6 +98,8 @@ class PhotoRecoveryDismissed extends _$PhotoRecoveryDismissed {
 class RecentDiarySearchTerms extends _$RecentDiarySearchTerms {
   /// The most terms to keep.
   static const maxCount = 5;
+
+  PrefsClient get _prefsClient => ref.read(prefsClientProvider);
 
   @override
   List<String> build() {
@@ -121,8 +128,7 @@ class RecentDiarySearchTerms extends _$RecentDiarySearchTerms {
 
   Future<void> _save(List<String> terms) async {
     state = terms;
-    final prefsClient = ref.read(prefsClientProvider);
-    await prefsClient.setRecentDiarySearchTerms(terms);
+    await _prefsClient.setRecentDiarySearchTerms(terms);
   }
 }
 
@@ -131,6 +137,11 @@ class RecentDiarySearchTerms extends _$RecentDiarySearchTerms {
 /// {@endtemplate}
 @Riverpod(keepAlive: true)
 class NotificationSettings extends _$NotificationSettings {
+  PrefsClient get _prefsClient => ref.read(prefsClientProvider);
+
+  NotificationClient get _notificationClient =>
+      ref.read(notificationClientProvider);
+
   @override
   List<NotificationSetting> build() {
     final prefsClient = ref.watch(prefsClientProvider);
@@ -203,8 +214,17 @@ class NotificationSettings extends _$NotificationSettings {
   }
 
   /// Toggle notification enabled/disabled.
-  Future<void> toggleNotification(int id) async {
+  ///
+  /// Asks for the permission to send notifications before enabling one.
+  /// Returns false, leaving the setting as it is, when the user denies it.
+  Future<bool> toggleNotification(int id) async {
     final currentSettings = state;
+    final enabling = currentSettings.any(
+      (setting) => setting.id == id && !setting.isEnabled,
+    );
+    if (enabling && !await _notificationClient.requestPermissions()) {
+      return false;
+    }
 
     final updatedSettings = currentSettings.map((setting) {
       if (setting.id == id) {
@@ -215,12 +235,12 @@ class NotificationSettings extends _$NotificationSettings {
 
     await _saveSettings(updatedSettings);
     state = updatedSettings;
+    return true;
   }
 
   /// Save settings to preferences.
   Future<void> _saveSettings(List<NotificationSetting> settings) async {
-    final prefsClient = ref.read(prefsClientProvider);
     final jsonList = settings.map((setting) => setting.toJson()).toList();
-    await prefsClient.setNotificationSettings(jsonList);
+    await _prefsClient.setNotificationSettings(jsonList);
   }
 }

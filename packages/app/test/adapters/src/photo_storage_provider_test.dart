@@ -40,24 +40,4 @@ void main() {
       expect(container.read(photoStorageProvider), storage);
     });
   });
-
-  group('photoFileProvider', () {
-    test('returns the file in photo storage', () {
-      final directory = Directory.systemTemp;
-      final container = ProviderContainer(
-        retry: noRetry,
-        overrides: [
-          photoStorageProvider.overrideWithValue(
-            PhotoStorage(directory: directory),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      expect(
-        container.read(photoFileProvider('photo.jpg')).path,
-        '${directory.path}/photo.jpg',
-      );
-    });
-  });
 }

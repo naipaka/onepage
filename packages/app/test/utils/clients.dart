@@ -47,13 +47,20 @@ MockPrefsClient createPrefsClient({
   return prefsClient;
 }
 
-/// Creates a mock of [Tracker] that accepts every error.
+/// Creates a mock of [Tracker] that accepts every error and observes no
+/// navigation.
 MockTracker createTracker() {
   registerFallbackValue(StackTrace.empty);
   final tracker = MockTracker();
   when(
     () => tracker.recordError(any(), any()),
   ).thenAnswer((_) async {});
+  when(
+    () => tracker.navigatorObservers(
+      nameExtractor: any(named: 'nameExtractor'),
+      routeFilter: any(named: 'routeFilter'),
+    ),
+  ).thenReturn([]);
   return tracker;
 }
 

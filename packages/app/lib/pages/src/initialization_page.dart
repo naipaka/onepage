@@ -32,21 +32,14 @@ class InitializationPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return switch (ref.watch(initializationProvider)) {
+    final initialization = ref.watch(initializationProvider);
+    final initializationNotifier = ref.watch(initializationProvider.notifier);
+
+    return switch (initialization) {
       AsyncData(isLoading: false) => _InitializedPage(
         onInitialized: onInitialized,
       ),
-      AsyncError() => _ErrorPage(
-        onRetry: () {
-          ref
-            ..invalidate(prefsClientInitializingProvider)
-            ..invalidate(photoStorageInitializingProvider)
-            ..invalidate(packageInfoInitializingProvider)
-            ..invalidate(configuratorInitializingProvider)
-            ..invalidate(notificationClientInitializingProvider)
-            ..invalidate(initializationProvider);
-        },
-      ),
+      AsyncError() => _ErrorPage(onRetry: initializationNotifier.retry),
       _ => const _LoadingPage(),
     };
   }
@@ -59,12 +52,14 @@ class _InitializedPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t;
-    final colorScheme = context.colorScheme;
-
+    // Keeps the notifications scheduled for the settings.
+    ref.watch(notificationSchedulerProvider);
     final updateRequestMessage = ref.watch(updateRequestMessageProvider);
     final isLoading = ref.watch(isLoadingProvider);
     final haptics = ref.watch(hapticsProvider);
+
+    final t = context.t;
+    final colorScheme = context.colorScheme;
 
     final child = onInitialized(context);
 

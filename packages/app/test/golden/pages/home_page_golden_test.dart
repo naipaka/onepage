@@ -128,8 +128,8 @@ class _LoadingMoreSearch extends DiarySearch {
 class _FailingSearch extends DiarySearch {
   @override
   Future<SearchResult> build() async {
-    final searchTerm = ref.watch(diarySearchTermProvider);
-    if (searchTerm.isEmpty) {
+    final diarySearchTerm = ref.watch(diarySearchTermProvider);
+    if (diarySearchTerm.isEmpty) {
       return const SearchResult.empty();
     }
     throw Exception('failed');

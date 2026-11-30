@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepage/adapters/adapters.dart';
 import 'package:onepage/pages/pages.dart';
 
+import '../../utils/fake_initialization.dart';
 import '../golden_fakes.dart';
 import '../golden_test_helpers.dart';
 
@@ -21,7 +22,9 @@ void main() {
           variant: variant,
           overrides: [
             initializationProvider.overrideWith(
-              (ref) => Future.error(Exception('failed')),
+              () => FakeInitialization(
+                () => Future<void>.error(Exception('failed')),
+              ),
             ),
           ],
         );
@@ -36,7 +39,9 @@ void main() {
           'initialization_page_update_request',
           variant: variant,
           overrides: [
-            initializationProvider.overrideWith((ref) async {}),
+            initializationProvider.overrideWith(
+              () => FakeInitialization(() async {}),
+            ),
             devicePhotosProvider.overrideWithValue(FakeDevicePhotos()),
             photoRecoveryCommandProvider.overrideWithValue(
               FakePhotoRecoveryCommand(),
