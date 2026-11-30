@@ -84,15 +84,6 @@ bool isFunctionalProvider(FunctionDeclaration node) =>
         ) ??
         false);
 
-/// The body of the `build` that [node] is in: the `build` of a widget or of a
-/// Notifier, a functional provider, or a function that takes a `Ref` or a
-/// `WidgetRef`, such as the builder of `Consumer`.
-/// Returns null when [node] is in none of them, or in a function inside one.
-FunctionBody? enclosingBuildBody(AstNode node) {
-  final body = node.thisOrAncestorOfType<FunctionBody>();
-  return body != null && isBuildBody(body) ? body : null;
-}
-
 /// Whether [body] is the body of a `build` of a widget or of a Notifier, of a
 /// functional provider, or of a function that takes a `Ref` or a `WidgetRef`,
 /// such as the function given to `Provider`.
@@ -137,8 +128,6 @@ String? providerName(Expression expression) {
       return _nameOfProvider(identifier.name);
     case SimpleIdentifier(:final name):
       return _nameOfProvider(name);
-    case MethodInvocation(target: null, :final methodName):
-      return _nameOfProvider(methodName.name);
     case FunctionExpressionInvocation(:final function):
       return providerName(function);
     default:
@@ -150,7 +139,6 @@ String? providerName(Expression expression) {
 /// `diariesProvider(month)`, to `watch` or `read`.
 bool isProviderWithArguments(Expression expression) => switch (expression) {
   PropertyAccess(:final target?) => isProviderWithArguments(target),
-  MethodInvocation(target: null) ||
   FunctionExpressionInvocation() => providerName(expression) != null,
   _ => false,
 };

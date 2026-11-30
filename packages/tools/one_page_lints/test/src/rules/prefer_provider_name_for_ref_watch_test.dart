@@ -82,6 +82,68 @@ Future<int> doubled(Ref ref) async {
 ''');
   }
 
+  Future<void> test_futureOfProviderWithArguments() async {
+    const code =
+        '''
+$_providers
+Future<int> doubled(Ref ref) async {
+  final value = await ref.watch(diariesProvider('2026-11').future);
+  return value * 2;
+}
+''';
+    await assertDiagnostics(code, [
+      lint(
+        code.indexOf('value ='),
+        'value'.length,
+        correctionContains: "'diaries'",
+      ),
+    ]);
+  }
+
+  Future<void> test_providerWithImportPrefix() async {
+    newFile('$testPackageLibPath/counter.dart', '''
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final countProvider = Provider((ref) => 0);
+final counterProvider = NotifierProvider<Counter, int>(Counter.new);
+final diariesProvider = ProviderFamily<int, String>();
+
+class Counter extends Notifier<int> {
+  @override
+  int build() => 0;
+}
+''');
+    const code = '''
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'counter.dart' as counter;
+
+int doubled(Ref ref) {
+  final value = ref.watch(counter.countProvider);
+  final notifier = ref.watch(counter.counterProvider.notifier);
+  final diariesOfMonth = ref.watch(counter.diariesProvider('2026-11'));
+  return value * 2 + notifier.state + diariesOfMonth;
+}
+''';
+    await assertDiagnostics(code, [
+      lint(
+        code.indexOf('value ='),
+        'value'.length,
+        correctionContains: "'count'",
+      ),
+      lint(
+        code.indexOf('notifier ='),
+        'notifier'.length,
+        correctionContains: "'counterNotifier'",
+      ),
+      lint(
+        code.indexOf('diariesOfMonth ='),
+        'diariesOfMonth'.length,
+        correctionContains: "'diaries'",
+      ),
+    ]);
+  }
+
   Future<void> test_select() async {
     await assertNoDiagnostics('''
 $_providers
