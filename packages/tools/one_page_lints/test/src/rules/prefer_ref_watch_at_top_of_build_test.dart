@@ -28,6 +28,14 @@ final counterProvider = NotifierProvider<Counter, int>(Counter.new);
 
 int useCounter() => 0;
 
+class _NameHook {
+  const _NameHook();
+
+  String call() => '';
+}
+
+const useName = _NameHook();
+
 Widget? emptyWidget() => null;
 
 class Counter extends Notifier<int> {
@@ -49,8 +57,25 @@ class CountText extends ConsumerWidget {
     final length = ref.watch(nameProvider).length;
     ref.listen(countProvider, (previous, next) {});
     final counter = useCounter();
-    print(counterNotifier);
+    final name = useName();
+    print('\$counterNotifier \$name');
     return Text('\$count \$length \$counter');
+  }
+}
+''');
+  }
+
+  Future<void> test_watchToKeepRunning() async {
+    await assertNoDiagnostics('''
+$_providers
+class CountText extends ConsumerWidget {
+  const CountText({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(countProvider);
+    final name = ref.watch(nameProvider);
+    return Text(name);
   }
 }
 ''');
@@ -207,6 +232,22 @@ int doubled(Ref ref) {
 }
 ''';
     await assertLintsOn(code, ['ref.watch(countProvider)']);
+  }
+
+  Future<void> test_watchInProviderFunction() async {
+    const code =
+        '''
+$_providers
+final doubledProvider = Provider((ref) {
+  final count = ref.watch(countProvider);
+  return count * 2;
+});
+
+final tripledProvider = Provider((ref) => ref.watch(countProvider) * 3);
+''';
+    await assertDiagnostics(code, [
+      lint(code.lastIndexOf('ref.watch(countProvider)'), 24),
+    ]);
   }
 
   Future<void> test_watchInConsumerBuilder() async {

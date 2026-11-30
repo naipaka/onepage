@@ -12,12 +12,13 @@ import '../riverpod.dart';
 /// provider, and the statements at the top of `build` that are out of order.
 ///
 /// `build` here is the `build` of a widget or of a Notifier, a functional
-/// provider, or a builder that takes a `WidgetRef`, such as the builder of
-/// `Consumer`. Its first statements watch providers into variables, or return
-/// a watched value. The statements that listen to providers come next, then
-/// the ones that call hooks, then the rest. Watching only there shows what
-/// `build` depends on in one place, and a provider that a functional provider
-/// reads with `read` does not rebuild it.
+/// provider, or a function that takes a `Ref` or a `WidgetRef`, such as the
+/// builder of `Consumer`. Its first statements watch providers into
+/// variables, watch a provider to keep it running, or return a watched value.
+/// The statements that listen to providers come next, then the ones that call
+/// hooks, then the rest. Watching only there shows what `build` depends on in
+/// one place, and a provider that a functional provider reads with `read` does
+/// not rebuild it.
 ///
 /// ```dart
 /// Widget build(BuildContext context, WidgetRef ref) {
@@ -134,6 +135,7 @@ class _Visitor extends SimpleAstVisitor<void> {
       VariableDeclaration(parent: VariableDeclarationList(:final parent?)) =>
         parent,
       final ReturnStatement statement => statement,
+      final ExpressionStatement statement => statement,
       _ => null,
     };
     if (statement is! Statement) {
@@ -188,13 +190,15 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (calls.isEmpty) {
       return _Kind.other;
     }
-    bool all(bool Function(MethodInvocation? call) test) => calls.every(test);
-    if (statement is VariableDeclarationStatement &&
-        all((call) => call != null && isRefCall(call, 'watch'))) {
+    bool all(bool Function(InvocationExpression? call) test) =>
+        calls.every(test);
+    if (all((call) => call is MethodInvocation && isRefCall(call, 'watch'))) {
       return _Kind.watch;
     }
-    if (statement is ExpressionStatement &&
-        all((call) => call != null && isRefCall(call, 'listen'))) {
+    final isListen = all(
+      (call) => call is MethodInvocation && isRefCall(call, 'listen'),
+    );
+    if (statement is ExpressionStatement && isListen) {
       return _Kind.listen;
     }
     if (all((call) => call != null && _isHook(call))) {
@@ -205,7 +209,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   /// The call that [value] starts with, under an `await`, parentheses, a
   /// `!`, and the members accessed on its result.
-  MethodInvocation? _callOf(Expression? value) {
+  InvocationExpression? _callOf(Expression? value) {
     var current = value;
     while (true) {
       switch (current) {
@@ -222,12 +226,23 @@ class _Visitor extends SimpleAstVisitor<void> {
           current = target;
         case final MethodInvocation call:
           return call;
+        case final FunctionExpressionInvocation call:
+          return call;
         default:
           return null;
       }
     }
   }
 
-  bool _isHook(MethodInvocation call) =>
-      call.target == null && RegExp('^use[A-Z]').hasMatch(call.methodName.name);
+  /// Whether [call] calls a hook, such as `useState(0)`. Some hooks, such as
+  /// `useTextEditingController`, are objects with a `call` method.
+  bool _isHook(InvocationExpression call) {
+    final name = switch (call) {
+      MethodInvocation(target: null, :final methodName) => methodName.name,
+      FunctionExpressionInvocation(function: SimpleIdentifier(:final name)) =>
+        name,
+      _ => null,
+    };
+    return name != null && RegExp('^use[A-Z]').hasMatch(name);
+  }
 }

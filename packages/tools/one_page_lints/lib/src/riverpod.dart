@@ -36,12 +36,25 @@ bool isWidgetClass(InterfaceElement? element) {
   return isWidgetType(type) || isFlutterSubtype(type, 'State');
 }
 
+/// The type of the object that [node] calls a method of: the type of its
+/// target, or the extended type for a call without a target in an extension.
+DartType? targetTypeOf(MethodInvocation node) {
+  final target = node.realTarget;
+  if (target != null) {
+    return target.staticType;
+  }
+  final isMember =
+      node.methodName.element?.enclosingElement is InterfaceElement;
+  final extension = node.thisOrAncestorOfType<ExtensionDeclaration>();
+  return isMember ? extension?.declaredFragment?.element.extendedType : null;
+}
+
 /// Whether [node] calls the method [name] of `Ref` or `WidgetRef`.
 bool isRefCall(MethodInvocation node, String name) {
   if (node.methodName.name != name) {
     return false;
   }
-  final type = node.realTarget?.staticType;
+  final type = targetTypeOf(node);
   return isRefType(type) || isWidgetRefType(type);
 }
 
@@ -51,7 +64,7 @@ bool isWidgetRefCall(MethodInvocation node, String name) {
   if (node.methodName.name != name) {
     return false;
   }
-  final type = node.realTarget?.staticType;
+  final type = targetTypeOf(node);
   if (isWidgetRefType(type)) {
     return true;
   }
@@ -72,7 +85,8 @@ bool isFunctionalProvider(FunctionDeclaration node) =>
         false);
 
 /// The body of the `build` that [node] is in: the `build` of a widget or of a
-/// Notifier, a functional provider, or a builder that takes a `WidgetRef`.
+/// Notifier, a functional provider, or a function that takes a `Ref` or a
+/// `WidgetRef`, such as the builder of `Consumer`.
 /// Returns null when [node] is in none of them, or in a function inside one.
 FunctionBody? enclosingBuildBody(AstNode node) {
   final body = node.thisOrAncestorOfType<FunctionBody>();
@@ -80,7 +94,8 @@ FunctionBody? enclosingBuildBody(AstNode node) {
 }
 
 /// Whether [body] is the body of a `build` of a widget or of a Notifier, of a
-/// functional provider, or of a builder that takes a `WidgetRef`.
+/// functional provider, or of a function that takes a `Ref` or a `WidgetRef`,
+/// such as the function given to `Provider`.
 bool isBuildBody(FunctionBody body) {
   switch (body.parent) {
     case MethodDeclaration(:final name) when name.lexeme == 'build':
@@ -89,10 +104,10 @@ bool isBuildBody(FunctionBody body) {
     case FunctionExpression(:final parent?) when parent is FunctionDeclaration:
       return isFunctionalProvider(parent);
     case FunctionExpression(:final parameters?):
-      return parameters.parameters.any(
-        (parameter) =>
-            isWidgetRefType(parameter.declaredFragment?.element.type),
-      );
+      return parameters.parameters.any((parameter) {
+        final type = parameter.declaredFragment?.element.type;
+        return isRefType(type) || isWidgetRefType(type);
+      });
     default:
       return false;
   }

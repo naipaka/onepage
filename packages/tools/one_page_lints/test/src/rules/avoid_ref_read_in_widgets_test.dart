@@ -85,6 +85,19 @@ class Counter extends StatelessWidget {
     ]);
   }
 
+  Future<void> test_readInExtension() async {
+    const code = '''
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final countProvider = Provider((ref) => 0);
+
+extension CountRef on WidgetRef {
+  int count() => read(countProvider);
+}
+''';
+    await assertLintsOn(code, ['read(countProvider)']);
+  }
+
   Future<void> test_readOfContainerOutsideWidget() async {
     await assertNoDiagnostics('''
 import 'package:flutter_riverpod/flutter_riverpod.dart';

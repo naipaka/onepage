@@ -59,8 +59,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final isRead =
-        node.methodName.name == 'read' &&
-        isRefType(node.realTarget?.staticType);
+        node.methodName.name == 'read' && isRefType(targetTypeOf(node));
     if (!isRead || node.thisOrAncestorOfType<ClassDeclaration>() == null) {
       return;
     }
