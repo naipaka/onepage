@@ -21,9 +21,6 @@ enum PrefsKey {
   /// Timestamp of the last time the in-app review was shown.
   lastInAppReviewShownAt,
 
-  /// Whether the user has already been asked for review and declined.
-  hasDeclinedInAppReview,
-
   /// Whether the diary image notice dialog has been shown.
   diaryImageNoticeShown,
 

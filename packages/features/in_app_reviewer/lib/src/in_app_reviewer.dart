@@ -1,122 +1,64 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:prefs_client/prefs_client.dart';
+import 'package:store_review/store_review.dart';
 
-/// In-app review manager that handles prompting users for app store reviews.
-///
-/// This class manages the logic for determining when to show review prompts
-/// based on user activity and preferences. It integrates with the in_app_review
-/// package to show native review dialogs.
+/// {@template in_app_reviewer.InAppReviewer}
+/// Asks the user to review the app with the review dialog of the store, when
+/// the user is eligible and the last request is old enough.
+/// {@endtemplate}
 class InAppReviewer {
-  /// Creates an [InAppReviewer] with required dependencies.
+  /// {@macro in_app_reviewer.InAppReviewer}
   ///
-  /// The [_isEligible] indicates whether the user is eligible for review
-  /// prompts. The [_prefsClient] manages user preferences and review history.
-  /// The [inAppReview] allows for dependency injection in tests.
-  /// The [_reviewCooldownPeriod] defines how long to wait between review
-  /// prompts.
+  /// `isEligible` tells whether the user's activity is enough to ask for a
+  /// review. A review is asked for at most once in `reviewCooldownPeriod`.
   new({
     required this._isEligible,
     required this._prefsClient,
-    InAppReview? inAppReview,
+    required this._storeReview,
     this._reviewCooldownPeriod = const Duration(days: 180),
-  }) : _inAppReview = inAppReview ?? InAppReview.instance;
+  });
 
   final bool _isEligible;
   final PrefsClient _prefsClient;
-  final InAppReview _inAppReview;
+  final StoreReview _storeReview;
   final Duration _reviewCooldownPeriod;
 
-  /// Determines if the review prompt should be shown to the user.
+  /// Whether a review should be asked for now.
   ///
-  /// Returns `true` if all conditions are met:
-  /// - User hasn't declined review previously
-  /// - Not in cooldown period
-  /// - User is eligible for review prompts
-  Future<bool> shouldShowReviewPrompt() async {
-    if (await _hasDeclinedReview()) {
-      return false;
-    }
+  /// Returns `true` when the user is eligible and no review was asked for in
+  /// the cooldown period.
+  bool shouldShowReviewPrompt() => _isEligible && !_isInCooldownPeriod();
 
-    if (await _isInCooldownPeriod()) {
-      return false;
-    }
-
-    return _isEligible;
-  }
-
-  /// Requests a review from the user using the native review dialog.
+  /// Starts the review flow of the store, and records the time when it
+  /// started.
   ///
-  /// This method checks if in-app review is available and shows the
-  /// system review prompt if possible. Records the timestamp when shown.
+  /// The time is not recorded when the flow does not start, so the review is
+  /// asked for again the next time.
   Future<void> requestReview() async {
-    final isAvailable = await _inAppReview.isAvailable();
-    if (!isAvailable) {
+    final started = await _storeReview.requestReview();
+    if (!started) {
       return;
     }
-
-    await _inAppReview.requestReview();
-    await _recordReviewShown();
+    final timestamp = clock.now().millisecondsSinceEpoch;
+    await _prefsClient.setLastInAppReviewShownAt(timestamp: timestamp);
   }
 
-  /// Opens the app store listing page for the app.
-  ///
-  /// This provides an alternative way for users to leave reviews
-  /// when the in-app review dialog isn't available.
-  Future<void> openStoreListing() async {
-    await _inAppReview.openStoreListing();
-    await _recordReviewShown();
-  }
-
-  /// Checks eligibility and automatically shows review prompt if conditions
-  /// are met.
-  ///
-  /// This is a convenience method that combines [shouldShowReviewPrompt]
-  /// and [requestReview] in a single call.
+  /// Starts the review flow of the store when [shouldShowReviewPrompt] returns
+  /// `true`.
   Future<void> checkAndShowReviewIfEligible() async {
-    final shouldShow = await shouldShowReviewPrompt();
-    if (shouldShow) {
+    if (shouldShowReviewPrompt()) {
       await requestReview();
     }
   }
 
-  /// Marks that the user has declined to provide a review.
-  ///
-  /// This prevents future review prompts from being shown to the user.
-  Future<void> markAsDeclined() async {
-    await _prefsClient.setHasDeclinedInAppReview(value: true);
-  }
-
-  /// Records that a review prompt was shown to the user.
-  ///
-  /// This updates the timestamp used for cooldown period calculations.
-  Future<void> recordReviewShown() async {
-    await _recordReviewShown();
-  }
-
-  Future<bool> _hasDeclinedReview() async {
-    return _prefsClient.hasDeclinedInAppReview;
-  }
-
-  Future<bool> _isInCooldownPeriod() async {
+  bool _isInCooldownPeriod() {
     final lastShownTimestamp = _prefsClient.lastInAppReviewShownAt;
-
     if (lastShownTimestamp == null) {
       return false;
     }
-
-    final lastShownDate = DateTime.fromMillisecondsSinceEpoch(
-      lastShownTimestamp,
-    );
-    final now = clock.now();
-
-    return now.difference(lastShownDate) < _reviewCooldownPeriod;
-  }
-
-  Future<void> _recordReviewShown() async {
-    final timestamp = clock.now().millisecondsSinceEpoch;
-    await _prefsClient.setLastInAppReviewShownAt(timestamp: timestamp);
+    final lastShownAt = DateTime.fromMillisecondsSinceEpoch(lastShownTimestamp);
+    return clock.now().difference(lastShownAt) < _reviewCooldownPeriod;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:in_app_reviewer/in_app_reviewer.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:store_review/store_review.dart';
 
 import 'diary_provider.dart';
 import 'prefs_client_provider.dart';
@@ -34,19 +35,25 @@ Future<bool> isEligibleForInAppReview(Ref ref) async {
   return count >= requiredDaysWithEntries;
 }
 
+/// Provides the [StoreReview] that starts the review flow of the store.
+@riverpod
+StoreReview storeReview(Ref ref) => StoreReview();
+
 /// Provider for the in-app review prompt functionality.
 ///
 /// This provider creates an InAppReviewer instance with the required
-/// dependencies (eligibility status and PrefsClient) injected.
+/// dependencies (eligibility status, PrefsClient, and StoreReview) injected.
 @riverpod
 Future<InAppReviewer> inAppReviewer(Ref ref) async {
   final isEligibleForInAppReview = await ref.watch(
     isEligibleForInAppReviewProvider.future,
   );
   final prefsClient = ref.watch(prefsClientProvider);
+  final storeReview = ref.watch(storeReviewProvider);
 
   return InAppReviewer(
     isEligible: isEligibleForInAppReview,
     prefsClient: prefsClient,
+    storeReview: storeReview,
   );
 }

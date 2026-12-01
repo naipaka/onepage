@@ -7,273 +7,113 @@ import '../utils/mock.dart';
 
 void main() {
   group('InAppReviewer', () {
-    late MockPrefsClient mockPrefsClient;
-    late MockInAppReview mockInAppReview;
-    late InAppReviewer reviewer;
+    late MockPrefsClient prefsClient;
+    late MockStoreReview storeReview;
 
     setUp(() {
-      mockPrefsClient = MockPrefsClient();
-      mockInAppReview = MockInAppReview();
-
-      reviewer = InAppReviewer(
-        isEligible: true,
-        prefsClient: mockPrefsClient,
-        inAppReview: mockInAppReview,
-      );
+      prefsClient = MockPrefsClient();
+      storeReview = MockStoreReview();
+      when(
+        () => prefsClient.setLastInAppReviewShownAt(
+          timestamp: any(named: 'timestamp'),
+        ),
+      ).thenAnswer((_) async => true);
     });
 
+    InAppReviewer createReviewer({bool isEligible = true}) {
+      return InAppReviewer(
+        isEligible: isEligible,
+        prefsClient: prefsClient,
+        storeReview: storeReview,
+      );
+    }
+
     group('shouldShowReviewPrompt', () {
-      test('returns false when user has declined review', () async {
-        // Arrange
-        when(() => mockPrefsClient.hasDeclinedInAppReview).thenReturn(true);
+      test('returns true when the review was never asked for', () {
+        when(() => prefsClient.lastInAppReviewShownAt).thenReturn(null);
 
-        // Act
-        final result = await reviewer.shouldShowReviewPrompt();
-
-        // Assert
-        expect(result, false);
-        verify(() => mockPrefsClient.hasDeclinedInAppReview).called(1);
-        verifyNever(() => mockPrefsClient.lastInAppReviewShownAt);
+        expect(createReviewer().shouldShowReviewPrompt(), isTrue);
       });
 
-      test('returns false when in cooldown period', () async {
-        // Arrange
-        when(() => mockPrefsClient.hasDeclinedInAppReview).thenReturn(false);
-        // Set last shown to 30 days ago (within 180 day cooldown)
-        final thirtyDaysAgo = DateTime(2024).millisecondsSinceEpoch;
-        when(() => mockPrefsClient.lastInAppReviewShownAt)
-            .thenReturn(thirtyDaysAgo);
-
-        await withClock(Clock.fixed(DateTime(2024, 1, 31)), () async {
-          // Act
-          final result = await reviewer.shouldShowReviewPrompt();
-
-          // Assert
-          expect(result, false);
-          verify(() => mockPrefsClient.hasDeclinedInAppReview).called(1);
-          verify(() => mockPrefsClient.lastInAppReviewShownAt).called(1);
-        });
-      });
-
-      test('returns true after the cooldown period', () async {
-        when(() => mockPrefsClient.hasDeclinedInAppReview).thenReturn(false);
+      test('returns false in the cooldown period', () {
         when(
-          () => mockPrefsClient.lastInAppReviewShownAt,
+          () => prefsClient.lastInAppReviewShownAt,
         ).thenReturn(DateTime(2024).millisecondsSinceEpoch);
 
-        await withClock(Clock.fixed(DateTime(2024, 7)), () async {
-          expect(await reviewer.shouldShowReviewPrompt(), isTrue);
+        withClock(Clock.fixed(DateTime(2024, 1, 31)), () {
+          expect(createReviewer().shouldShowReviewPrompt(), isFalse);
         });
       });
 
-      test(
-        'returns false when user is not eligible',
-        () async {
-          // Arrange
-          when(() => mockPrefsClient.hasDeclinedInAppReview).thenReturn(false);
-          when(() => mockPrefsClient.lastInAppReviewShownAt).thenReturn(null);
+      test('returns true after the cooldown period', () {
+        when(
+          () => prefsClient.lastInAppReviewShownAt,
+        ).thenReturn(DateTime(2024).millisecondsSinceEpoch);
 
-          final reviewerWithFalseEligibility = InAppReviewer(
-            isEligible: false,
-            prefsClient: mockPrefsClient,
-            inAppReview: mockInAppReview,
-          );
+        withClock(Clock.fixed(DateTime(2024, 7)), () {
+          expect(createReviewer().shouldShowReviewPrompt(), isTrue);
+        });
+      });
 
-          // Act
-          final result = await reviewerWithFalseEligibility
-              .shouldShowReviewPrompt();
+      test('returns false when the user is not eligible', () {
+        when(() => prefsClient.lastInAppReviewShownAt).thenReturn(null);
 
-          // Assert
-          expect(result, false);
-          verify(() => mockPrefsClient.hasDeclinedInAppReview).called(1);
-          verify(() => mockPrefsClient.lastInAppReviewShownAt).called(1);
-        },
-      );
-
-      test('returns true when all conditions are met', () async {
-        // Arrange
-        when(() => mockPrefsClient.hasDeclinedInAppReview).thenReturn(false);
-        when(() => mockPrefsClient.lastInAppReviewShownAt).thenReturn(null);
-
-        // Act
-        final result = await reviewer.shouldShowReviewPrompt();
-
-        // Assert
-        expect(result, true);
-        verify(() => mockPrefsClient.hasDeclinedInAppReview).called(1);
-        verify(() => mockPrefsClient.lastInAppReviewShownAt).called(1);
+        expect(
+          createReviewer(isEligible: false).shouldShowReviewPrompt(),
+          isFalse,
+        );
       });
     });
 
     group('requestReview', () {
-      test('does nothing when in-app review is not available', () async {
-        // Arrange
-        when(() => mockInAppReview.isAvailable())
-            .thenAnswer((_) async => false);
-
-        // Act
-        await reviewer.requestReview();
-
-        // Assert
-        verify(() => mockInAppReview.isAvailable()).called(1);
-        verifyNever(() => mockInAppReview.requestReview());
-        verifyNever(
-          () => mockPrefsClient.setLastInAppReviewShownAt(
-            timestamp: any(named: 'timestamp'),
-          ),
-        );
-      });
-
-      test('requests review and records timestamp when available', () async {
-        // Arrange
-        when(() => mockInAppReview.isAvailable()).thenAnswer((_) async => true);
-        when(() => mockInAppReview.requestReview()).thenAnswer((_) async {});
-        when(
-          () => mockPrefsClient.setLastInAppReviewShownAt(
-            timestamp: any(named: 'timestamp'),
-          ),
-        ).thenAnswer((_) async => true);
+      test('records the time when the review flow starts', () async {
+        when(() => storeReview.requestReview()).thenAnswer((_) async => true);
 
         await withClock(Clock.fixed(DateTime(2024, 6)), () async {
-          // Act
-          await reviewer.requestReview();
-
-          // Assert
-          verify(() => mockInAppReview.isAvailable()).called(1);
-          verify(() => mockInAppReview.requestReview()).called(1);
-          verify(
-            () => mockPrefsClient.setLastInAppReviewShownAt(
-              timestamp: DateTime(2024, 6).millisecondsSinceEpoch,
-            ),
-          ).called(1);
+          await createReviewer().requestReview();
         });
-      });
-    });
 
-    group('openStoreListing', () {
-      test('opens store listing and records timestamp', () async {
-        // Arrange
-        when(() => mockInAppReview.openStoreListing()).thenAnswer((_) async {});
-        when(
-          () => mockPrefsClient.setLastInAppReviewShownAt(
-            timestamp: any(named: 'timestamp'),
+        verify(
+          () => prefsClient.setLastInAppReviewShownAt(
+            timestamp: DateTime(2024, 6).millisecondsSinceEpoch,
           ),
-        ).thenAnswer((_) async => true);
-
-        await withClock(Clock.fixed(DateTime(2024, 6)), () async {
-          // Act
-          await reviewer.openStoreListing();
-
-          // Assert
-          verify(() => mockInAppReview.openStoreListing()).called(1);
-          verify(
-            () => mockPrefsClient.setLastInAppReviewShownAt(
-              timestamp: DateTime(2024, 6).millisecondsSinceEpoch,
-            ),
-          ).called(1);
-        });
+        ).called(1);
       });
+
+      test(
+        'does not record the time when the review flow does not start',
+        () async {
+          when(
+            () => storeReview.requestReview(),
+          ).thenAnswer((_) async => false);
+
+          await createReviewer().requestReview();
+
+          verifyNever(
+            () => prefsClient.setLastInAppReviewShownAt(
+              timestamp: any(named: 'timestamp'),
+            ),
+          );
+        },
+      );
     });
 
     group('checkAndShowReviewIfEligible', () {
-      test('does not request review when conditions are not met', () async {
-        // Arrange
-        when(() => mockPrefsClient.hasDeclinedInAppReview).thenReturn(true);
+      test('asks for a review when the prompt should be shown', () async {
+        when(() => prefsClient.lastInAppReviewShownAt).thenReturn(null);
+        when(() => storeReview.requestReview()).thenAnswer((_) async => true);
 
-        // Act
-        await reviewer.checkAndShowReviewIfEligible();
+        await createReviewer().checkAndShowReviewIfEligible();
 
-        // Assert
-        verify(() => mockPrefsClient.hasDeclinedInAppReview).called(1);
+        verify(() => storeReview.requestReview()).called(1);
       });
 
-      test('requests review when conditions are met', () async {
-        // Arrange
-        when(() => mockPrefsClient.hasDeclinedInAppReview).thenReturn(false);
-        when(() => mockPrefsClient.lastInAppReviewShownAt).thenReturn(null);
-        when(() => mockInAppReview.isAvailable()).thenAnswer((_) async => true);
-        when(() => mockInAppReview.requestReview()).thenAnswer((_) async {});
-        when(
-          () => mockPrefsClient.setLastInAppReviewShownAt(
-            timestamp: any(named: 'timestamp'),
-          ),
-        ).thenAnswer((_) async => true);
+      test('does not ask for a review when the user is not eligible', () async {
+        when(() => prefsClient.lastInAppReviewShownAt).thenReturn(null);
 
-        await withClock(Clock.fixed(DateTime(2024, 6)), () async {
-          // Act
-          await reviewer.checkAndShowReviewIfEligible();
+        await createReviewer(isEligible: false).checkAndShowReviewIfEligible();
 
-          // Assert
-          verify(() => mockPrefsClient.hasDeclinedInAppReview).called(1);
-          verify(() => mockPrefsClient.lastInAppReviewShownAt).called(1);
-          verify(() => mockInAppReview.isAvailable()).called(1);
-          verify(() => mockInAppReview.requestReview()).called(1);
-          verify(
-            () => mockPrefsClient.setLastInAppReviewShownAt(
-              timestamp: DateTime(2024, 6).millisecondsSinceEpoch,
-            ),
-          ).called(1);
-        });
-      });
-    });
-
-    group('markAsDeclined', () {
-      test('sets declined preference to true', () async {
-        // Arrange
-        when(
-          () => mockPrefsClient.setHasDeclinedInAppReview(value: true),
-        ).thenAnswer((_) async => true);
-
-        // Act
-        await reviewer.markAsDeclined();
-
-        // Assert
-        verify(
-          () => mockPrefsClient.setHasDeclinedInAppReview(value: true),
-        ).called(1);
-      });
-    });
-
-    group('recordReviewShown', () {
-      test('records current timestamp', () async {
-        // Arrange
-        when(
-          () => mockPrefsClient.setLastInAppReviewShownAt(
-            timestamp: any(named: 'timestamp'),
-          ),
-        ).thenAnswer((_) async => true);
-
-        await withClock(Clock.fixed(DateTime(2024, 6)), () async {
-          // Act
-          await reviewer.recordReviewShown();
-
-          // Assert
-          verify(
-            () => mockPrefsClient.setLastInAppReviewShownAt(
-              timestamp: DateTime(2024, 6).millisecondsSinceEpoch,
-            ),
-          ).called(1);
-        });
-      });
-    });
-
-    group('constructor', () {
-      test('uses InAppReview.instance when inAppReview is not provided', () {
-        // This test ensures the default InAppReview.instance is used
-        // when no inAppReview is explicitly provided, achieving 100%
-        // coverage
-
-        // Act
-        final reviewerWithDefaultInstance = InAppReviewer(
-          isEligible: true,
-          prefsClient: mockPrefsClient,
-          // inAppReview is intentionally not provided
-        );
-
-        // Assert
-        expect(reviewerWithDefaultInstance, isNotNull);
-        // The _inAppReview field should be initialized with
-        // InAppReview.instance
+        verifyNever(() => storeReview.requestReview());
       });
     });
   });

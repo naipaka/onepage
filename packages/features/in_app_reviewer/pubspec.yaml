@@ -1,5 +1,5 @@
 name: in_app_reviewer
-description: "In-app review prompting functionality for One Page diary app."
+description: Asks the user to review the app when the user is eligible and the last request is old enough.
 version: 1.0.0
 publish_to: "none"
 
@@ -12,9 +12,10 @@ dependencies:
   clock: ^1.1.3
   flutter:
     sdk: flutter
-  in_app_review: ^2.0.12
   prefs_client:
     path: ../../core/prefs_client
+  store_review:
+    path: ../../core/store_review
 
 dev_dependencies:
   altive_lints: ^4.2.0
