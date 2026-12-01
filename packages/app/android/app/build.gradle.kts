@@ -4,8 +4,7 @@ import java.util.Base64
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
@@ -78,13 +77,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    sourceSets {
-        named("main") {
-            java.srcDirs("src/main/kotlin")
-            res.srcDirs("src/main/res")
-        }
-    }
-
     defaultConfig {
         applicationId = dartDefines["appId"]
         // For Firebase.
@@ -92,7 +84,6 @@ android {
         targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        multiDexEnabled = true // For Firebase.
         resValue("string", "app_name", dartDefines["appName"] ?: "")
         // For Patrol: custom test runner that discovers and runs Dart tests via JUnit.
         testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
@@ -129,12 +120,6 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
         }
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

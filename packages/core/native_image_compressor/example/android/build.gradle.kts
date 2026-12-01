@@ -1,3 +1,16 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        // Check the latest version here: Kotlin Releases
+        // https://kotlinlang.org/docs/releases.html#release-details
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+    }
+}
+
 allprojects {
     repositories {
         google()
