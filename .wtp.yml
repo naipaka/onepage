@@ -53,6 +53,9 @@ hooks:
     - type: copy
       from: packages/app/android/key.properties
       to: packages/app/android/key.properties
+    - type: copy
+      from: packages/app/android/app/upload-keystore.jks
+      to: packages/app/android/app/upload-keystore.jks
 
     # Example: Run a command to show all worktrees
     - type: command
