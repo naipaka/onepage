@@ -26,6 +26,15 @@ void f(Object o, bool a) {
     await assertLintsOn(code, ['when a']);
   }
 
+  Future<void> test_parenthesized() async {
+    const code = '''
+void f(Object o, bool a) {
+  if (o case ((int() || double())) when a) {}
+}
+''';
+    await assertLintsOn(code, ['when a']);
+  }
+
   Future<void> test_switchExpression() async {
     const code = '''
 int f(Object o, bool a) => switch (o) {

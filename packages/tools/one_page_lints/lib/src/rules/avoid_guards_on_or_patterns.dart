@@ -55,11 +55,15 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitGuardedPattern(GuardedPattern node) {
-    if (node case GuardedPattern(
-      pattern: LogicalOrPattern(),
-      :final whenClause?,
-    )) {
+    final whenClause = node.whenClause;
+    if (whenClause != null &&
+        _unparenthesized(node.pattern) is LogicalOrPattern) {
       rule.reportAtNode(whenClause);
     }
   }
+
+  DartPattern _unparenthesized(DartPattern pattern) => switch (pattern) {
+    ParenthesizedPattern(:final pattern) => _unparenthesized(pattern),
+    _ => pattern,
+  };
 }
