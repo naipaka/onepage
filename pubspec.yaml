@@ -17,6 +17,8 @@ workspace:
   - packages/core/photo_storage
   - packages/core/prefs_client
   - packages/core/provider_utils
+  - packages/core/store_review
+  - packages/core/store_review/example
   - packages/core/theme
   - packages/core/tracker
   - packages/core/utils
@@ -33,6 +35,12 @@ workspace:
 
 dev_dependencies:
   melos: ^8.10.1
+
+# FIXME: Remove when a swiftgen release depends on ffigen 23 or later, which
+# depends on cli_util 0.5 or later as melos does. swiftgen 0.2.0 depends on
+# ffigen 22, which depends on cli_util 0.4.
+dependency_overrides:
+  cli_util: ^0.5.2
 
 melos:
   repository: https://github.com/naipaka/onepage
@@ -63,7 +71,7 @@ melos:
       # them does. Shell variables are avoided: melos interpolates `$name` in
       # scripts before the shell sees them.
       run: |
-        find packages -name "*.dart" -not \( -name "*.g.dart" -o -name "test_bundle.dart" -o -path "*/generated/*" -o -path "*/.dart_tool/*" -o -path "*/build/*" \) -exec dart format --output=none --set-exit-if-changed {} +
+        find packages -name "*.dart" -not \( -name "*.g.dart" -o -name "*.g.*.dart" -o -name "test_bundle.dart" -o -path "*/generated/*" -o -path "*/tool/pigeon/*" -o -path "*/.dart_tool/*" -o -path "*/build/*" \) -exec dart format --output=none --set-exit-if-changed {} +
       description: Check formatting without writing.
 
     ignore-comments:ci:
@@ -74,7 +82,7 @@ melos:
       # for their test code in string literals. `grep .` prints what the first
       # grep finds, and fails the script when it finds any.
       run: |
-        find packages -name "*.dart" -not \( -name "*.g.dart" -o -name "*.steps.dart" -o -name "test_bundle.dart" -o -name "firebase_options_*.dart" -o -path "*/generated/*" -o -path "*/.dart_tool/*" -o -path "*/build/*" -o -path "packages/tools/one_page_lints/test/*" \) -exec grep -nHE "//+ *ignore(_for_file)? *:.*(avoid_ignore_comments|type *= *lint)" {} + | (! grep .)
+        find packages -name "*.dart" -not \( -name "*.g.dart" -o -name "*.g.*.dart" -o -name "*.steps.dart" -o -name "test_bundle.dart" -o -name "firebase_options_*.dart" -o -path "*/generated/*" -o -path "*/tool/pigeon/*" -o -path "*/.dart_tool/*" -o -path "*/build/*" -o -path "packages/tools/one_page_lints/test/*" \) -exec grep -nHE "//+ *ignore(_for_file)? *:.*(avoid_ignore_comments|type *= *lint)" {} + | (! grep .)
       description: Check that no comment ignores avoid_ignore_comments.
 
     gen:

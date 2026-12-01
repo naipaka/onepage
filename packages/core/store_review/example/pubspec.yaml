@@ -1,0 +1,17 @@
+name: store_review_example
+description: Hosts the code generation and the Android unit tests of the store_review plugin.
+publish_to: "none"
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  store_review:
+    path: ../
+
+dev_dependencies:
+  altive_lints: ^4.2.0
