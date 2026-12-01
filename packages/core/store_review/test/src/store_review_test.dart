@@ -17,6 +17,10 @@ class _FakeNativeInteropApi implements StoreReviewHostApiForNativeInterop {
 
 void main() {
   group('StoreReview', () {
+    test('does not look up the platform API when it is created', () {
+      expect(StoreReview.new, returnsNormally);
+    });
+
     test('returns true when the review flow starts', () async {
       final nativeInteropApi = _FakeNativeInteropApi(started: true);
       final storeReview = StoreReview.forTesting(
