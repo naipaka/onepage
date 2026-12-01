@@ -148,8 +148,10 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    container.listen(cachedDiariesProvider, (_, _) {});
-    await container.read(cachedDiariesProvider.future);
+    await withClock(Clock.fixed(date), () async {
+      container.listen(cachedDiariesProvider, (_, _) {});
+      await container.read(cachedDiariesProvider.future);
+    });
   });
 
   Future<void> addImage() {
