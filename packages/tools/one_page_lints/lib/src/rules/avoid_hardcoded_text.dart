@@ -125,13 +125,15 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 
   void _check(StringLiteral node, String text) {
-    if (_isSkippedFile() ||
-        !_letter.hasMatch(text) ||
-        _url.hasMatch(text) ||
-        _path.hasMatch(text) ||
-        (_identifier.hasMatch(text) && !_isWidgetText(node)) ||
-        _isInMachinePlace(node) ||
-        _isUntranslatedText(node)) {
+    if (_isSkippedFile() || !_letter.hasMatch(text)) {
+      return;
+    }
+    final isUrlOrPath = _url.hasMatch(text) || _path.hasMatch(text);
+    final isIdentifier = _identifier.hasMatch(text) && !_isWidgetText(node);
+    if (isUrlOrPath || isIdentifier) {
+      return;
+    }
+    if (_isInMachinePlace(node) || _isUntranslatedText(node)) {
       return;
     }
     rule.reportAtNode(node);

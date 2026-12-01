@@ -112,11 +112,11 @@ class CsvExporter extends Exporter {
     return buffer.toString();
   }
 
+  /// The characters that a CSV field must be quoted to contain.
+  static final _charactersToQuote = RegExp('[,"\n\r]');
+
   String _escapeCsvField(String field) {
-    if (field.contains(',') ||
-        field.contains('"') ||
-        field.contains('\n') ||
-        field.contains('\r')) {
+    if (field.contains(_charactersToQuote)) {
       return '"${field.replaceAll('"', '""')}"';
     }
     return field;

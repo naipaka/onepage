@@ -23,12 +23,13 @@ void main() {
       );
       addTearDown(container.dispose);
 
+      final isCommandWithDependencies = isA<DiaryImageCommand>()
+          .having((c) => c.dbClient, 'dbClient', dbClient)
+          .having((c) => c.photoEncoder, 'photoEncoder', isA<PhotoEncoder>())
+          .having((c) => c.photoStorage, 'photoStorage', photoStorage);
       expect(
         container.read(diaryImageCommandProvider),
-        isA<DiaryImageCommand>()
-            .having((c) => c.dbClient, 'dbClient', dbClient)
-            .having((c) => c.photoEncoder, 'photoEncoder', isA<PhotoEncoder>())
-            .having((c) => c.photoStorage, 'photoStorage', photoStorage),
+        isCommandWithDependencies,
       );
     });
   });

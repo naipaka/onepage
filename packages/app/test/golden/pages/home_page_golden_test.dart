@@ -223,11 +223,10 @@ void main() {
           variant: variant,
           recoveryRuns: true,
           act: (tester, _) async {
-            unawaited(
-              ProviderScope.containerOf(
-                tester.element(find.byType(HomePage)),
-              ).read(photoRecoveryProvider.notifier).recoverFromDevice(),
-            );
+            final photoRecoveryNotifier = ProviderScope.containerOf(
+              tester.element(find.byType(HomePage)),
+            ).read(photoRecoveryProvider.notifier);
+            unawaited(photoRecoveryNotifier.recoverFromDevice());
             // The loading indicators keep moving, so the frames never settle.
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 500));
