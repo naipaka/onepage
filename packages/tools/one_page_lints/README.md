@@ -6,12 +6,17 @@ An analyzer plugin with the lint rules, fixes, and assists of One Page.
 
 | Rule | Reports |
 |---|---|
+| `avoid_chained_calls_in_arguments` | An argument that chains 3 or more method calls, counting a list or set literal at its start, except an argument of a widget constructor |
 | `avoid_collection_equality_checks` | `==` and `!=` between two collections (`Iterable`, `List`, `Set`, or `Map`) |
 | `avoid_consecutive_sliver_to_box_adapter` | A `SliverToBoxAdapter` that follows another one in a list |
+| `avoid_guards_on_or_patterns` | A `when` guard on a logical-or pattern |
 | `avoid_hardcoded_color` | Colors written in code outside a `ColorScheme`, except `Colors.transparent` |
 | `avoid_hardcoded_text` | String literals with text in `lib`, in any language, except values for machines and the documented constants of `UntranslatedTexts` |
 | `avoid_ignore_comments` | `// ignore:` and `// ignore_for_file:` comments |
+| `avoid_long_conditions` | The condition of an `if` and the guard of a `when` with 3 or more `&&` and `||` operators, or with `&&` and `||` mixed without parentheses |
 | `avoid_optional_parameters_in_immutable_classes` | An optional parameter of a constructor of an `@immutable` class |
+| `avoid_ref_invalidate_in_widgets` | `ref.invalidate` in a widget, and `invalidate` of a `ProviderContainer` in a widget or its state |
+| `avoid_ref_read_in_widgets` | `ref.read` in a widget, and `read` of a `ProviderContainer` in a widget or its state, such as `ProviderScope.containerOf(context).read` |
 | `avoid_shrink_wrap_in_list_view` | `shrinkWrap` of a `ListView` inside a `ListView`, `Column`, or `Row` |
 | `avoid_single_child` | A widget that lays out a list of children, such as `Column` or `ListView`, given one child at most |
 | `include_all_fields` | A field of an `@immutable` class that its `==`, `hashCode`, `toString`, `copyWith`, or `toJson` doesn't use |
@@ -21,6 +26,9 @@ An analyzer plugin with the lint rules, fixes, and assists of One Page.
 | `prefer_clock_now` | `DateTime.now()` and `DateTime.timestamp()` |
 | `prefer_dedicated_media_query_methods` | `MediaQuery.of` and `MediaQuery.maybeOf`, and `.width` or `.height` of `MediaQuery.sizeOf` |
 | `prefer_enum_over_sealed_class` | A sealed class whose direct subtypes are all classes with no instance fields, type parameters, subclasses, or other supertypes |
+| `prefer_provider_name_for_ref_watch` | A variable that holds the value of `ref.watch` under a name other than the name of the provider |
+| `prefer_ref_read_in_getters` | `ref.read` in a class outside a getter that only reads a provider and is named after it |
+| `prefer_ref_watch_at_top_of_build` | `ref.watch` outside the top of `build`, `ref.read` in a functional provider, and the statements at the top of `build` that are out of order |
 | `prefer_space_between_elements` | No blank line between fields, constructors, and the `build` method |
 | `prefer_to_include_sliver_in_name` | A widget that returns a sliver without "Sliver" in its name |
 | `prefer_widget_class` | A function, a method, or a getter that returns a widget |
