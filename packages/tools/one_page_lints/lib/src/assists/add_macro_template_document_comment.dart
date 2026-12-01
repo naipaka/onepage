@@ -36,11 +36,13 @@ class AddMacroTemplateDocumentComment extends ResolvedCorrectionProducer {
   Future<void> compute(ChangeBuilder builder) async {
     final declaration = enclosingTypeDeclaration(node);
     final packageName = packageNameOfUnit(unitResult);
-    if (declaration == null ||
-        packageName == null ||
-        declaration.node.documentationComment != null ||
-        selectionOffset < declaration.name.offset ||
-        selectionOffset > declaration.name.end) {
+    if (declaration == null || packageName == null) {
+      return;
+    }
+    final name = declaration.name;
+    final isOnName =
+        selectionOffset >= name.offset && selectionOffset <= name.end;
+    if (declaration.node.documentationComment != null || !isOnName) {
       return;
     }
     final macroName = '$packageName.${declaration.name.lexeme}';

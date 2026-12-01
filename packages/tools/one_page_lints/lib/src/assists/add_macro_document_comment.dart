@@ -46,12 +46,13 @@ class AddMacroDocumentComment extends ResolvedCorrectionProducer {
     };
     final declaration = enclosingTypeDeclaration(node);
     final packageName = packageNameOfUnit(unitResult);
-    if (member == null ||
-        body == null ||
-        declaration == null ||
-        packageName == null ||
-        member.documentationComment != null ||
-        selectionOffset >= body.offset) {
+    if (member == null || member.documentationComment != null) {
+      return;
+    }
+    if (body == null || selectionOffset >= body.offset) {
+      return;
+    }
+    if (declaration == null || packageName == null) {
       return;
     }
     final macroName = [

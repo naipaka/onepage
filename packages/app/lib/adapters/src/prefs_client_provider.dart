@@ -110,12 +110,9 @@ class RecentDiarySearchTerms extends _$RecentDiarySearchTerms {
   /// Puts [term] first, removing the same term used before.
   Future<void> add(String term) {
     final key = term.toLowerCase();
-    return _save(
-      [
-        term,
-        ...state.where((t) => t.toLowerCase() != key),
-      ].take(maxCount).toList(),
-    );
+    final otherTerms = state.where((t) => t.toLowerCase() != key);
+    final recentTerms = [term, ...otherTerms].take(maxCount).toList();
+    return _save(recentTerms);
   }
 
   /// Removes [term].

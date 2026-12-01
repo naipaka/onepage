@@ -101,11 +101,10 @@ void main() {
           'photo_recovery_page_recovering',
           variant: variant,
           act: (tester) async {
-            unawaited(
-              ProviderScope.containerOf(
-                tester.element(find.byType(PhotoRecoveryPage)),
-              ).read(photoRecoveryProvider.notifier).recoverFromDevice(),
-            );
+            final photoRecoveryNotifier = ProviderScope.containerOf(
+              tester.element(find.byType(PhotoRecoveryPage)),
+            ).read(photoRecoveryProvider.notifier);
+            unawaited(photoRecoveryNotifier.recoverFromDevice());
             await tester.pumpAndSettle();
           },
         );

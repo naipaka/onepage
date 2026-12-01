@@ -412,8 +412,9 @@ class _AnchorListViewState extends State<AnchorListView>
   }
 
   bool _onScroll(Notification notification) {
-    if (notification is ScrollNotification && notification.depth == 0 ||
-        notification is ScrollMetricsNotification && notification.depth == 0) {
+    if (notification
+        case ScrollNotification(depth: 0) ||
+            ScrollMetricsNotification(depth: 0)) {
       _schedulePositions();
     }
     return false;

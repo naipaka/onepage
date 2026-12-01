@@ -30,10 +30,13 @@ class ScrollEndReachedListener extends StatelessWidget {
   Widget build(BuildContext context) {
     return NotificationListener<Notification>(
       onNotification: (notification) {
-        if (notification
-            case ScrollNotification(depth: 0, :final metrics) ||
-                ScrollMetricsNotification(depth: 0, :final metrics)
-            when metrics.extentAfter < metrics.viewportDimension) {
+        final metrics = switch (notification) {
+          ScrollNotification(depth: 0, :final metrics) ||
+          ScrollMetricsNotification(depth: 0, :final metrics) => metrics,
+          _ => null,
+        };
+        if (metrics != null &&
+            metrics.extentAfter < metrics.viewportDimension) {
           onEndReached?.call();
         }
         return false;

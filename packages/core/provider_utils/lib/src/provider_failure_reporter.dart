@@ -30,7 +30,7 @@ base class ProviderFailureReporter extends ProviderObserver {
   }
 
   bool _wasPassed(Object error) {
-    if (error is String || error is num || error is bool || error is Record) {
+    if (error case String() || num() || bool() || Record()) {
       return false;
     }
     final passed = _passed[error] ?? false;

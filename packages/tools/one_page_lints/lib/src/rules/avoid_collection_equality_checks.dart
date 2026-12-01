@@ -60,7 +60,9 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitBinaryExpression(BinaryExpression node) {
     final operator = node.operator.type;
-    if ((operator == TokenType.EQ_EQ || operator == TokenType.BANG_EQ) &&
+    final isEqualityCheck =
+        operator == TokenType.EQ_EQ || operator == TokenType.BANG_EQ;
+    if (isEqualityCheck &&
         _isCollection(node.leftOperand.staticType) &&
         _isCollection(node.rightOperand.staticType)) {
       rule.reportAtNode(node);
