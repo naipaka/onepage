@@ -9,6 +9,7 @@ Compresses image files with the platform's own image codecs.
 - Writes JPEG or PNG
 - Applies the orientation to the pixels and keeps no metadata
 - Runs calls at the same time on background threads
+- Calls the platform code directly with Pigeon's native interop: JNI on Android and FFI on iOS
 
 ## Getting Started
 
@@ -23,7 +24,7 @@ dependencies:
 ## Usage
 
 ```dart
-const compressor = NativeImageCompressor();
+final compressor = NativeImageCompressor();
 
 final bytes = await compressor.compress(
   path,
@@ -32,6 +33,16 @@ final bytes = await compressor.compress(
   quality: 85,
 );
 ```
+
+## Code Generation
+
+The interface between Dart and the platform code is defined in `pigeon/messages.dart`. After changing it, run from this directory:
+
+```bash
+fvm dart run pigeon --input pigeon/messages.dart
+```
+
+Pigeon runs JNIgen with the Android project of `example`, and FFIgen with the Xcode command line tools, so the generation runs on macOS with an Android SDK and a JDK.
 
 ## Testing
 

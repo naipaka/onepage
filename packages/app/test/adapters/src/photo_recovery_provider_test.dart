@@ -40,6 +40,7 @@ void main() {
 
       expect(command.photoStorage, photoStorage);
       expect(command.devicePhotos, container.read(devicePhotosProvider));
+      expect(command.photoEncoder, container.read(photoEncoderProvider));
     });
   });
 

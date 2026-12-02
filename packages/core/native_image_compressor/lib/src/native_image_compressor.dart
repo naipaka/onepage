@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
+import 'package:meta/meta.dart';
 
 import 'image_compress_exception.dart';
-import 'image_format.dart';
+import 'messages.g.dart';
 import 'size_limit.dart';
 
 /// {@template native_image_compressor.NativeImageCompressor}
@@ -15,9 +16,19 @@ import 'size_limit.dart';
 /// {@endtemplate}
 class NativeImageCompressor {
   /// {@macro native_image_compressor.NativeImageCompressor}
-  const new();
+  new() : _hostApiForTesting = null;
 
-  static const _channel = MethodChannel('com.naipaka.native_image_compressor');
+  /// Creates a [NativeImageCompressor] that calls [hostApi] instead of the
+  /// platform.
+  @visibleForTesting
+  new forTesting(NativeImageCompressorHostApi hostApi)
+    : _hostApiForTesting = hostApi;
+
+  final NativeImageCompressorHostApi? _hostApiForTesting;
+
+  late final NativeImageCompressorHostApi _hostApi =
+      _hostApiForTesting ??
+      NativeImageCompressorHostApi.createWithNativeInteropApi();
 
   /// Returns the image at [path] in [format], scaled down to fit [limit].
   ///
@@ -32,20 +43,16 @@ class NativeImageCompressor {
   }) async {
     assert(quality >= 0 && quality <= 100, 'quality must be 0 to 100');
     try {
-      final size = await _channel.invokeListMethod<int>('size', {
-        'path': path,
-      });
-      final (width, height) = (size![0], size[1]);
+      final ImageSize(:width, :height) = await _hostApi.size(path);
       final (targetWidth, targetHeight) =
           limit?.fit(width, height) ?? (width, height);
-      final bytes = await _channel.invokeMethod<Uint8List>('compress', {
-        'path': path,
-        'width': targetWidth,
-        'height': targetHeight,
-        'format': format.name,
-        'quality': quality,
-      });
-      return bytes!;
+      return await _hostApi.compress(
+        path,
+        targetWidth,
+        targetHeight,
+        format,
+        quality,
+      );
     } on PlatformException catch (e) {
       throw ImageCompressException(e.message ?? e.code);
     }

@@ -47,6 +47,8 @@ dependencies:
   # uses IgnorePointer.ignoringSemantics, removed in Flutter 3.50.
   macos_ui: ^2.2.2
   material_ui: ^1.11.1
+  native_image_compressor:
+    path: ../core/native_image_compressor/
   notification_client:
     path: ../core/notification_client/
   photo_client:

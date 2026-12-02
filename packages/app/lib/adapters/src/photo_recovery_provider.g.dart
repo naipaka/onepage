@@ -54,7 +54,7 @@ final class DevicePhotosProvider
   }
 }
 
-String _$devicePhotosHash() => r'c624d0ac9fa85cceeeaf64f1b4a7ede8eeae209e';
+String _$devicePhotosHash() => r'd984dd9cd060876d1bee000148155627bc580fa7';
 
 /// A provider that creates a [PhotoRecoveryCommand] instance.
 ///
@@ -113,7 +113,7 @@ final class PhotoRecoveryCommandProvider
 }
 
 String _$photoRecoveryCommandHash() =>
-    r'3f9390e87de5775b000cb3f78505a453086e6e98';
+    r'6d9316fa8b87c7e3cc91d62460be9145e380fa19';
 
 /// Provides how the app can get access to more of the photos to recover.
 

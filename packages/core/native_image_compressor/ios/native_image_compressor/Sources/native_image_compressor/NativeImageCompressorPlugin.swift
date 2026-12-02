@@ -2,57 +2,49 @@ import Flutter
 import ImageIO
 import UniformTypeIdentifiers
 
-public class NativeImageCompressorPlugin: NSObject, FlutterPlugin {
+/// Compresses images with ImageIO.
+public final class NativeImageCompressorPlugin: NSObject, FlutterPlugin, NativeImageCompressorHostApi {
   private static let errorCode = "native_image_compressor"
 
   public static func register(with registrar: FlutterPluginRegistrar) {
-    let channel = FlutterMethodChannel(
-      name: "com.naipaka.native_image_compressor",
-      binaryMessenger: registrar.messenger()
-    )
-    registrar.addMethodCallDelegate(NativeImageCompressorPlugin(), channel: channel)
+    let instance = NativeImageCompressorPlugin()
+    registrar.publish(instance)
+    NativeImageCompressorHostApiSetup.register(api: instance, registrar: registrar)
   }
 
-  public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    let arguments = call.arguments as? [String: Any] ?? [:]
-    switch call.method {
-    case "size":
-      runInBackground(result) {
-        let size = try ImageCompressor.size(path: arguments["path"] as? String ?? "")
-        return [size.width, size.height]
-      }
-    case "compress":
-      runInBackground(result) {
-        let data = try ImageCompressor.compress(
-          path: arguments["path"] as? String ?? "",
-          width: arguments["width"] as? Int ?? 0,
-          height: arguments["height"] as? Int ?? 0,
-          format: arguments["format"] as? String ?? "",
-          quality: arguments["quality"] as? Int ?? 0
-        )
-        return FlutterStandardTypedData(bytes: data)
-      }
-    default:
-      result(FlutterMethodNotImplemented)
+  public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+    NativeImageCompressorHostApiSetup.unregister(api: self, registrar: registrar)
+  }
+
+  func size(path: String) async throws -> ImageSize {
+    try reportingErrors {
+      let size = try ImageCompressor.size(path: path)
+      return ImageSize(width: Int64(size.width), height: Int64(size.height))
     }
   }
 
-  private func runInBackground(_ result: @escaping FlutterResult, task: @escaping () throws -> Any) {
-    DispatchQueue.global(qos: .userInitiated).async {
-      do {
-        let value = try task()
-        DispatchQueue.main.async { result(value) }
-      } catch {
-        DispatchQueue.main.async {
-          result(
-            FlutterError(
-              code: NativeImageCompressorPlugin.errorCode,
-              message: error.localizedDescription,
-              details: nil
-            )
-          )
-        }
-      }
+  func compress(path: String, width: Int64, height: Int64, format: ImageFormat, quality: Int64) async throws -> [UInt8] {
+    try reportingErrors {
+      let data = try ImageCompressor.compress(
+        path: path,
+        width: Int(width),
+        height: Int(height),
+        format: format,
+        quality: Int(quality)
+      )
+      return [UInt8](data)
+    }
+  }
+
+  private func reportingErrors<T>(_ task: () throws -> T) throws -> T {
+    do {
+      return try task()
+    } catch {
+      throw PigeonError(
+        code: NativeImageCompressorPlugin.errorCode,
+        message: error.localizedDescription,
+        details: nil
+      )
     }
   }
 }
@@ -81,7 +73,7 @@ enum ImageCompressor {
     return orientation >= 5 ? (height, width) : (width, height)
   }
 
-  static func compress(path: String, width: Int, height: Int, format: String, quality: Int) throws -> Data {
+  static func compress(path: String, width: Int, height: Int, format: ImageFormat, quality: Int) throws -> Data {
     let source = try imageSource(path: path)
     // A thumbnail is decoded at the reduced size and has the orientation applied.
     let options: [CFString: Any] = [
@@ -132,16 +124,16 @@ enum ImageCompressor {
     return resized
   }
 
-  private static func encode(_ image: CGImage, format: String, quality: Int) throws -> Data {
-    let type: UTType = format == "png" ? .png : .jpeg
+  private static func encode(_ image: CGImage, format: ImageFormat, quality: Int) throws -> Data {
+    let type: UTType = format == .png ? .png : .jpeg
     let data = NSMutableData()
     guard let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
-      throw ImageCompressorError("Cannot write \(format)")
+      throw ImageCompressorError("Cannot write \(type.identifier)")
     }
     let properties: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: Double(quality) / 100]
     CGImageDestinationAddImage(destination, image, properties as CFDictionary)
     guard CGImageDestinationFinalize(destination) else {
-      throw ImageCompressorError("Cannot write \(format)")
+      throw ImageCompressorError("Cannot write \(type.identifier)")
     }
     return data as Data
   }

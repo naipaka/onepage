@@ -1,7 +1,6 @@
 import 'package:device_photos/device_photos.dart';
 import 'package:diary/diary.dart';
 import 'package:photo_recovery/photo_recovery.dart';
-import 'package:photo_storage/photo_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'db_client_provider.dart';
@@ -25,11 +24,12 @@ DevicePhotos devicePhotos(Ref ref) => DevicePhotos();
 PhotoRecoveryCommand photoRecoveryCommand(Ref ref) {
   final dbClient = ref.watch(dbClientProvider);
   final devicePhotos = ref.watch(devicePhotosProvider);
+  final photoEncoder = ref.watch(photoEncoderProvider);
   final photoStorage = ref.watch(photoStorageProvider);
   return PhotoRecoveryCommand(
     dbClient: dbClient,
     devicePhotos: devicePhotos,
-    photoEncoder: const PhotoEncoder(),
+    photoEncoder: photoEncoder,
     photoStorage: photoStorage,
   );
 }

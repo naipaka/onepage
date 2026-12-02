@@ -15,10 +15,15 @@ let package = Package(
     ],
     targets: [
         .target(
+            name: "native_image_compressor_objc_gen",
+            publicHeadersPath: "."
+        ),
+        .target(
             name: "native_image_compressor",
             dependencies: [
-                .product(name: "FlutterFramework", package: "FlutterFramework")
+                "native_image_compressor_objc_gen",
+                .product(name: "FlutterFramework", package: "FlutterFramework"),
             ]
-        )
+        ),
     ]
 )
