@@ -114,20 +114,6 @@ void main() {
       });
     });
 
-    group('hasDeclinedInAppReview', () {
-      test('returns false when no value is stored', () {
-        expect(prefsClient.hasDeclinedInAppReview, isFalse);
-      });
-
-      test('stores the value', () async {
-        final result = await prefsClient.setHasDeclinedInAppReview(value: true);
-
-        expect(result, isTrue);
-        expect(prefs.getBool('hasDeclinedInAppReview'), isTrue);
-        expect(prefsClient.hasDeclinedInAppReview, isTrue);
-      });
-    });
-
     group('lastInAppReviewShownAt', () {
       const timestamp = 1704067200;
 

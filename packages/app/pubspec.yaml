@@ -63,6 +63,8 @@ dependencies:
   scroll_calendar:
     path: ../features/scroll_calendar/
   share_plus: ^13.3.1
+  store_review:
+    path: ../core/store_review/
   theme:
     path: ../core/theme/
   tracker:

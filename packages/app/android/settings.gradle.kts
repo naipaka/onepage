@@ -21,9 +21,6 @@ plugins {
     // Check the latest version here: Google Services Gradle Plugin
     // https://mvnrepository.com/artifact/com.android.tools.build/gradle
     id("com.android.application") version "9.5.1" apply false
-    // Check the latest version here: Kotlin Releases
-    // https://kotlinlang.org/docs/releases.html#release-details
-    id("org.jetbrains.kotlin.android") version "2.4.21" apply false
     // Check the latest version here: Firebase Android SDK Release Notes
     // https://firebase.google.com/support/release-notes/android
     id("com.google.gms.google-services") version "4.5.0" apply false // For Firebase.

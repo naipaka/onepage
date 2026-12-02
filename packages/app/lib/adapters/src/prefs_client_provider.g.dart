@@ -370,7 +370,7 @@ final class RecentDiarySearchTermsProvider
 }
 
 String _$recentDiarySearchTermsHash() =>
-    r'b7ebcf24f957ab8472c8a8bfd8f13a4391245f31';
+    r'8f316d7ccf0a1ce58f2455db69e4174639f3a64c';
 
 /// {@template onepage.RecentDiarySearchTerms}
 /// The diary search terms that the user used recently, the newest first.

@@ -60,6 +60,7 @@ The dependency graph below is updated automatically: a GitHub Actions workflow o
 | [photo_storage](packages/core/photo_storage) | Compressing diary photos and storing them in app storage |
 | [prefs_client](packages/core/prefs_client) | Type-safe wrapper around SharedPreferences |
 | [provider_utils](packages/core/provider_utils) | Utilities for Riverpod |
+| [store_review](packages/core/store_review) | Asking for a review with the review dialog of the store |
 | [theme](packages/core/theme) | `ThemeData` and other appearance settings |
 | [tracker](packages/core/tracker) | Analytics events and crash reporting |
 | [utils](packages/core/utils) | Utility functions |
