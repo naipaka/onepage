@@ -6,423 +6,458 @@
 <!-- Title: packages Pages: 1 -->
 <svg width="720pt" height="720pt"
  viewBox="0.00 0.00 720.00 720.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(0.349345 0.349345) rotate(0) translate(4 2057)">
+<g id="graph0" class="graph" transform="scale(0.333179 0.333179) rotate(0) translate(4 2157)">
 <title>packages</title>
-<polygon fill="white" stroke="none" points="-4,4 -4,-2057 2057,-2057 2057,4 -4,4"/>
+<polygon fill="white" stroke="none" points="-4,4 -4,-2157 2157,-2157 2157,4 -4,4"/>
 <g id="clust1" class="cluster">
 <title>cluster packages/core</title>
-<polygon fill="none" stroke="#7bbd47" points="8,-48.92 8,-961.53 1389,-961.53 1389,-48.92 8,-48.92"/>
-<text xml:space="preserve" text-anchor="middle" x="698.5" y="-944.23" font-family="Times,serif" font-size="14.00">packages/core</text>
+<polygon fill="none" stroke="#7bbd47" points="8,-51.3 8,-1008.37 1515,-1008.37 1515,-51.3 8,-51.3"/>
+<text xml:space="preserve" text-anchor="middle" x="761.5" y="-991.07" font-family="Times,serif" font-size="14.00">packages/core</text>
 </g>
 <g id="clust2" class="cluster">
 <title>cluster packages/features</title>
-<polygon fill="none" stroke="#f62736" points="730,-1010.45 730,-1482.81 1662,-1482.81 1662,-1010.45 730,-1010.45"/>
-<text xml:space="preserve" text-anchor="middle" x="1196" y="-1465.51" font-family="Times,serif" font-size="14.00">packages/features</text>
+<polygon fill="none" stroke="#f62736" points="829,-1059.67 829,-1555.03 1762,-1555.03 1762,-1059.67 829,-1059.67"/>
+<text xml:space="preserve" text-anchor="middle" x="1295.5" y="-1537.73" font-family="Times,serif" font-size="14.00">packages/features</text>
 </g>
 <g id="clust3" class="cluster">
 <title>cluster packages/core/native_image_compressor</title>
-<polygon fill="none" stroke="#9fe999" points="1739,-489.17 1739,-961.53 2045,-961.53 2045,-489.17 1739,-489.17"/>
-<text xml:space="preserve" text-anchor="middle" x="1892" y="-944.23" font-family="Times,serif" font-size="14.00">packages/core/native_image_compressor</text>
+<polygon fill="none" stroke="#9fe999" points="1839,-513 1839,-1008.37 2145,-1008.37 2145,-513 1839,-513"/>
+<text xml:space="preserve" text-anchor="middle" x="1992" y="-991.07" font-family="Times,serif" font-size="14.00">packages/core/native_image_compressor</text>
 </g>
 <g id="clust4" class="cluster">
 <title>cluster packages/tools</title>
-<polygon fill="none" stroke="#866843" points="1335,-1531.72 1335,-2004.08 1473,-2004.08 1473,-1531.72 1335,-1531.72"/>
-<text xml:space="preserve" text-anchor="middle" x="1404" y="-1986.78" font-family="Times,serif" font-size="14.00">packages/tools</text>
+<polygon fill="none" stroke="#866843" points="1325,-1606.33 1325,-2101.7 1463,-2101.7 1463,-1606.33 1325,-1606.33"/>
+<text xml:space="preserve" text-anchor="middle" x="1394" y="-2084.4" font-family="Times,serif" font-size="14.00">packages/tools</text>
 </g>
 <g id="clust5" class="cluster">
 <title>cluster packages</title>
-<polygon fill="none" stroke="#6b4949" points="664,-1531.72 664,-2004.08 756,-2004.08 756,-1531.72 664,-1531.72"/>
-<text xml:space="preserve" text-anchor="middle" x="710" y="-1986.78" font-family="Times,serif" font-size="14.00">packages</text>
+<polygon fill="none" stroke="#6b4949" points="525,-1606.33 525,-2101.7 617,-2101.7 617,-1606.33 525,-1606.33"/>
+<text xml:space="preserve" text-anchor="middle" x="571" y="-2084.4" font-family="Times,serif" font-size="14.00">packages</text>
+</g>
+<g id="clust6" class="cluster">
+<title>cluster packages/core/store_review</title>
+<polygon fill="none" stroke="#b51ead" points="608,-1059.67 608,-1555.03 821,-1555.03 821,-1059.67 608,-1059.67"/>
+<text xml:space="preserve" text-anchor="middle" x="714.5" y="-1537.73" font-family="Times,serif" font-size="14.00">packages/core/store_review</text>
 </g>
 <!-- anchor_list_view -->
 <g id="node1" class="node">
 <title>anchor_list_view</title>
-<polygon fill="none" stroke="#db95e3" points="1012.88,-665.92 879.12,-665.92 879.12,-629.92 1012.88,-629.92 1012.88,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="946" y="-643.24" font-family="Times,serif" font-size="14.00">anchor_list_view</text>
+<polygon fill="none" stroke="#db95e3" points="1506.88,-697.3 1373.12,-697.3 1373.12,-661.3 1506.88,-661.3 1506.88,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1440" y="-674.63" font-family="Times,serif" font-size="14.00">anchor_list_view</text>
 </g>
 <!-- backup -->
 <g id="node2" class="node">
 <title>backup</title>
-<polygon fill="none" stroke="#022013" points="1249.5,-1187.92 1182.5,-1187.92 1182.5,-1151.92 1249.5,-1151.92 1249.5,-1187.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1216" y="-1165.24" font-family="Times,serif" font-size="14.00">backup</text>
+<polygon fill="none" stroke="#022013" points="1303.5,-1244.3 1236.5,-1244.3 1236.5,-1208.3 1303.5,-1208.3 1303.5,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1270" y="-1221.63" font-family="Times,serif" font-size="14.00">backup</text>
 </g>
 <!-- db_client -->
 <g id="node4" class="node">
 <title>db_client</title>
-<polygon fill="none" stroke="#c4fbfc" points="1381.25,-665.92 1300.75,-665.92 1300.75,-629.92 1381.25,-629.92 1381.25,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1341" y="-643.24" font-family="Times,serif" font-size="14.00">db_client</text>
+<polygon fill="none" stroke="#c4fbfc" points="1219.25,-697.3 1138.75,-697.3 1138.75,-661.3 1219.25,-661.3 1219.25,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1179" y="-674.63" font-family="Times,serif" font-size="14.00">db_client</text>
 </g>
 <!-- backup&#45;&gt;db_client -->
 <g id="edge1" class="edge">
 <title>backup&#45;&gt;db_client</title>
-<path fill="none" stroke="#c4fbfc" d="M1220.16,-1151.62C1238.4,-1075.74 1311.43,-771.95 1334.19,-677.25"/>
-<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1337.54,-678.3 1336.47,-667.76 1330.73,-676.66 1337.54,-678.3"/>
+<path fill="none" stroke="#c4fbfc" d="M1267.13,-1208.09C1254.06,-1129.84 1200.19,-807.23 1183.77,-708.89"/>
+<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1187.27,-708.57 1182.17,-699.28 1180.36,-709.72 1187.27,-708.57"/>
 </g>
 <!-- photo_storage -->
 <g id="node18" class="node">
 <title>photo_storage</title>
-<polygon fill="none" stroke="#c6f715" points="1282.62,-665.92 1165.38,-665.92 1165.38,-629.92 1282.62,-629.92 1282.62,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1224" y="-643.24" font-family="Times,serif" font-size="14.00">photo_storage</text>
+<polygon fill="none" stroke="#c6f715" points="1354.62,-697.3 1237.38,-697.3 1237.38,-661.3 1354.62,-661.3 1354.62,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1296" y="-674.63" font-family="Times,serif" font-size="14.00">photo_storage</text>
 </g>
 <!-- backup&#45;&gt;photo_storage -->
 <g id="edge2" class="edge">
 <title>backup&#45;&gt;photo_storage</title>
-<path fill="none" stroke="#c6f715" d="M1216.27,-1151.62C1217.43,-1075.81 1222.1,-772.57 1223.56,-677.54"/>
-<polygon fill="#c6f715" stroke="#c6f715" points="1227.06,-677.85 1223.71,-667.8 1220.06,-677.74 1227.06,-677.85"/>
+<path fill="none" stroke="#c6f715" d="M1270.82,-1208.09C1274.55,-1129.92 1289.91,-807.89 1294.62,-709.19"/>
+<polygon fill="#c6f715" stroke="#c6f715" points="1298.11,-709.45 1295.09,-699.3 1291.12,-709.12 1298.11,-709.45"/>
 </g>
 <!-- configurator -->
 <g id="node3" class="node">
 <title>configurator</title>
-<polygon fill="none" stroke="#205f06" points="860.88,-665.92 757.12,-665.92 757.12,-629.92 860.88,-629.92 860.88,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="809" y="-643.24" font-family="Times,serif" font-size="14.00">configurator</text>
+<polygon fill="none" stroke="#205f06" points="860.88,-697.3 757.12,-697.3 757.12,-661.3 860.88,-661.3 860.88,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="809" y="-674.63" font-family="Times,serif" font-size="14.00">configurator</text>
 </g>
 <!-- device_photos -->
 <g id="node5" class="node">
 <title>device_photos</title>
-<polygon fill="none" stroke="#bebfed" points="1147.25,-665.92 1030.75,-665.92 1030.75,-629.92 1147.25,-629.92 1147.25,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1089" y="-643.24" font-family="Times,serif" font-size="14.00">device_photos</text>
+<polygon fill="none" stroke="#bebfed" points="995.25,-697.3 878.75,-697.3 878.75,-661.3 995.25,-661.3 995.25,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="937" y="-674.63" font-family="Times,serif" font-size="14.00">device_photos</text>
 </g>
 <!-- diary -->
 <g id="node6" class="node">
 <title>diary</title>
-<polygon fill="none" stroke="#2c56bd" points="1322,-1187.92 1268,-1187.92 1268,-1151.92 1322,-1151.92 1322,-1187.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1295" y="-1165.24" font-family="Times,serif" font-size="14.00">diary</text>
+<polygon fill="none" stroke="#2c56bd" points="1526,-1244.3 1472,-1244.3 1472,-1208.3 1526,-1208.3 1526,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1499" y="-1221.63" font-family="Times,serif" font-size="14.00">diary</text>
 </g>
 <!-- diary&#45;&gt;db_client -->
 <g id="edge3" class="edge">
 <title>diary&#45;&gt;db_client</title>
-<path fill="none" stroke="#c4fbfc" d="M1296.53,-1151.62C1303.24,-1075.81 1330.06,-772.57 1338.47,-677.54"/>
-<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1341.94,-678.06 1339.33,-667.79 1334.96,-677.44 1341.94,-678.06"/>
+<path fill="none" stroke="#c4fbfc" d="M1488.89,-1208.09C1442.76,-1129.52 1251.99,-804.6 1195.09,-707.7"/>
+<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1198.12,-705.94 1190.03,-699.09 1192.08,-709.49 1198.12,-705.94"/>
 </g>
 <!-- diary&#45;&gt;photo_storage -->
 <g id="edge4" class="edge">
 <title>diary&#45;&gt;photo_storage</title>
-<path fill="none" stroke="#c6f715" d="M1292.64,-1151.62C1282.29,-1075.81 1240.88,-772.57 1227.91,-677.54"/>
-<polygon fill="#c6f715" stroke="#c6f715" points="1231.4,-677.22 1226.58,-667.78 1224.46,-678.16 1231.4,-677.22"/>
+<path fill="none" stroke="#c6f715" d="M1492.59,-1208.09C1463.38,-1129.68 1342.79,-805.92 1306.43,-708.29"/>
+<polygon fill="#c6f715" stroke="#c6f715" points="1309.81,-707.36 1303.04,-699.21 1303.25,-709.8 1309.81,-707.36"/>
 </g>
 <!-- utils -->
-<g id="node25" class="node">
+<g id="node27" class="node">
 <title>utils</title>
-<polygon fill="none" stroke="#f548cf" points="794,-225.92 740,-225.92 740,-189.92 794,-189.92 794,-225.92"/>
-<text xml:space="preserve" text-anchor="middle" x="767" y="-203.24" font-family="Times,serif" font-size="14.00">utils</text>
+<polygon fill="none" stroke="#f548cf" points="857,-236.3 803,-236.3 803,-200.3 857,-200.3 857,-236.3"/>
+<text xml:space="preserve" text-anchor="middle" x="830" y="-213.63" font-family="Times,serif" font-size="14.00">utils</text>
 </g>
 <!-- diary&#45;&gt;utils -->
 <g id="edge5" class="edge">
 <title>diary&#45;&gt;utils</title>
-<path fill="none" stroke="#f548cf" d="M1305.49,-1151.56C1346.75,-1080.89 1490.76,-809.6 1390,-621.92 1260.19,-380.12 919.68,-255.97 805.18,-220.1"/>
-<polygon fill="#f548cf" stroke="#f548cf" points="806.24,-216.77 795.65,-217.17 804.18,-223.46 806.24,-216.77"/>
+<path fill="none" stroke="#f548cf" d="M1505.45,-1207.93C1531.48,-1134.77 1622.39,-846.5 1516,-653.3 1370.79,-389.6 990.29,-263.8 868.26,-229.37"/>
+<polygon fill="#f548cf" stroke="#f548cf" points="869.3,-226.03 858.73,-226.72 867.43,-232.77 869.3,-226.03"/>
 </g>
 <!-- exporter -->
 <g id="node7" class="node">
 <title>exporter</title>
-<polygon fill="none" stroke="#3e99a6" points="1417.75,-1187.92 1340.25,-1187.92 1340.25,-1151.92 1417.75,-1151.92 1417.75,-1187.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1379" y="-1165.24" font-family="Times,serif" font-size="14.00">exporter</text>
+<polygon fill="none" stroke="#3e99a6" points="1218.75,-1244.3 1141.25,-1244.3 1141.25,-1208.3 1218.75,-1208.3 1218.75,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1180" y="-1221.63" font-family="Times,serif" font-size="14.00">exporter</text>
 </g>
 <!-- exporter&#45;&gt;db_client -->
 <g id="edge6" class="edge">
 <title>exporter&#45;&gt;db_client</title>
-<path fill="none" stroke="#c4fbfc" d="M1377.74,-1151.62C1372.2,-1075.81 1350.04,-772.57 1343.09,-677.54"/>
-<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1346.6,-677.51 1342.38,-667.79 1339.62,-678.02 1346.6,-677.51"/>
+<path fill="none" stroke="#c4fbfc" d="M1179.97,-1208.09C1179.82,-1129.92 1179.23,-807.89 1179.05,-709.19"/>
+<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1182.55,-709.29 1179.03,-699.3 1175.55,-709.31 1182.55,-709.29"/>
 </g>
 <!-- haptics -->
 <g id="node8" class="node">
 <title>haptics</title>
-<polygon fill="none" stroke="#26343c" points="1503.88,-1187.92 1436.12,-1187.92 1436.12,-1151.92 1503.88,-1151.92 1503.88,-1187.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1470" y="-1165.24" font-family="Times,serif" font-size="14.00">haptics</text>
+<polygon fill="none" stroke="#26343c" points="1753.88,-1244.3 1686.12,-1244.3 1686.12,-1208.3 1753.88,-1208.3 1753.88,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1720" y="-1221.63" font-family="Times,serif" font-size="14.00">haptics</text>
 </g>
 <!-- prefs_client -->
 <g id="node19" class="node">
 <title>prefs_client</title>
-<polygon fill="none" stroke="#080f51" points="1162.62,-225.92 1063.38,-225.92 1063.38,-189.92 1162.62,-189.92 1162.62,-225.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1113" y="-203.24" font-family="Times,serif" font-size="14.00">prefs_client</text>
+<polygon fill="none" stroke="#080f51" points="1288.62,-236.3 1189.38,-236.3 1189.38,-200.3 1288.62,-200.3 1288.62,-236.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1239" y="-213.63" font-family="Times,serif" font-size="14.00">prefs_client</text>
 </g>
 <!-- haptics&#45;&gt;prefs_client -->
 <g id="edge7" class="edge">
 <title>haptics&#45;&gt;prefs_client</title>
-<path fill="none" stroke="#080f51" d="M1471.86,-1151.61C1478.66,-1082.18 1497.98,-818.26 1423,-621.92 1358.54,-453.14 1203.47,-294.16 1140.38,-234.14"/>
-<polygon fill="#080f51" stroke="#080f51" points="1142.89,-231.69 1133.21,-227.37 1138.09,-236.78 1142.89,-231.69"/>
+<path fill="none" stroke="#080f51" d="M1716.46,-1208.23C1701.39,-1137.41 1638.63,-860.68 1537,-653.3 1455.15,-486.29 1315.13,-310.56 1261.14,-245.51"/>
+<polygon fill="#080f51" stroke="#080f51" points="1263.88,-243.32 1254.78,-237.89 1258.5,-247.81 1263.88,-243.32"/>
 </g>
 <!-- i18n -->
 <g id="node9" class="node">
 <title>i18n</title>
-<polygon fill="none" stroke="#d7afc5" points="160,-665.92 106,-665.92 106,-629.92 160,-629.92 160,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="133" y="-643.24" font-family="Times,serif" font-size="14.00">i18n</text>
+<polygon fill="none" stroke="#d7afc5" points="160,-697.3 106,-697.3 106,-661.3 160,-661.3 160,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="133" y="-674.63" font-family="Times,serif" font-size="14.00">i18n</text>
 </g>
 <!-- in_app_reviewer -->
 <g id="node10" class="node">
 <title>in_app_reviewer</title>
-<polygon fill="none" stroke="#1253da" points="1654.12,-1187.92 1521.88,-1187.92 1521.88,-1151.92 1654.12,-1151.92 1654.12,-1187.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1588" y="-1165.24" font-family="Times,serif" font-size="14.00">in_app_reviewer</text>
+<polygon fill="none" stroke="#1253da" points="1454.12,-1244.3 1321.88,-1244.3 1321.88,-1208.3 1454.12,-1208.3 1454.12,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1388" y="-1221.63" font-family="Times,serif" font-size="14.00">in_app_reviewer</text>
 </g>
 <!-- in_app_reviewer&#45;&gt;prefs_client -->
 <g id="edge8" class="edge">
 <title>in_app_reviewer&#45;&gt;prefs_client</title>
-<path fill="none" stroke="#080f51" d="M1586.27,-1151.42C1578.8,-1081.28 1545.12,-815.02 1448,-621.92 1364.2,-455.31 1204.07,-294.49 1140.24,-234.06"/>
-<polygon fill="#080f51" stroke="#080f51" points="1142.68,-231.54 1133,-227.24 1137.88,-236.64 1142.68,-231.54"/>
+<path fill="none" stroke="#080f51" d="M1398.06,-1208.25C1437.84,-1138.62 1579.02,-869.18 1516,-653.3 1465.04,-478.75 1320.15,-307.55 1262.8,-244.6"/>
+<polygon fill="#080f51" stroke="#080f51" points="1265.67,-242.56 1256.33,-237.57 1260.52,-247.3 1265.67,-242.56"/>
+</g>
+<!-- store_review -->
+<g id="node22" class="node">
+<title>store_review</title>
+<polygon fill="none" stroke="#fb60e2" points="1120.75,-697.3 1013.25,-697.3 1013.25,-661.3 1120.75,-661.3 1120.75,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1067" y="-674.63" font-family="Times,serif" font-size="14.00">store_review</text>
+</g>
+<!-- in_app_reviewer&#45;&gt;store_review -->
+<g id="edge9" class="edge">
+<title>in_app_reviewer&#45;&gt;store_review</title>
+<path fill="none" stroke="#fb60e2" d="M1377.86,-1208.09C1331.59,-1129.52 1140.21,-804.6 1083.14,-707.7"/>
+<polygon fill="#fb60e2" stroke="#fb60e2" points="1086.16,-705.93 1078.07,-699.09 1080.13,-709.48 1086.16,-705.93"/>
 </g>
 <!-- native_image_compressor -->
 <g id="node11" class="node">
 <title>native_image_compressor</title>
-<polygon fill="none" stroke="#d71507" points="1381.25,-225.92 1180.75,-225.92 1180.75,-189.92 1381.25,-189.92 1381.25,-225.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1281" y="-203.24" font-family="Times,serif" font-size="14.00">native_image_compressor</text>
+<polygon fill="none" stroke="#d71507" points="1507.25,-236.3 1306.75,-236.3 1306.75,-200.3 1507.25,-200.3 1507.25,-236.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1407" y="-213.63" font-family="Times,serif" font-size="14.00">native_image_compressor</text>
 </g>
 <!-- native_image_compressor_example -->
 <g id="node12" class="node">
 <title>native_image_compressor_example</title>
-<polygon fill="none" stroke="#c031ef" points="2015.62,-665.92 1748.38,-665.92 1748.38,-629.92 2015.62,-629.92 2015.62,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1882" y="-643.24" font-family="Times,serif" font-size="14.00">native_image_compressor_example</text>
+<polygon fill="none" stroke="#c031ef" points="2115.62,-697.3 1848.38,-697.3 1848.38,-661.3 2115.62,-661.3 2115.62,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1982" y="-674.63" font-family="Times,serif" font-size="14.00">native_image_compressor_example</text>
 </g>
 <!-- native_image_compressor_example&#45;&gt;native_image_compressor -->
-<g id="edge9" class="edge">
+<g id="edge10" class="edge">
 <title>native_image_compressor_example&#45;&gt;native_image_compressor</title>
-<path fill="none" stroke="#d71507" d="M1858.07,-629.48C1764.4,-561.21 1422.48,-312.03 1314.16,-233.08"/>
-<polygon fill="#d71507" stroke="#d71507" points="1316.37,-230.36 1306.22,-227.3 1312.24,-236.02 1316.37,-230.36"/>
+<path fill="none" stroke="#d71507" d="M1960.16,-660.87C1871.84,-590.36 1540.88,-326.17 1437.83,-243.91"/>
+<polygon fill="#d71507" stroke="#d71507" points="1440.04,-241.2 1430.04,-237.69 1435.68,-246.67 1440.04,-241.2"/>
 </g>
 <!-- notification_client -->
 <g id="node13" class="node">
 <title>notification_client</title>
-<polygon fill="none" stroke="#4d6b02" points="320.38,-665.92 177.62,-665.92 177.62,-629.92 320.38,-629.92 320.38,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="249" y="-643.24" font-family="Times,serif" font-size="14.00">notification_client</text>
+<polygon fill="none" stroke="#4d6b02" points="320.38,-697.3 177.62,-697.3 177.62,-661.3 320.38,-661.3 320.38,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="249" y="-674.63" font-family="Times,serif" font-size="14.00">notification_client</text>
 </g>
 <!-- notification_client&#45;&gt;prefs_client -->
-<g id="edge10" class="edge">
+<g id="edge11" class="edge">
 <title>notification_client&#45;&gt;prefs_client</title>
-<path fill="none" stroke="#080f51" d="M283.4,-629.48C419.01,-560.73 916.54,-308.51 1068.57,-231.44"/>
-<polygon fill="#080f51" stroke="#080f51" points="1069.81,-234.74 1077.15,-227.09 1066.65,-228.49 1069.81,-234.74"/>
+<path fill="none" stroke="#080f51" d="M286.6,-660.87C440.2,-589.65 1020.01,-320.83 1191.16,-241.48"/>
+<polygon fill="#080f51" stroke="#080f51" points="1192.39,-244.77 1199.99,-237.39 1189.44,-238.42 1192.39,-244.77"/>
 </g>
 <!-- one_page_lints -->
 <g id="node14" class="node">
 <title>one_page_lints</title>
-<polygon fill="none" stroke="#884728" points="1464.5,-1708.92 1343.5,-1708.92 1343.5,-1672.92 1464.5,-1672.92 1464.5,-1708.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1404" y="-1686.24" font-family="Times,serif" font-size="14.00">one_page_lints</text>
+<polygon fill="none" stroke="#884728" points="1454.5,-1791.3 1333.5,-1791.3 1333.5,-1755.3 1454.5,-1755.3 1454.5,-1791.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1394" y="-1768.63" font-family="Times,serif" font-size="14.00">one_page_lints</text>
 </g>
 <!-- onepage -->
 <g id="node15" class="node">
 <title>onepage</title>
-<polygon fill="none" stroke="#08802d" points="748,-1708.92 672,-1708.92 672,-1672.92 748,-1672.92 748,-1708.92"/>
-<text xml:space="preserve" text-anchor="middle" x="710" y="-1686.24" font-family="Times,serif" font-size="14.00">onepage</text>
+<polygon fill="none" stroke="#08802d" points="609,-1791.3 533,-1791.3 533,-1755.3 609,-1755.3 609,-1791.3"/>
+<text xml:space="preserve" text-anchor="middle" x="571" y="-1768.63" font-family="Times,serif" font-size="14.00">onepage</text>
 </g>
 <!-- onepage&#45;&gt;backup -->
-<g id="edge11" class="edge">
+<g id="edge12" class="edge">
 <title>onepage&#45;&gt;backup</title>
-<path fill="none" stroke="#022013" d="M728.25,-1672.56C791.65,-1612.05 1007.54,-1404.11 1174,-1221.17 1181.04,-1213.43 1188.44,-1204.76 1195.04,-1196.84"/>
-<polygon fill="#022013" stroke="#022013" points="1197.73,-1199.08 1201.38,-1189.14 1192.32,-1194.63 1197.73,-1199.08"/>
+<path fill="none" stroke="#022013" d="M598.38,-1754.99C691.87,-1695.22 1004.97,-1489.54 1228,-1277.55 1235.78,-1270.15 1243.54,-1261.37 1250.23,-1253.24"/>
+<polygon fill="#022013" stroke="#022013" points="1252.82,-1255.61 1256.33,-1245.62 1247.35,-1251.24 1252.82,-1255.61"/>
 </g>
 <!-- onepage&#45;&gt;configurator -->
-<g id="edge12" class="edge">
+<g id="edge13" class="edge">
 <title>onepage&#45;&gt;configurator</title>
-<path fill="none" stroke="#205f06" d="M702.7,-1672.43C675.26,-1604.46 581.76,-1351.3 620,-1143.92 654.5,-956.81 756.62,-748.94 794.58,-675.98"/>
-<polygon fill="#205f06" stroke="#205f06" points="797.45,-678.04 799,-667.55 791.25,-674.79 797.45,-678.04"/>
+<path fill="none" stroke="#205f06" d="M561.81,-1755.14C525.52,-1685.05 397.21,-1414.11 462,-1200.3 527.48,-984.21 715.7,-775.92 783.92,-705.46"/>
+<polygon fill="#205f06" stroke="#205f06" points="786.1,-708.24 790.58,-698.64 781.09,-703.35 786.1,-708.24"/>
 </g>
 <!-- onepage&#45;&gt;db_client -->
-<g id="edge13" class="edge">
+<g id="edge14" class="edge">
 <title>onepage&#45;&gt;db_client</title>
-<path fill="none" stroke="#c4fbfc" d="M705.52,-1672.58C688.27,-1602 631.64,-1331.05 726,-1143.92 870.05,-858.25 1054.03,-912.99 1292,-699.17 1300.61,-691.43 1309.58,-682.52 1317.45,-674.36"/>
-<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1319.8,-676.98 1324.16,-667.32 1314.73,-672.15 1319.8,-676.98"/>
+<path fill="none" stroke="#c4fbfc" d="M566.29,-1755.28C547.4,-1683.48 482.47,-1399.94 576,-1200.3 712.95,-907.97 893.94,-950.75 1130,-730.55 1138.46,-722.65 1147.39,-713.7 1155.28,-705.56"/>
+<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1157.61,-708.18 1162.01,-698.54 1152.56,-703.34 1157.61,-708.18"/>
 </g>
 <!-- onepage&#45;&gt;device_photos -->
-<g id="edge14" class="edge">
+<g id="edge15" class="edge">
 <title>onepage&#45;&gt;device_photos</title>
-<path fill="none" stroke="#bebfed" d="M703.03,-1672.67C676.16,-1603.52 584.39,-1340.55 658,-1143.92 700.96,-1029.15 975.98,-757.81 1062.79,-674.01"/>
-<polygon fill="#bebfed" stroke="#bebfed" points="1064.95,-676.78 1069.73,-667.33 1060.1,-671.74 1064.95,-676.78"/>
+<path fill="none" stroke="#bebfed" d="M563.34,-1755.28C532.7,-1684.65 424.11,-1408.55 500,-1200.3 583.67,-970.69 818.24,-772.07 904.57,-704.73"/>
+<polygon fill="#bebfed" stroke="#bebfed" points="906.68,-707.52 912.45,-698.64 902.39,-701.99 906.68,-707.52"/>
 </g>
 <!-- onepage&#45;&gt;diary -->
-<g id="edge15" class="edge">
+<g id="edge16" class="edge">
 <title>onepage&#45;&gt;diary</title>
-<path fill="none" stroke="#2c56bd" d="M734.27,-1672.57C814.61,-1614.45 1077.16,-1419.17 1259,-1221.17 1265.71,-1213.86 1272.27,-1205.28 1277.91,-1197.3"/>
-<polygon fill="#2c56bd" stroke="#2c56bd" points="1280.67,-1199.46 1283.43,-1189.23 1274.89,-1195.51 1280.67,-1199.46"/>
+<path fill="none" stroke="#2c56bd" d="M609.06,-1758.3C739.74,-1708.87 1177.73,-1531.7 1463,-1277.55 1470.52,-1270.85 1477.36,-1262.31 1483.02,-1254.18"/>
+<polygon fill="#2c56bd" stroke="#2c56bd" points="1485.9,-1256.16 1488.46,-1245.88 1480.05,-1252.32 1485.9,-1256.16"/>
 </g>
 <!-- onepage&#45;&gt;exporter -->
-<g id="edge16" class="edge">
+<g id="edge17" class="edge">
 <title>onepage&#45;&gt;exporter</title>
-<path fill="none" stroke="#3e99a6" d="M735.99,-1672.56C823.51,-1613.65 1114.09,-1414.28 1331,-1221.17 1339.47,-1213.63 1348.19,-1204.85 1355.84,-1196.76"/>
-<polygon fill="#3e99a6" stroke="#3e99a6" points="1358.38,-1199.16 1362.62,-1189.45 1353.25,-1194.4 1358.38,-1199.16"/>
+<path fill="none" stroke="#3e99a6" d="M591.95,-1754.95C667,-1692.53 928.82,-1472.81 1132,-1277.55 1140.18,-1269.69 1148.82,-1260.83 1156.49,-1252.76"/>
+<polygon fill="#3e99a6" stroke="#3e99a6" points="1159.01,-1255.18 1163.31,-1245.5 1153.91,-1250.39 1159.01,-1255.18"/>
 </g>
 <!-- onepage&#45;&gt;haptics -->
-<g id="edge17" class="edge">
+<g id="edge18" class="edge">
 <title>onepage&#45;&gt;haptics</title>
-<path fill="none" stroke="#26343c" d="M743.38,-1672.58C849.91,-1616.36 1188.78,-1430.53 1427,-1221.17 1435.15,-1214.01 1443.13,-1205.29 1449.97,-1197.14"/>
-<polygon fill="#26343c" stroke="#26343c" points="1452.62,-1199.44 1456.2,-1189.47 1447.18,-1195.03 1452.62,-1199.44"/>
+<path fill="none" stroke="#26343c" d="M609.48,-1761.85C758.44,-1720.1 1307.16,-1553.96 1677,-1277.55 1686.05,-1270.79 1694.5,-1261.8 1701.47,-1253.29"/>
+<polygon fill="#26343c" stroke="#26343c" points="1704.09,-1255.62 1707.48,-1245.58 1698.57,-1251.32 1704.09,-1255.62"/>
 </g>
 <!-- onepage&#45;&gt;i18n -->
-<g id="edge18" class="edge">
+<g id="edge19" class="edge">
 <title>onepage&#45;&gt;i18n</title>
-<path fill="none" stroke="#d7afc5" d="M700.47,-1672.72C633.29,-1551.51 231.36,-826.38 148.09,-676.15"/>
-<polygon fill="#d7afc5" stroke="#d7afc5" points="151.3,-674.72 143.39,-667.67 145.18,-678.11 151.3,-674.72"/>
+<path fill="none" stroke="#d7afc5" d="M561.37,-1755.2C526.47,-1692.76 404.52,-1470.67 326,-1277.55 239.17,-1064 164.05,-795.54 140.58,-708.75"/>
+<polygon fill="#d7afc5" stroke="#d7afc5" points="143.99,-707.94 138.01,-699.2 137.23,-709.76 143.99,-707.94"/>
 </g>
 <!-- onepage&#45;&gt;in_app_reviewer -->
-<g id="edge19" class="edge">
+<g id="edge20" class="edge">
 <title>onepage&#45;&gt;in_app_reviewer</title>
-<path fill="none" stroke="#1253da" d="M741.42,-1672.5C849.83,-1612.22 1217.8,-1405.97 1513,-1221.17 1526.44,-1212.75 1540.98,-1203.14 1553.64,-1194.58"/>
-<polygon fill="#1253da" stroke="#1253da" points="1555.35,-1197.65 1561.66,-1189.14 1551.42,-1191.86 1555.35,-1197.65"/>
+<path fill="none" stroke="#1253da" d="M596.97,-1755.01C692.41,-1691.48 1032.7,-1464.9 1313,-1277.55 1325.98,-1268.87 1340.21,-1259.34 1352.76,-1250.93"/>
+<polygon fill="#1253da" stroke="#1253da" points="1354.36,-1254.07 1360.72,-1245.6 1350.46,-1248.26 1354.36,-1254.07"/>
 </g>
 <!-- onepage&#45;&gt;notification_client -->
-<g id="edge20" class="edge">
+<g id="edge21" class="edge">
 <title>onepage&#45;&gt;notification_client</title>
-<path fill="none" stroke="#4d6b02" d="M702.38,-1672.72C648.76,-1551.63 328.23,-827.83 261.26,-676.6"/>
-<polygon fill="#4d6b02" stroke="#4d6b02" points="264.58,-675.45 257.33,-667.73 258.18,-678.29 264.58,-675.45"/>
+<path fill="none" stroke="#4d6b02" d="M561.17,-1754.98C526.27,-1692.66 407.22,-1473.23 348,-1277.55 283.66,-1064.95 258.08,-796.35 251.11,-709.08"/>
+<polygon fill="#4d6b02" stroke="#4d6b02" points="254.62,-708.98 250.35,-699.29 247.64,-709.53 254.62,-708.98"/>
 </g>
 <!-- photo_client -->
 <g id="node16" class="node">
 <title>photo_client</title>
-<polygon fill="none" stroke="#e227a9" points="441.5,-665.92 338.5,-665.92 338.5,-629.92 441.5,-629.92 441.5,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="390" y="-643.24" font-family="Times,serif" font-size="14.00">photo_client</text>
+<polygon fill="none" stroke="#e227a9" points="441.5,-697.3 338.5,-697.3 338.5,-661.3 441.5,-661.3 441.5,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="390" y="-674.63" font-family="Times,serif" font-size="14.00">photo_client</text>
 </g>
 <!-- onepage&#45;&gt;photo_client -->
-<g id="edge21" class="edge">
+<g id="edge22" class="edge">
 <title>onepage&#45;&gt;photo_client</title>
-<path fill="none" stroke="#e227a9" d="M703.45,-1672.61C680.39,-1611.43 601.4,-1399.42 546,-1221.17 481.77,-1014.5 417.86,-761.49 397.03,-677.51"/>
-<polygon fill="#e227a9" stroke="#e227a9" points="400.44,-676.71 394.64,-667.84 393.65,-678.39 400.44,-676.71"/>
+<path fill="none" stroke="#e227a9" d="M560.72,-1755.16C524.41,-1693.46 402.17,-1475.86 362,-1277.55 318.45,-1062.55 365.88,-795.51 383.76,-708.87"/>
+<polygon fill="#e227a9" stroke="#e227a9" points="387.18,-709.63 385.81,-699.12 380.33,-708.19 387.18,-709.63"/>
 </g>
 <!-- photo_recovery -->
 <g id="node17" class="node">
 <title>photo_recovery</title>
-<polygon fill="none" stroke="#e2078b" points="1164.75,-1187.92 1039.25,-1187.92 1039.25,-1151.92 1164.75,-1151.92 1164.75,-1187.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1102" y="-1165.24" font-family="Times,serif" font-size="14.00">photo_recovery</text>
+<polygon fill="none" stroke="#e2078b" points="1122.75,-1244.3 997.25,-1244.3 997.25,-1208.3 1122.75,-1208.3 1122.75,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1060" y="-1221.63" font-family="Times,serif" font-size="14.00">photo_recovery</text>
 </g>
 <!-- onepage&#45;&gt;photo_recovery -->
-<g id="edge22" class="edge">
+<g id="edge23" class="edge">
 <title>onepage&#45;&gt;photo_recovery</title>
-<path fill="none" stroke="#e2078b" d="M723.04,-1672.65C780.65,-1596.38 1012.53,-1289.38 1082.14,-1197.21"/>
-<polygon fill="#e2078b" stroke="#e2078b" points="1084.76,-1199.55 1088,-1189.46 1079.18,-1195.33 1084.76,-1199.55"/>
+<path fill="none" stroke="#e2078b" d="M586.44,-1755.09C657.29,-1676.12 951.43,-1348.3 1036.72,-1253.24"/>
+<polygon fill="#e2078b" stroke="#e2078b" points="1039.23,-1255.69 1043.3,-1245.91 1034.02,-1251.02 1039.23,-1255.69"/>
 </g>
 <!-- onepage&#45;&gt;photo_storage -->
-<g id="edge23" class="edge">
+<g id="edge24" class="edge">
 <title>onepage&#45;&gt;photo_storage</title>
-<path fill="none" stroke="#c6f715" d="M704.62,-1672.87C683.65,-1603.41 612.69,-1336.21 696,-1143.92 749.76,-1019.83 1086.41,-754.45 1192.21,-673.12"/>
-<polygon fill="#c6f715" stroke="#c6f715" points="1194.14,-676.05 1199.95,-667.18 1189.88,-670.49 1194.14,-676.05"/>
+<path fill="none" stroke="#c6f715" d="M570.08,-1754.94C565.87,-1670.13 550.84,-1299.48 604,-1200.3 608.93,-1191.09 1127.62,-805.38 1263.64,-704.33"/>
+<polygon fill="#c6f715" stroke="#c6f715" points="1265.61,-707.23 1271.55,-698.46 1261.43,-701.61 1265.61,-707.23"/>
 </g>
 <!-- onepage&#45;&gt;prefs_client -->
-<g id="edge24" class="edge">
+<g id="edge25" class="edge">
 <title>onepage&#45;&gt;prefs_client</title>
-<path fill="none" stroke="#080f51" d="M748.48,-1685.79C901.94,-1667.02 1472.63,-1574.69 1696,-1221.17 1939.78,-835.35 1304.46,-345.64 1147.22,-232.83"/>
-<polygon fill="#080f51" stroke="#080f51" points="1149.39,-230.07 1139.22,-227.12 1145.32,-235.77 1149.39,-230.07"/>
+<path fill="none" stroke="#080f51" d="M609.26,-1771.04C783.69,-1762.96 1507.45,-1703.93 1795,-1277.55 2057.27,-888.65 1423.04,-361.57 1270.89,-243.44"/>
+<polygon fill="#080f51" stroke="#080f51" points="1273.23,-240.83 1263.17,-237.49 1268.95,-246.37 1273.23,-240.83"/>
 </g>
 <!-- provider_utils -->
 <g id="node20" class="node">
 <title>provider_utils</title>
-<polygon fill="none" stroke="#f445c4" points="574.5,-665.92 459.5,-665.92 459.5,-629.92 574.5,-629.92 574.5,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="517" y="-643.24" font-family="Times,serif" font-size="14.00">provider_utils</text>
+<polygon fill="none" stroke="#f445c4" points="574.5,-697.3 459.5,-697.3 459.5,-661.3 574.5,-661.3 574.5,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="517" y="-674.63" font-family="Times,serif" font-size="14.00">provider_utils</text>
 </g>
 <!-- onepage&#45;&gt;provider_utils -->
-<g id="edge25" class="edge">
+<g id="edge26" class="edge">
 <title>onepage&#45;&gt;provider_utils</title>
-<path fill="none" stroke="#f445c4" d="M703.1,-1672.83C679.01,-1612.36 598.24,-1402.42 563,-1221.17 522.97,-1015.29 517.67,-761.23 517.05,-677.3"/>
-<polygon fill="#f445c4" stroke="#f445c4" points="520.55,-677.45 517,-667.47 513.55,-677.49 520.55,-677.45"/>
+<path fill="none" stroke="#f445c4" d="M561.31,-1755.07C527.06,-1693.07 411.78,-1474.58 374,-1277.55 331.49,-1055.85 457.1,-792.35 501.83,-707.83"/>
+<polygon fill="#f445c4" stroke="#f445c4" points="504.87,-709.56 506.51,-699.1 498.7,-706.26 504.87,-709.56"/>
 </g>
 <!-- scroll_calendar -->
 <g id="node21" class="node">
 <title>scroll_calendar</title>
-<polygon fill="none" stroke="#713e2e" points="1021.62,-1187.92 898.38,-1187.92 898.38,-1151.92 1021.62,-1151.92 1021.62,-1187.92"/>
-<text xml:space="preserve" text-anchor="middle" x="960" y="-1165.24" font-family="Times,serif" font-size="14.00">scroll_calendar</text>
+<polygon fill="none" stroke="#713e2e" points="1667.62,-1244.3 1544.38,-1244.3 1544.38,-1208.3 1667.62,-1208.3 1667.62,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1606" y="-1221.63" font-family="Times,serif" font-size="14.00">scroll_calendar</text>
 </g>
 <!-- onepage&#45;&gt;scroll_calendar -->
-<g id="edge26" class="edge">
+<g id="edge27" class="edge">
 <title>onepage&#45;&gt;scroll_calendar</title>
-<path fill="none" stroke="#713e2e" d="M718.32,-1672.65C754.87,-1596.76 901.45,-1292.48 946.65,-1198.62"/>
-<polygon fill="#713e2e" stroke="#713e2e" points="949.81,-1200.14 950.99,-1189.61 943.5,-1197.1 949.81,-1200.14"/>
+<path fill="none" stroke="#713e2e" d="M609.26,-1755.06C741.17,-1695.12 1187.95,-1487.97 1535,-1277.55 1548.14,-1269.58 1562.06,-1260 1574.06,-1251.36"/>
+<polygon fill="#713e2e" stroke="#713e2e" points="1575.98,-1254.29 1581.99,-1245.57 1571.85,-1248.64 1575.98,-1254.29"/>
+</g>
+<!-- onepage&#45;&gt;store_review -->
+<g id="edge28" class="edge">
+<title>onepage&#45;&gt;store_review</title>
+<path fill="none" stroke="#fb60e2" d="M564.72,-1755.01C539.74,-1683.28 452.81,-1403.49 538,-1200.3 591.83,-1071.9 932.11,-789.44 1036.56,-704.76"/>
+<polygon fill="#fb60e2" stroke="#fb60e2" points="1038.6,-707.61 1044.18,-698.6 1034.2,-702.16 1038.6,-707.61"/>
 </g>
 <!-- theme -->
-<g id="node22" class="node">
+<g id="node24" class="node">
 <title>theme</title>
-<polygon fill="none" stroke="#1214e6" points="653.5,-665.92 592.5,-665.92 592.5,-629.92 653.5,-629.92 653.5,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="623" y="-643.24" font-family="Times,serif" font-size="14.00">theme</text>
+<polygon fill="none" stroke="#1214e6" points="653.5,-697.3 592.5,-697.3 592.5,-661.3 653.5,-661.3 653.5,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="623" y="-674.63" font-family="Times,serif" font-size="14.00">theme</text>
 </g>
 <!-- onepage&#45;&gt;theme -->
-<g id="edge27" class="edge">
+<g id="edge29" class="edge">
 <title>onepage&#45;&gt;theme</title>
-<path fill="none" stroke="#1214e6" d="M702.91,-1672.44C678.64,-1611.53 598.95,-1402.45 573,-1221.17 543.3,-1013.69 596.06,-761.2 615.91,-677.43"/>
-<polygon fill="#1214e6" stroke="#1214e6" points="619.29,-678.33 618.23,-667.79 612.49,-676.69 619.29,-678.33"/>
+<path fill="none" stroke="#1214e6" d="M558.16,-1754.86C508.92,-1685.85 337.28,-1424.69 386,-1200.3 429.73,-998.9 558.54,-781.96 605.56,-707.31"/>
+<polygon fill="#1214e6" stroke="#1214e6" points="608.42,-709.33 610.83,-699.02 602.51,-705.58 608.42,-709.33"/>
 </g>
 <!-- tracker -->
-<g id="node23" class="node">
+<g id="node25" class="node">
 <title>tracker</title>
-<polygon fill="none" stroke="#a0eb6a" points="738.88,-665.92 671.12,-665.92 671.12,-629.92 738.88,-629.92 738.88,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="705" y="-643.24" font-family="Times,serif" font-size="14.00">tracker</text>
+<polygon fill="none" stroke="#a0eb6a" points="738.88,-697.3 671.12,-697.3 671.12,-661.3 738.88,-661.3 738.88,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="705" y="-674.63" font-family="Times,serif" font-size="14.00">tracker</text>
 </g>
 <!-- onepage&#45;&gt;tracker -->
-<g id="edge28" class="edge">
+<g id="edge30" class="edge">
 <title>onepage&#45;&gt;tracker</title>
-<path fill="none" stroke="#a0eb6a" d="M703.53,-1672.81C681.04,-1612.29 606.27,-1402.19 582,-1221.17 553.56,-1009.06 655.15,-758.67 692.08,-676.52"/>
-<polygon fill="#a0eb6a" stroke="#a0eb6a" points="695.25,-678 696.21,-667.44 688.88,-675.09 695.25,-678"/>
+<path fill="none" stroke="#a0eb6a" d="M560.11,-1755C517.68,-1685.45 368.57,-1419.48 424,-1200.3 476.25,-993.7 628.65,-780.09 684.33,-706.81"/>
+<polygon fill="#a0eb6a" stroke="#a0eb6a" points="687,-709.07 690.3,-699 681.45,-704.81 687,-709.07"/>
 </g>
 <!-- update_requester -->
-<g id="node24" class="node">
+<g id="node26" class="node">
 <title>update_requester</title>
-<polygon fill="none" stroke="#a2aa60" points="880,-1187.92 738,-1187.92 738,-1151.92 880,-1151.92 880,-1187.92"/>
-<text xml:space="preserve" text-anchor="middle" x="809" y="-1165.24" font-family="Times,serif" font-size="14.00">update_requester</text>
+<polygon fill="none" stroke="#a2aa60" points="979,-1244.3 837,-1244.3 837,-1208.3 979,-1208.3 979,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="908" y="-1221.63" font-family="Times,serif" font-size="14.00">update_requester</text>
 </g>
 <!-- onepage&#45;&gt;update_requester -->
-<g id="edge29" class="edge">
+<g id="edge31" class="edge">
 <title>onepage&#45;&gt;update_requester</title>
-<path fill="none" stroke="#a2aa60" d="M713.29,-1672.65C727.73,-1596.99 785.46,-1294.33 803.55,-1199.49"/>
-<polygon fill="#a2aa60" stroke="#a2aa60" points="806.97,-1200.22 805.41,-1189.74 800.1,-1198.9 806.97,-1200.22"/>
+<path fill="none" stroke="#a2aa60" d="M581.64,-1755.09C630.27,-1676.44 831.54,-1350.94 891.24,-1254.41"/>
+<polygon fill="#a2aa60" stroke="#a2aa60" points="894.11,-1256.42 896.39,-1246.07 888.15,-1252.74 894.11,-1256.42"/>
 </g>
 <!-- onepage&#45;&gt;utils -->
-<g id="edge30" class="edge">
+<g id="edge32" class="edge">
 <title>onepage&#45;&gt;utils</title>
-<path fill="none" stroke="#f548cf" d="M748.38,-1685.22C898.83,-1664.52 1450.74,-1566.46 1666,-1221.17 1950.49,-764.83 1008.42,-315.66 804.95,-225.33"/>
-<polygon fill="#f548cf" stroke="#f548cf" points="806.43,-222.15 795.87,-221.32 803.6,-228.56 806.43,-222.15"/>
+<path fill="none" stroke="#f548cf" d="M609.25,-1770.64C781.21,-1760.89 1486.53,-1695.74 1766,-1277.55 1824.54,-1189.96 1838.3,-998.28 1545,-653.3 1345.22,-418.32 984.76,-274.51 867.77,-232.33"/>
+<polygon fill="#f548cf" stroke="#f548cf" points="869.24,-229.14 858.65,-229.08 866.89,-235.73 869.24,-229.14"/>
 </g>
 <!-- widgets -->
-<g id="node26" class="node">
+<g id="node28" class="node">
 <title>widgets</title>
-<polygon fill="none" stroke="#3ed5a4" points="88.12,-665.92 15.88,-665.92 15.88,-629.92 88.12,-629.92 88.12,-665.92"/>
-<text xml:space="preserve" text-anchor="middle" x="52" y="-643.24" font-family="Times,serif" font-size="14.00">widgets</text>
+<polygon fill="none" stroke="#3ed5a4" points="88.12,-697.3 15.88,-697.3 15.88,-661.3 88.12,-661.3 88.12,-697.3"/>
+<text xml:space="preserve" text-anchor="middle" x="52" y="-674.63" font-family="Times,serif" font-size="14.00">widgets</text>
 </g>
 <!-- onepage&#45;&gt;widgets -->
-<g id="edge31" class="edge">
+<g id="edge33" class="edge">
 <title>onepage&#45;&gt;widgets</title>
-<path fill="none" stroke="#3ed5a4" d="M699.13,-1672.72C622.44,-1551.39 163.25,-824.93 68.93,-675.7"/>
-<polygon fill="#3ed5a4" stroke="#3ed5a4" points="72.13,-674.21 63.82,-667.62 66.21,-677.95 72.13,-674.21"/>
+<path fill="none" stroke="#3ed5a4" d="M560.54,-1755.16C522.58,-1692.59 389.41,-1470.08 297,-1277.55 194.3,-1063.59 93.86,-794.92 62.22,-708.47"/>
+<polygon fill="#3ed5a4" stroke="#3ed5a4" points="65.53,-707.34 58.82,-699.15 58.96,-709.74 65.53,-707.34"/>
 </g>
 <!-- photo_recovery&#45;&gt;db_client -->
-<g id="edge32" class="edge">
+<g id="edge34" class="edge">
 <title>photo_recovery&#45;&gt;db_client</title>
-<path fill="none" stroke="#c4fbfc" d="M1109.95,-1151.62C1144.9,-1075.58 1285.02,-770.71 1328.24,-676.68"/>
-<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1331.39,-678.21 1332.39,-667.66 1325.03,-675.28 1331.39,-678.21"/>
+<path fill="none" stroke="#c4fbfc" d="M1063.76,-1208.09C1080.84,-1129.84 1151.28,-807.23 1172.76,-708.89"/>
+<polygon fill="#c4fbfc" stroke="#c4fbfc" points="1176.14,-709.78 1174.86,-699.27 1169.31,-708.29 1176.14,-709.78"/>
 </g>
 <!-- photo_recovery&#45;&gt;device_photos -->
-<g id="edge33" class="edge">
+<g id="edge35" class="edge">
 <title>photo_recovery&#45;&gt;device_photos</title>
-<path fill="none" stroke="#bebfed" d="M1101.57,-1151.62C1099.67,-1075.81 1092.09,-772.57 1089.72,-677.54"/>
-<polygon fill="#bebfed" stroke="#bebfed" points="1093.22,-677.71 1089.47,-667.8 1086.22,-677.88 1093.22,-677.71"/>
+<path fill="none" stroke="#bebfed" d="M1056.12,-1208.09C1038.46,-1129.84 965.65,-807.23 943.45,-708.89"/>
+<polygon fill="#bebfed" stroke="#bebfed" points="946.9,-708.25 941.28,-699.26 940.07,-709.79 946.9,-708.25"/>
 </g>
 <!-- photo_recovery&#45;&gt;photo_storage -->
-<g id="edge34" class="edge">
+<g id="edge36" class="edge">
 <title>photo_recovery&#45;&gt;photo_storage</title>
-<path fill="none" stroke="#c6f715" d="M1106.06,-1151.62C1123.86,-1075.74 1195.14,-771.95 1217.35,-677.25"/>
-<polygon fill="#c6f715" stroke="#c6f715" points="1220.7,-678.29 1219.58,-667.76 1213.89,-676.69 1220.7,-678.29"/>
+<path fill="none" stroke="#c6f715" d="M1067.45,-1208.09C1101.41,-1129.68 1241.6,-805.92 1283.88,-708.29"/>
+<polygon fill="#c6f715" stroke="#c6f715" points="1287.06,-709.74 1287.83,-699.18 1280.64,-706.96 1287.06,-709.74"/>
 </g>
 <!-- photo_storage&#45;&gt;native_image_compressor -->
-<g id="edge35" class="edge">
+<g id="edge37" class="edge">
 <title>photo_storage&#45;&gt;native_image_compressor</title>
-<path fill="none" stroke="#d71507" d="M1226.27,-629.48C1234.98,-562.52 1266.35,-321.49 1277.24,-237.79"/>
-<polygon fill="#d71507" stroke="#d71507" points="1280.71,-238.28 1278.53,-227.91 1273.77,-237.37 1280.71,-238.28"/>
+<path fill="none" stroke="#d71507" d="M1300.22,-660.87C1317.01,-591.43 1379.24,-334.11 1400.12,-247.76"/>
+<polygon fill="#d71507" stroke="#d71507" points="1403.48,-248.76 1402.42,-238.22 1396.67,-247.12 1403.48,-248.76"/>
 </g>
 <!-- provider_utils&#45;&gt;utils -->
-<g id="edge36" class="edge">
+<g id="edge38" class="edge">
 <title>provider_utils&#45;&gt;utils</title>
-<path fill="none" stroke="#f548cf" d="M526.95,-629.48C565.41,-562.1 704.44,-318.52 751.39,-236.27"/>
-<polygon fill="#f548cf" stroke="#f548cf" points="754.35,-238.14 756.27,-227.72 748.27,-234.67 754.35,-238.14"/>
+<path fill="none" stroke="#f548cf" d="M528.89,-660.87C576.53,-591 753.87,-330.95 811.66,-246.19"/>
+<polygon fill="#f548cf" stroke="#f548cf" points="814.51,-248.23 817.25,-238 808.72,-244.29 814.51,-248.23"/>
 </g>
 <!-- scroll_calendar&#45;&gt;anchor_list_view -->
-<g id="edge37" class="edge">
+<g id="edge39" class="edge">
 <title>scroll_calendar&#45;&gt;anchor_list_view</title>
-<path fill="none" stroke="#db95e3" d="M959.53,-1151.62C957.49,-1075.81 949.33,-772.57 946.77,-677.54"/>
-<polygon fill="#db95e3" stroke="#db95e3" points="950.28,-677.7 946.51,-667.8 943.28,-677.89 950.28,-677.7"/>
+<path fill="none" stroke="#db95e3" d="M1600.76,-1208.09C1576.9,-1129.76 1478.46,-806.58 1448.62,-708.59"/>
+<polygon fill="#db95e3" stroke="#db95e3" points="1452.03,-707.78 1445.77,-699.24 1445.33,-709.82 1452.03,-707.78"/>
+</g>
+<!-- store_review_example -->
+<g id="node23" class="node">
+<title>store_review_example</title>
+<polygon fill="none" stroke="#83ee72" points="813.12,-1244.3 638.88,-1244.3 638.88,-1208.3 813.12,-1208.3 813.12,-1244.3"/>
+<text xml:space="preserve" text-anchor="middle" x="726" y="-1221.63" font-family="Times,serif" font-size="14.00">store_review_example</text>
+</g>
+<!-- store_review_example&#45;&gt;store_review -->
+<g id="edge40" class="edge">
+<title>store_review_example&#45;&gt;store_review</title>
+<path fill="none" stroke="#fb60e2" d="M736.77,-1208.09C785.98,-1129.44 989.64,-803.94 1050.04,-707.41"/>
+<polygon fill="#fb60e2" stroke="#fb60e2" points="1052.92,-709.4 1055.26,-699.07 1046.98,-705.69 1052.92,-709.4"/>
 </g>
 <!-- update_requester&#45;&gt;configurator -->
-<g id="edge38" class="edge">
+<g id="edge41" class="edge">
 <title>update_requester&#45;&gt;configurator</title>
-<path fill="none" stroke="#205f06" d="M809,-1151.62C809,-1075.81 809,-772.57 809,-677.54"/>
-<polygon fill="#205f06" stroke="#205f06" points="812.5,-677.8 809,-667.8 805.5,-677.8 812.5,-677.8"/>
+<path fill="none" stroke="#205f06" d="M904.87,-1208.09C890.66,-1129.84 832.06,-807.23 814.19,-708.89"/>
+<polygon fill="#205f06" stroke="#205f06" points="817.68,-708.49 812.45,-699.28 810.79,-709.74 817.68,-708.49"/>
 </g>
 <!-- widgets&#45;&gt;utils -->
-<g id="edge39" class="edge">
+<g id="edge42" class="edge">
 <title>widgets&#45;&gt;utils</title>
-<path fill="none" stroke="#f548cf" d="M80.47,-629.48C192.62,-560.77 603.91,-308.82 730,-231.58"/>
-<polygon fill="#f548cf" stroke="#f548cf" points="731.62,-234.7 738.32,-226.49 727.96,-228.73 731.62,-234.7"/>
+<path fill="none" stroke="#f548cf" d="M81.55,-660.87C202.47,-589.53 659.49,-319.9 793.1,-241.07"/>
+<polygon fill="#f548cf" stroke="#f548cf" points="794.74,-244.17 801.57,-236.07 791.18,-238.14 794.74,-244.17"/>
 </g>
 </g>
 </svg>

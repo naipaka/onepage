@@ -21,6 +21,8 @@ digraph packages {
   prefs_client [shape="box"; color="#080f51"];
   provider_utils [shape="box"; color="#f445c4"];
   scroll_calendar [shape="box"; color="#713e2e"];
+  store_review [shape="box"; color="#fb60e2"];
+  store_review_example [shape="box"; color="#83ee72"];
   theme [shape="box"; color="#1214e6"];
   tracker [shape="box"; color="#a0eb6a"];
   update_requester [shape="box"; color="#a2aa60"];
@@ -34,6 +36,7 @@ digraph packages {
   exporter -> db_client [style="filled"; color="#c4fbfc"];
   haptics -> prefs_client [style="filled"; color="#080f51"];
   in_app_reviewer -> prefs_client [style="filled"; color="#080f51"];
+  in_app_reviewer -> store_review [style="filled"; color="#fb60e2"];
   native_image_compressor_example -> native_image_compressor [style="filled"; color="#d71507"];
   notification_client -> prefs_client [style="filled"; color="#080f51"];
   onepage -> backup [style="filled"; color="#022013"];
@@ -52,6 +55,7 @@ digraph packages {
   onepage -> prefs_client [style="filled"; color="#080f51"];
   onepage -> provider_utils [style="filled"; color="#f445c4"];
   onepage -> scroll_calendar [style="filled"; color="#713e2e"];
+  onepage -> store_review [style="filled"; color="#fb60e2"];
   onepage -> theme [style="filled"; color="#1214e6"];
   onepage -> tracker [style="filled"; color="#a0eb6a"];
   onepage -> update_requester [style="filled"; color="#a2aa60"];
@@ -63,6 +67,7 @@ digraph packages {
   photo_storage -> native_image_compressor [style="filled"; color="#d71507"];
   provider_utils -> utils [style="filled"; color="#f548cf"];
   scroll_calendar -> anchor_list_view [style="filled"; color="#db95e3"];
+  store_review_example -> store_review [style="filled"; color="#fb60e2"];
   update_requester -> configurator [style="filled"; color="#205f06"];
   widgets -> utils [style="filled"; color="#f548cf"];
   subgraph "cluster packages/core" {
@@ -79,6 +84,7 @@ digraph packages {
     photo_storage;
     prefs_client;
     provider_utils;
+    store_review;
     theme;
     tracker;
     utils;
@@ -110,5 +116,10 @@ digraph packages {
     label="packages";
     color="#6b4949";
     onepage;
+  }
+  subgraph "cluster packages/core/store_review" {
+    label="packages/core/store_review";
+    color="#b51ead";
+    store_review_example;
   }
 }
