@@ -5,46 +5,45 @@ import android.app.Activity
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.net.Uri
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
-import io.flutter.plugin.common.MethodCall
-import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.PluginRegistry
 import java.io.File
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 
 /** Gives Dart access to the photos the user allows. */
 class DevicePhotosPlugin :
     FlutterPlugin,
     ActivityAware,
-    MethodChannel.MethodCallHandler,
+    DevicePhotosHostApi,
     PluginRegistry.ActivityResultListener {
-    private lateinit var channel: MethodChannel
     private lateinit var context: Context
-    private lateinit var executor: ExecutorService
-    private val mainHandler = Handler(Looper.getMainLooper())
     private var binding: ActivityPluginBinding? = null
-    private var pendingPhotosResult: MethodChannel.Result? = null
-    private var requestedPhotos: Map<String, Uri> = emptyMap()
+    private var pendingRequest: PhotosRequest? = null
 
-    override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-        context = flutterPluginBinding.applicationContext
-        executor = Executors.newSingleThreadExecutor()
-        channel = MethodChannel(flutterPluginBinding.binaryMessenger, CHANNEL)
-        channel.setMethodCallHandler(this)
+    private class PhotosRequest(
+        val photos: Map<String, Uri>,
+        val continuation: CancellableContinuation<Map<String, String>?>,
+    )
+
+    override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        context = binding.applicationContext
+        DevicePhotosHostApiRegistrar().register(this, binding)
     }
 
-    override fun onDetachedFromEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-        channel.setMethodCallHandler(null)
-        executor.shutdown()
+    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        DevicePhotosHostApiRegistrar().unregister(this, binding)
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
@@ -62,65 +61,61 @@ class DevicePhotosPlugin :
         binding = null
     }
 
-    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
-        when (call.method) {
-            "sdkInt" -> result.success(Build.VERSION.SDK_INT)
-            "shouldShowRationale" -> result.success(
-                binding?.activity?.shouldShowRequestPermissionRationale(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                ) ?: false,
-            )
-            "copyDocument" -> runInBackground(result) {
-                copyDocument(Uri.parse(call.argument<String>("document")))
-            }
-            "availablePhotos" -> runInBackground(result) {
-                availablePhotos(call.argument<List<String>>("ids").orEmpty()).keys.toList()
-            }
-            "requestPhotos" -> requestPhotos(call.argument<List<String>>("ids").orEmpty(), result)
-            else -> result.notImplemented()
-        }
-    }
+    override fun sdkInt(): Long = Build.VERSION.SDK_INT.toLong()
 
-    private fun runInBackground(result: MethodChannel.Result, task: () -> Any) {
-        executor.execute {
-            try {
-                val value = task()
-                mainHandler.post { result.success(value) }
-            } catch (e: Exception) {
-                mainHandler.post { result.error(ERROR_CODE, e.message, null) }
-            }
-        }
-    }
+    override fun shouldShowRationale(): Boolean =
+        binding?.activity?.shouldShowRequestPermissionRationale(
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+        ) ?: false
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun requestPhotos(ids: List<String>, result: MethodChannel.Result) {
-        val activity = binding?.activity
-        if (activity == null) {
-            result.error(ERROR_CODE, "No activity is attached.", null)
-            return
-        }
-        val photos = availablePhotos(ids)
+    override suspend fun availablePhotos(ids: List<String>): List<String> =
+        withContext(Dispatchers.IO) { availablePhotoUris(ids).keys.toList() }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    override suspend fun requestPhotos(ids: List<String>): Map<String, String>? {
+        val photos = withContext(Dispatchers.IO) { availablePhotoUris(ids) }
         if (photos.isEmpty()) {
-            result.success(emptyMap<String, String>())
-            return
+            return emptyMap()
         }
-        val request = MediaStore.createWriteRequest(context.contentResolver, photos.values)
-        pendingPhotosResult = result
-        requestedPhotos = photos
-        activity.startIntentSenderForResult(
-            request.intentSender,
-            REQUEST_PHOTOS_REQUEST,
-            null,
-            0,
-            0,
-            0,
-        )
+        return withContext(Dispatchers.Main.immediate) {
+            val activity = binding?.activity
+                ?: throw FlutterError(ERROR_CODE, "No activity is attached.")
+            if (pendingRequest != null) {
+                throw FlutterError(ERROR_CODE, "A request for photos is already shown.")
+            }
+            val request = MediaStore.createWriteRequest(context.contentResolver, photos.values)
+            suspendCancellableCoroutine { continuation ->
+                pendingRequest = PhotosRequest(photos, continuation)
+                try {
+                    activity.startIntentSenderForResult(
+                        request.intentSender,
+                        REQUEST_PHOTOS_REQUEST,
+                        null,
+                        0,
+                        0,
+                        0,
+                    )
+                } catch (e: IntentSender.SendIntentException) {
+                    pendingRequest = null
+                    continuation.resumeWithException(e)
+                }
+            }
+        }
+    }
+
+    override suspend fun copyDocument(document: String): String = withContext(Dispatchers.IO) {
+        val copy = File.createTempFile("device_photo", null, context.cacheDir)
+        context.contentResolver.openInputStream(Uri.parse(document))!!.use { input ->
+            copy.outputStream().use { output -> input.copyTo(output) }
+        }
+        copy.path
     }
 
     // A write request fails for the whole list if one photo is missing, so
     // each photo is checked with a request of its own, which is never shown.
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun availablePhotos(ids: List<String>): Map<String, Uri> = ids
+    private fun availablePhotoUris(ids: List<String>): Map<String, Uri> = ids
         .associateWith { id ->
             ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id.toLong())
         }
@@ -134,32 +129,21 @@ class DevicePhotosPlugin :
         }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
-        when (requestCode) {
-            REQUEST_PHOTOS_REQUEST -> {
-                val photos = if (resultCode == Activity.RESULT_OK) {
-                    requestedPhotos.mapValues { (_, uri) -> uri.toString() }
-                } else {
-                    null
-                }
-                pendingPhotosResult?.success(photos)
-                pendingPhotosResult = null
-                requestedPhotos = emptyMap()
-            }
-            else -> return false
+        if (requestCode != REQUEST_PHOTOS_REQUEST) {
+            return false
         }
+        val request = pendingRequest ?: return true
+        pendingRequest = null
+        val photos = if (resultCode == Activity.RESULT_OK) {
+            request.photos.mapValues { (_, uri) -> uri.toString() }
+        } else {
+            null
+        }
+        request.continuation.resume(photos)
         return true
     }
 
-    private fun copyDocument(document: Uri): String {
-        val copy = File.createTempFile("device_photo", null, context.cacheDir)
-        context.contentResolver.openInputStream(document)!!.use { input ->
-            copy.outputStream().use { output -> input.copyTo(output) }
-        }
-        return copy.path
-    }
-
     private companion object {
-        const val CHANNEL = "com.naipaka.device_photos"
         const val ERROR_CODE = "device_photos"
         const val REQUEST_PHOTOS_REQUEST = 0x5053
     }

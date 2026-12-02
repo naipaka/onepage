@@ -16,7 +16,7 @@ typedef PhotoRecoveryStatus = ({int completed, int total});
 
 /// Provides the photos saved on the device.
 @Riverpod(keepAlive: true)
-DevicePhotos devicePhotos(Ref ref) => const DevicePhotos();
+DevicePhotos devicePhotos(Ref ref) => DevicePhotos();
 
 /// A provider that creates a [PhotoRecoveryCommand] instance.
 ///
