@@ -118,13 +118,13 @@ fvm dart run melos run test:ci:macos --no-select   # golden tests and the other 
 
 Golden tests fail where the upgrade changes how a screen looks. Check that only the goldens listed in step 3 fail and that each failure image (`packages/app/test/golden/pages/failures`) shows only the expected change. Then update them with `fvm dart run melos run golden:update --no-select`, rerun the golden tests, and use the old and new images as the PR's Image Differences.
 
-Patrol tests agreed in step 3, from `packages/app`, one platform at a time:
+Patrol tests agreed in step 3, from `packages/app`, one platform at a time. Keep only one simulator or emulator booted: shut it down before booting the next.
 
 ```bash
 patrol test -t patrol_test/<test>.dart --device <id> --dart-define-from-file=dart_defines/dev.env
 ```
 
-- Other projects use simulators and emulators on this machine. Boot your own, pass its id to every command (`--device <id>`, `adb -s <id>`), and leave every other one untouched. Commands without an id (`simctl shutdown all`, `adb kill-server`) are off limits.
+- Other projects and sessions use simulators and emulators on this machine. Use only the ones made for One Page: the simulator `One Page iPhone 17e` and the AVD `onepage_pixel_10`; create them first when they are missing. Boot the AVD with `-port <even number>`, use `emulator-<port>` as its id, and check that `adb -s emulator-<port> emu avd name` prints `onepage_pixel_10` before any other command. Never fall back to another running device, and never stop one. Commands without an id (`simctl shutdown all`, `adb kill-server`) are off limits.
 - `add_photo_test.dart` needs an image in the gallery of the emulator: `adb -s <id> push packages/app/assets/images/backup.png /sdcard/Pictures/patrol_test.png`, then `adb -s <id> shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/patrol_test.png`.
 - Never drive a simulator or an emulator by hand to check a flow. Write the checks for the user as steps in the report of step 8.
 - Release builds, only when the upgrade has a change that behaves differently in release: native code (`ios/`, `android/`, `Package.swift`, `build.gradle`), build settings or SDK constraints, or packages for code generation or compilation:
