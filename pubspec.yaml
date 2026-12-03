@@ -35,13 +35,13 @@ workspace:
   - packages/tools/one_page_lints
 
 dev_dependencies:
-  melos: ^8.10.1
+  melos: ^8.10.2
 
 # FIXME: Remove when a swiftgen release depends on ffigen 23 or later, which
-# depends on cli_util 0.5 or later as melos does. swiftgen 0.2.0 depends on
+# allows cli_util 0.6 as melos and coverage do. swiftgen 0.2.0 depends on
 # ffigen 22, which depends on cli_util 0.4.
 dependency_overrides:
-  cli_util: ^0.5.2
+  cli_util: ^0.6.2
 
 melos:
   repository: https://github.com/naipaka/onepage

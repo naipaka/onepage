@@ -13,7 +13,7 @@ dependencies:
   ffi: ^2.2.0
   flutter:
     sdk: flutter
-  jni: ^1.2.0
+  jni: ^1.2.1
   meta: ^1.19.0
   objective_c: ^9.6.4
 
@@ -22,7 +22,7 @@ dev_dependencies:
   ffigen: ^22.0.0
   flutter_test:
     sdk: flutter
-  jnigen: ^1.0.0
+  jnigen: ^1.1.1
   path: ^1.9.1
   pigeon: ^30.0.4
   pub_semver: ^2.2.1
