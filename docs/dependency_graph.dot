@@ -5,6 +5,7 @@ digraph packages {
   configurator [shape="box"; color="#205f06"];
   db_client [shape="box"; color="#c4fbfc"];
   device_photos [shape="box"; color="#bebfed"];
+  device_photos_example [shape="box"; color="#b5f5c9"];
   diary [shape="box"; color="#2c56bd"];
   exporter [shape="box"; color="#3e99a6"];
   haptics [shape="box"; color="#26343c"];
@@ -30,6 +31,7 @@ digraph packages {
   widgets [shape="box"; color="#3ed5a4"];
   backup -> db_client [style="filled"; color="#c4fbfc"];
   backup -> photo_storage [style="filled"; color="#c6f715"];
+  device_photos_example -> device_photos [style="filled"; color="#bebfed"];
   diary -> db_client [style="filled"; color="#c4fbfc"];
   diary -> photo_storage [style="filled"; color="#c6f715"];
   diary -> utils [style="filled"; color="#f548cf"];
@@ -48,6 +50,7 @@ digraph packages {
   onepage -> haptics [style="filled"; color="#26343c"];
   onepage -> i18n [style="filled"; color="#d7afc5"];
   onepage -> in_app_reviewer [style="filled"; color="#1253da"];
+  onepage -> native_image_compressor [style="filled"; color="#d71507"];
   onepage -> notification_client [style="filled"; color="#4d6b02"];
   onepage -> photo_client [style="filled"; color="#e227a9"];
   onepage -> photo_recovery [style="filled"; color="#e2078b"];
@@ -101,6 +104,11 @@ digraph packages {
     photo_recovery;
     scroll_calendar;
     update_requester;
+  }
+  subgraph "cluster packages/core/device_photos" {
+    label="packages/core/device_photos";
+    color="#99fd55";
+    device_photos_example;
   }
   subgraph "cluster packages/core/native_image_compressor" {
     label="packages/core/native_image_compressor";
