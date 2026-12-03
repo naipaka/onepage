@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider_utils/src/debounce_ref.dart';
@@ -23,29 +24,31 @@ void main() {
       }
     });
 
-    test('waits for the delay before the work', () async {
-      final container = createContainer();
-      final subscription = container.listen(debounced, (_, _) {});
-      addTearDown(subscription.close);
-      final stopwatch = Stopwatch()..start();
+    test('waits for the delay before the work', () {
+      fakeAsync((async) {
+        final container = createContainer();
+        final subscription = container.listen(debounced, (_, _) {});
+        addTearDown(subscription.close);
 
-      await container.read(debounced.future);
+        async.elapse(delay - const Duration(microseconds: 1));
+        expect(worked, isEmpty);
 
-      expect(worked, ['a']);
-      expect(stopwatch.elapsed, greaterThanOrEqualTo(delay));
+        async.elapse(const Duration(microseconds: 1));
+        expect(worked, ['a']);
+      });
     });
 
-    test('runs the work of the last change only', () async {
-      final container = createContainer();
-      final subscription = container.listen(debounced, (_, _) {});
-      addTearDown(subscription.close);
+    test('runs the work of the last change only', () {
+      fakeAsync((async) {
+        final container = createContainer();
+        final subscription = container.listen(debounced, (_, _) {});
+        addTearDown(subscription.close);
 
-      container.read(debounced);
-      container.read(term.notifier).changeToB();
-      await container.read(debounced.future);
-      await Future<void>.delayed(delay);
+        container.read(term.notifier).changeToB();
+        async.elapse(delay * 2);
 
-      expect(worked, ['b']);
+        expect(worked, ['b']);
+      });
     });
   });
 }
