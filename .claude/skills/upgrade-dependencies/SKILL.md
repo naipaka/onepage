@@ -1,6 +1,6 @@
 ---
 name: upgrade-dependencies
-description: Upgrade every dependency that can be upgraded now in one PR - list what `dart pub upgrade --major-versions --tighten` would change, read each package's changelog, source diff, and upstream git log, explain every change and the planned responses to the user, then upgrade, regenerate code, verify the affected flows on a device, and take the PR to merge. Use when the user asks to upgrade, update, or bump the dependencies or packages.
+description: Upgrade every dependency that can be upgraded now in one PR - list what `dart pub upgrade --major-versions --tighten` would change, read each package's changelog, source diff, and upstream git log, explain every change and the planned responses to the user, then upgrade, regenerate code, verify the affected flows with tests, and take the PR to merge. Use when the user asks to upgrade, update, or bump the dependencies or packages.
 ---
 
 # Upgrade Dependencies
@@ -50,14 +50,17 @@ Then map the changes onto this app:
 
 - Find usages: `grep -rn 'package:<pkg>' --include='*.dart' packages`, and the specific APIs that changed.
 - Compare new SDK minimums with `.fvmrc` (CI uses `.fvmrc` too).
-- Check changes to how the app looks with the golden tests in `packages/app/test/golden`, never on a device. Find the goldens of the screens each change draws. When a screen the change draws has no golden, add one in this PR, following `.claude/rules/testing.md`.
-- Decide the device checks from the changes that alter runtime behavior. Each check is an app flow that runs the changed code and that `melos run test` does not cover, such as navigation between real screens. When no change alters runtime behavior in a flow the app uses, there are no device checks. Examples:
+- Check changes to how the app looks with the golden tests in `packages/app/test/golden`, never on a simulator or an emulator. Find the goldens of the screens each change draws. When a screen the change draws has no golden, add one in this PR, following `.claude/rules/testing.md`.
+- Decide the checks for the changes that alter runtime behavior in a flow the app uses. When no change does, there are none. Cover each with the first of these that can check it, and add the missing test in this PR:
+  1. A unit or widget test. Replace the plugin's platform interface with a fake to check how the app calls it, as `test/pages/initialization_page_test.dart` does for url_launcher.
+  2. A patrol test in `packages/app/patrol_test`, for a flow that needs the app on a simulator or an emulator, such as scheduling a reminder or picking a photo. Patrol also answers system permission dialogs and the Android photo picker.
+  3. A check by the user on their own device, only for what no test can see: another app opening (Settings, the store), the iOS photo picker, or the system file picker.
+- Examples of changes and the flows that run them:
   - `riverpod` fixing how paused subscriptions resume: open a screen over home and go back
   - `go_router` changing redirects: the navigation that goes through a redirect
-  - `flutter_local_notifications` changing scheduling: scheduling and showing a reminder
+  - `flutter_local_notifications` changing scheduling: `patrol_test/schedule_reminder_test.dart`
 - Check on one platform when the changed code has no platform-specific side, such as a pure Dart package; check both when the change is in native code or differs per platform.
 - Combine the checks: one flow that runs the changed code of several packages covers them all.
-- Run E2E only when its scenario goes through one of those flows.
 
 ## 3. Explain the changes and agree on the responses
 
@@ -68,7 +71,7 @@ Write in Japanese, one section per package:
 
 Then list the responses this upgrade needs, each with what will be changed and why: code changes for deprecations or behavior changes, adopting new lint rules or APIs, and the `FIXME` removals found in step 1. When none is needed, say so.
 
-List the goldens expected to change and the goldens to add, each with the change that draws it. Then list the device checks decided in step 2, each with the flow, the platform, and the packages it covers.
+List the goldens expected to change and the goldens to add, each with the change that draws it. Then list the checks decided in step 2: the tests to run or add, each with the platform and the packages it covers, and the checks for the user, each with the steps, the platform, and what to look for.
 
 Wait for the user to agree on the responses before going on to step 4.
 
@@ -115,17 +118,15 @@ fvm dart run melos run test:ci:macos --no-select   # golden tests and the other 
 
 Golden tests fail where the upgrade changes how a screen looks. Check that only the goldens listed in step 3 fail and that each failure image (`packages/app/test/golden/pages/failures`) shows only the expected change. Then update them with `fvm dart run melos run golden:update --no-select`, rerun the golden tests, and use the old and new images as the PR's Image Differences.
 
-Device checks agreed in step 3, from `packages/app`:
+Patrol tests agreed in step 3, from `packages/app`, one platform at a time:
 
-- Other projects use simulators and emulators on this machine. Boot your own device, pass its id to every command (`-d <udid>`, `adb -s <id>`), and leave every other device untouched. Commands without a device id (`simctl shutdown all`, `adb kill-server`) are off limits.
-- iOS simulator, debug, on the newest iOS runtime: `fvm flutter run -d <udid> --debug --dart-define-from-file=dart_defines/dev.env`
-- Android emulator, debug: `fvm flutter run -d <id> --debug --dart-define-from-file=dart_defines/dev.env`; trust the run only after the install succeeds. Never use `adb uninstall` or `flutter install`.
-- Build one platform at a time.
-- The connected iPhone runs release builds only; use it when the user asks or when a change needs a real device.
-- Exercise only the agreed flows, and watch the console for exceptions and deprecation warnings.
-- Each flow takes the shortest path that runs the changed code, and checks only the result after it that the change affects. Skip results another flow already checks.
-- Read the screen with `axe describe-ui`. Take a screenshot only where `describe-ui` cannot read the screen (system pickers, share sheets) or for the final result of each flow, shrunk with `sips -Z 600`.
-- E2E, when agreed: `patrol test -t patrol_test/example_test.dart --device <udid> --dart-define-from-file=dart_defines/dev.env`
+```bash
+patrol test -t patrol_test/<test>.dart --device <id> --dart-define-from-file=dart_defines/dev.env
+```
+
+- Other projects use simulators and emulators on this machine. Boot your own, pass its id to every command (`--device <id>`, `adb -s <id>`), and leave every other one untouched. Commands without an id (`simctl shutdown all`, `adb kill-server`) are off limits.
+- `add_photo_test.dart` needs an image in the gallery of the emulator: `adb -s <id> push packages/app/assets/images/backup.png /sdcard/Pictures/patrol_test.png`, then `adb -s <id> shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/patrol_test.png`.
+- Never drive a simulator or an emulator by hand to check a flow. Write the checks for the user as steps in the report of step 8.
 - Release builds, only when the upgrade has a change that behaves differently in release: native code (`ios/`, `android/`, `Package.swift`, `build.gradle`), build settings or SDK constraints, or packages for code generation or compilation:
 
   ```bash
@@ -140,7 +141,7 @@ Device checks agreed in step 3, from `packages/app`:
       packages/app/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
   ```
 
-- Shut down every simulator and emulator you booted. Leave devices that were running before you started.
+- Shut down every simulator and emulator you booted. Leave the ones that were running before you started.
 
 ## 7. Create the PR
 
@@ -161,7 +162,8 @@ Write in Japanese. Start with the conclusion: whether the PR can be merged as is
 - **上げたもの**: every package and its versions
 - **対応したこと**: each response agreed in step 3 and the resulting diff
 - **自動生成**: what was regenerated and the resulting diff
-- **確認したこと**: each check and its result, with screenshot paths
+- **確認したこと**: each check and its result
+- **手元で確かめてほしいこと**: the checks for the user agreed in step 3, each with the steps and what to look for
 - **ついでに見つけたこと**: problems found on the way, and how they were handled
 - Add a Japanese version of the PR title and body.
 
