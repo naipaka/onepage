@@ -89,7 +89,9 @@ dev_dependencies:
   mocktail: ^1.0.5
   package_info_plus: ^10.2.2
   patrol: ^4.12.0
+  plugin_platform_interface: ^2.1.8
   riverpod_generator: ^4.0.10
+  url_launcher_platform_interface: ^2.3.2
 flutter:
   uses-material-design: true
 
