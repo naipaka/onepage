@@ -93,7 +93,7 @@ class _InitializedPage extends ConsumerWidget {
                     'Unsupported platform: $platform',
                   ),
                 };
-                final url = Uri.https(urlString);
+                final url = Uri.parse(urlString);
                 if (await canLaunchUrl(url)) {
                   unawaited(launchUrl(url));
                 }
