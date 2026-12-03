@@ -19,7 +19,6 @@ Read `references/troubleshooting.md` when anything fails or looks off; it lists 
 - Ask before changing global tools (`dart pub global activate`, SDKs, system images), deleting anything outside the worktree, or closing a PR.
 - Start from a clean state. Worktrees, branches, and uncommitted changes left by an earlier session are never reused: report them to the user and recreate the worktree after the user has them removed.
 - Keep Dependabot's title and body. Explain added commits in a PR comment.
-- Report only after the PR's CI has finished, with the result of every check.
 
 ## 1. Decide the PR
 
@@ -191,14 +190,7 @@ When something needs fixing:
 
 When nothing needs fixing, push nothing. Rerun cancelled CI jobs if any.
 
-Then wait for CI in the background and read every check's final state:
-
-```bash
-gh pr checks <N> --watch --fail-fast   # run with a timeout of about 30 minutes
-gh pr checks <N>
-```
-
-A check that is still running is not a pass. Fix failures in this run.
+Report without waiting for CI. Before the next action on the PR, read CI once with `gh pr checks <N>`, and fix failures in this run.
 
 ## 8. Report to the user
 

@@ -17,7 +17,6 @@ Read `../dependabot/references/troubleshooting.md` when anything fails or looks 
 - Fix every problem found while upgrading in this PR, including problems that predate it, so the PR is mergeable when you report.
 - Ask before changing global tools (`dart pub global activate`, SDKs, system images) or deleting anything outside the worktree.
 - Start from a clean state. Worktrees, branches, and uncommitted changes left by an earlier session are never reused: report them to the user and create a new worktree after the user has them removed.
-- Report only after the PR's CI has finished, with the result of every check.
 
 ## 1. List what can be upgraded
 
@@ -153,14 +152,7 @@ Write the PR body from `.github/pull_request_template.md` and `.claude/rules/pul
 gh pr create --title "build(deps): upgrade dependencies" --body-file <file>
 ```
 
-Then wait for CI in the background and read every check's final state:
-
-```bash
-gh pr checks <N> --watch --fail-fast   # run with a timeout of about 30 minutes
-gh pr checks <N>
-```
-
-A check that is still running is not a pass. Fix failures in this run, committing and pushing each fix.
+Report without waiting for CI. Before the next action on the PR, read CI once with `gh pr checks <N>`, and fix failures in this run, committing and pushing each fix.
 
 ## 8. Report to the user
 
