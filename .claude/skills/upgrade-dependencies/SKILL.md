@@ -90,7 +90,11 @@ wtp add -b build/upgrade-dependencies-<YYYY-MM-DD>
 fvm dart pub upgrade --major-versions --tighten
 ```
 
-Check that the result matches the dry-run of step 1, then make the responses agreed in step 3 and regenerate:
+Check that the result matches the dry-run of step 1.
+
+A package under `dependency_overrides` resolves without checking the constraints other packages put on it, so the upgrade can take a version that does not work with the overridden one. For each override, read every package in `pubspec.lock` that depends on it and check that the overridden version is within each constraint. Where one is not, raise the override to a version that every package accepts, after checking that the packages outside their constraint do not use the APIs that changed, and update its `FIXME`.
+
+Then make the responses agreed in step 3 and regenerate:
 
 ```bash
 fvm dart run melos run gen --no-select
