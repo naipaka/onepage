@@ -52,6 +52,7 @@ Then map the changes onto this app:
 
 - Find usages: `grep -rn 'package:<pkg>' --include='*.dart' packages`, and the specific APIs that changed.
 - Compare new SDK minimums with `.fvmrc` (CI uses `.fvmrc` too).
+- Check changes to how the app looks with the golden tests in `packages/app/test/golden`, never on a device. Find the goldens of the screens each change draws. When a screen the change draws has no golden, add one in this PR, following `.claude/rules/testing.md`.
 - Decide the device checks from the changes that alter runtime behavior. Each check is an app flow that runs the changed code and that `melos run test` does not cover, such as navigation between real screens. When no change alters runtime behavior in a flow the app uses, there are no device checks. Examples:
   - `riverpod` fixing how paused subscriptions resume: open a screen over home and go back
   - `go_router` changing redirects: the navigation that goes through a redirect
@@ -69,7 +70,7 @@ Write in Japanese, one section per package:
 
 Then list the responses this upgrade needs, each with what will be changed and why: code changes for deprecations or behavior changes, adopting new lint rules or APIs, and the `FIXME` removals found in step 1. When none is needed, say so.
 
-List the device checks decided in step 2, each with the flow, the platform, and the packages it covers.
+List the goldens expected to change and the goldens to add, each with the change that draws it. Then list the device checks decided in step 2, each with the flow, the platform, and the packages it covers.
 
 Wait for the user to agree on the responses before going on to step 4.
 
@@ -107,7 +108,10 @@ Run from the worktree root:
 fvm dart analyze                                   # No issues found!
 fvm dart run melos run format:ci --no-select
 fvm dart run melos run test --no-select            # every package passes
+fvm dart run melos run test:ci:macos --no-select   # golden tests and the other tests that need macOS
 ```
+
+Golden tests fail where the upgrade changes how a screen looks. Check that only the goldens listed in step 3 fail and that each failure image (`packages/app/test/golden/pages/failures`) shows only the expected change. Then update them with `fvm dart run melos run golden:update --no-select`, rerun the golden tests, and use the old and new images as the PR's Image Differences.
 
 Device checks agreed in step 3, from `packages/app`:
 
