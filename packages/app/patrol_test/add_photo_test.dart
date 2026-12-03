@@ -1,10 +1,12 @@
+import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:i18n/i18n.dart';
 
 import 'common.dart';
 
-/// Needs at least one image in the gallery of the device. Add one with
-/// `xcrun simctl addmedia` or by pushing it to the Android emulator.
+/// Needs at least one image in the gallery of the emulator. Skipped on iOS,
+/// where picking from the photo picker times out in Patrol.
 void main() {
   patrol('adds a photo from the gallery to the diary of a day', ($) async {
     await createApp($);
@@ -27,5 +29,5 @@ void main() {
     await $(K.diaryPhoto(date)).waitUntilExists(
       timeout: const Duration(seconds: 30),
     );
-  });
+  }, skip: Platform.isIOS);
 }
