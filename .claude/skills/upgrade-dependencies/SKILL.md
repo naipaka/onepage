@@ -11,13 +11,12 @@ Read `../dependabot/references/troubleshooting.md` when anything fails or looks 
 
 ## Rules
 
-- Run every check that applies. A long check runs in the background; it is never a reason to skip one.
+- Run every check that applies. A long check is never a reason to skip one.
 - Look things up before asserting them. Read the package source, upstream docs, or the web for platform facts, error causes, and service status. When something blocks the lookup, say what blocked it and ask.
 - Explain what changed before any work. Steps 1–3 only read; the worktree, the upgrade, fixes, and checks start after the user agrees to the responses explained in step 3.
 - Fix every problem found while upgrading in this PR, including problems that predate it, so the PR is mergeable when you report.
 - Ask before changing global tools (`dart pub global activate`, SDKs, system images) or deleting anything outside the worktree.
 - Start from a clean state. Worktrees, branches, and uncommitted changes left by an earlier session are never reused: report them to the user and create a new worktree after the user has them removed.
-- Run commands in the background by default, each with a `timeout` sized to the job. Never wait on one in the foreground; the completion notification brings you back.
 - Report only after the PR's CI has finished, with the result of every check.
 
 ## 1. List what can be upgraded

@@ -12,14 +12,13 @@ Read `references/troubleshooting.md` when anything fails or looks off; it lists 
 
 ## Rules
 
-- Run every check that applies. A long check runs in the background; it is never a reason to skip one.
+- Run every check that applies. A long check is never a reason to skip one.
 - Look things up before asserting them. Read the package source, upstream docs, or the web for platform facts, error causes, and service status. When something blocks the lookup, say what blocked it and ask.
 - Explain what changed before any work. Steps 1–3 only read. Agreeing on the PR in step 1 is agreement on which PR to look at; worktrees, fixes, and checks start after the user agrees to the responses explained in step 3.
 - Fix every problem found in the PR being handled, including problems that predate it, so the PR is mergeable when you report.
 - Ask before changing global tools (`dart pub global activate`, SDKs, system images), deleting anything outside the worktree, or closing a PR.
 - Start from a clean state. Worktrees, branches, and uncommitted changes left by an earlier session are never reused: report them to the user and recreate the worktree after the user has them removed.
 - Keep Dependabot's title and body. Explain added commits in a PR comment.
-- Run commands in the background by default, each with a `timeout` sized to the job. Never wait on one in the foreground; the completion notification brings you back.
 - Report only after the PR's CI has finished, with the result of every check.
 
 ## 1. Decide the PR
