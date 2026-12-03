@@ -95,7 +95,9 @@ class _InitializedPage extends ConsumerWidget {
                 };
                 final url = Uri.parse(urlString);
                 if (await canLaunchUrl(url)) {
-                  unawaited(launchUrl(url));
+                  unawaited(
+                    launchUrl(url, mode: LaunchMode.externalApplication),
+                  );
                 }
               },
             ),
