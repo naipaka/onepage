@@ -1,7 +1,12 @@
+import 'package:native_image_compressor/native_image_compressor.dart';
 import 'package:photo_storage/photo_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'photo_storage_provider.g.dart';
+
+/// Provider for the encoder that compresses photos before they are stored.
+@Riverpod(keepAlive: true)
+PhotoEncoder photoEncoder(Ref ref) => PhotoEncoder(NativeImageCompressor());
 
 /// Creates the photo file storage once at startup.
 @Riverpod(keepAlive: true)

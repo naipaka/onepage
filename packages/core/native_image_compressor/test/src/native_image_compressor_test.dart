@@ -1,36 +1,64 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:native_image_compressor/native_image_compressor.dart';
+import 'package:native_image_compressor/src/messages.g.dart';
 
-const _channel = MethodChannel('com.naipaka.native_image_compressor');
+typedef _Compression = ({
+  String path,
+  int width,
+  int height,
+  ImageFormat format,
+  int quality,
+});
+
+class _FakeNativeInteropApi
+    implements NativeImageCompressorHostApiForNativeInterop {
+  final sizes = <String>[];
+  final compressions = <_Compression>[];
+  PlatformException? error;
+
+  @override
+  Future<ImageSize> size(String path) async {
+    sizes.add(path);
+    if (error case final error?) {
+      throw error;
+    }
+    return ImageSize(width: 4032, height: 3024);
+  }
+
+  @override
+  Future<Uint8List> compress(
+    String path,
+    int width,
+    int height,
+    ImageFormat format,
+    int quality,
+  ) async {
+    compressions.add((
+      path: path,
+      width: width,
+      height: height,
+      format: format,
+      quality: quality,
+    ));
+    return Uint8List.fromList([1, 2, 3]);
+  }
+}
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   group('NativeImageCompressor', () {
-    const compressor = NativeImageCompressor();
-    late List<MethodCall> calls;
-    PlatformException? error;
+    late _FakeNativeInteropApi api;
+    late NativeImageCompressor compressor;
 
     setUp(() {
-      calls = [];
-      error = null;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(_channel, (call) async {
-            calls.add(call);
-            if (error case final error?) {
-              throw error;
-            }
-            return switch (call.method) {
-              'size' => [4032, 3024],
-              _ => Uint8List.fromList([1, 2, 3]),
-            };
-          });
+      api = _FakeNativeInteropApi();
+      compressor = NativeImageCompressor.forTesting(
+        NativeImageCompressorHostApi(nativeInteropApi: api),
+      );
     });
 
-    tearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(_channel, null);
+    test('does not look up the platform API when it is created', () {
+      expect(NativeImageCompressor.new, returnsNormally);
     });
 
     test('compresses to the size that fits the limit', () async {
@@ -41,29 +69,34 @@ void main() {
       );
 
       expect(bytes, [1, 2, 3]);
-      expect(calls.first.method, 'size');
-      expect(calls.first.arguments, {'path': 'photo.heic'});
-      expect(calls.last.method, 'compress');
-      expect(calls.last.arguments, {
-        'path': 'photo.heic',
-        'width': 2309,
-        'height': 1732,
-        'format': 'jpeg',
-        'quality': 85,
-      });
+      expect(api.sizes, ['photo.heic']);
+      expect(api.compressions, [
+        (
+          path: 'photo.heic',
+          width: 2309,
+          height: 1732,
+          format: ImageFormat.jpeg,
+          quality: 85,
+        ),
+      ]);
     });
 
     test('keeps the size without a limit', () async {
       await compressor.compress('photo.png', format: ImageFormat.png);
 
-      expect(calls.last.arguments, containsPair('width', 4032));
-      expect(calls.last.arguments, containsPair('height', 3024));
-      expect(calls.last.arguments, containsPair('format', 'png'));
-      expect(calls.last.arguments, containsPair('quality', 90));
+      expect(api.compressions, [
+        (
+          path: 'photo.png',
+          width: 4032,
+          height: 3024,
+          format: ImageFormat.png,
+          quality: 90,
+        ),
+      ]);
     });
 
     test('throws ImageCompressException when the platform fails', () async {
-      error = PlatformException(code: 'code', message: 'Cannot read');
+      api.error = PlatformException(code: 'code', message: 'Cannot read');
 
       await expectLater(
         compressor.compress('broken.jpg'),
@@ -78,7 +111,7 @@ void main() {
     });
 
     test('uses the error code without a message', () async {
-      error = PlatformException(code: 'code');
+      api.error = PlatformException(code: 'code');
 
       await expectLater(
         compressor.compress('broken.jpg'),

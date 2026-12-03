@@ -8,6 +8,13 @@ import 'package:photo_storage/photo_storage.dart';
 import 'package:provider_utils/provider_utils.dart';
 
 void main() {
+  test('photoEncoderProvider provides an encoder', () {
+    final container = ProviderContainer(retry: noRetry);
+    addTearDown(container.dispose);
+
+    expect(container.read(photoEncoderProvider), isA<PhotoEncoder>());
+  });
+
   group('photoStorageProvider', () {
     test('is not available before initialization', () {
       final container = ProviderContainer(

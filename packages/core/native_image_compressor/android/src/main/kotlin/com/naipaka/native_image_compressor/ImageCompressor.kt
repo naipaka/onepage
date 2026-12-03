@@ -9,11 +9,6 @@ import java.io.ByteArrayOutputStream
 
 internal data class Size(val width: Int, val height: Int)
 
-internal enum class OutputFormat(val compressFormat: Bitmap.CompressFormat) {
-    JPEG(Bitmap.CompressFormat.JPEG),
-    PNG(Bitmap.CompressFormat.PNG),
-}
-
 internal object ImageCompressor {
     private const val MAX_RETRIES = 3
 
@@ -28,7 +23,7 @@ internal object ImageCompressor {
         return if (Orientation.read(path).swapsSides) Size(size.height, size.width) else size
     }
 
-    fun compress(path: String, width: Int, height: Int, format: OutputFormat, quality: Int): ByteArray {
+    fun compress(path: String, width: Int, height: Int, format: Bitmap.CompressFormat, quality: Int): ByteArray {
         val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             ImageDecoderReader.read(path, Size(width, height))
         } else {
@@ -36,7 +31,7 @@ internal object ImageCompressor {
         }
         try {
             val output = ByteArrayOutputStream()
-            if (!bitmap.compress(format.compressFormat, quality, output)) {
+            if (!bitmap.compress(format, quality, output)) {
                 throw IllegalStateException("Cannot write the image at $path")
             }
             return output.toByteArray()

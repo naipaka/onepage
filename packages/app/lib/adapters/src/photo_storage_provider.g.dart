@@ -10,6 +10,52 @@ part of 'photo_storage_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Provider for the encoder that compresses photos before they are stored.
+
+@ProviderFor(photoEncoder)
+final photoEncoderProvider = PhotoEncoderProvider._();
+
+/// Provider for the encoder that compresses photos before they are stored.
+
+final class PhotoEncoderProvider
+    extends $FunctionalProvider<PhotoEncoder, PhotoEncoder, PhotoEncoder>
+    with $Provider<PhotoEncoder> {
+  /// Provider for the encoder that compresses photos before they are stored.
+  PhotoEncoderProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'photoEncoderProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$photoEncoderHash();
+
+  @$internal
+  @override
+  $ProviderElement<PhotoEncoder> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PhotoEncoder create(Ref ref) {
+    return photoEncoder(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PhotoEncoder value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PhotoEncoder>(value),
+    );
+  }
+}
+
+String _$photoEncoderHash() => r'5ecf4ef8c26143bb07f1349e98edb34380f4b7f1';
+
 /// Creates the photo file storage once at startup.
 
 @ProviderFor(photoStorageInitializing)

@@ -1,13 +1,56 @@
 import 'dart:io';
 
 import 'package:device_photos/device_photos.dart';
+import 'package:device_photos/src/messages.g.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-const _channel = MethodChannel('com.naipaka.device_photos');
+class _FakeNativeInteropApi implements DevicePhotosHostApiForNativeInterop {
+  final calls = <String>[];
+  int sdk = 34;
+  List<bool> rationales = [];
+  List<String> available = [];
+  Map<String, String>? allowed;
+  String copy = '';
+  List<String>? ids;
+  String? document;
+
+  @override
+  int sdkInt() {
+    calls.add('sdkInt');
+    return sdk;
+  }
+
+  @override
+  bool shouldShowRationale() {
+    calls.add('shouldShowRationale');
+    return rationales.removeAt(0);
+  }
+
+  @override
+  Future<List<String>> availablePhotos(List<String> ids) async {
+    calls.add('availablePhotos');
+    this.ids = ids;
+    return available;
+  }
+
+  @override
+  Future<Map<String, String>?> requestPhotos(List<String> ids) async {
+    calls.add('requestPhotos');
+    this.ids = ids;
+    return allowed;
+  }
+
+  @override
+  Future<String> copyDocument(String document) async {
+    calls.add('copyDocument');
+    this.document = document;
+    return copy;
+  }
+}
 
 class _FakePlugin extends Fake
     with MockPlatformInterfaceMixin
@@ -73,70 +116,54 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('DevicePhotos', () {
-    const devicePhotos = DevicePhotos();
+    late _FakeNativeInteropApi api;
+    late DevicePhotos devicePhotos;
     late _FakePlugin plugin;
-    late List<MethodCall> calls;
-    var sdk = 34;
-    Object? channelResult;
-    var rationales = <bool>[];
 
     setUp(() {
+      api = _FakeNativeInteropApi();
+      devicePhotos = DevicePhotos.forTesting(
+        DevicePhotosHostApi(nativeInteropApi: api),
+      );
       plugin = _FakePlugin();
       PhotoManager.withPlugin(plugin);
-      calls = [];
-      sdk = 34;
-      channelResult = null;
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(_channel, (call) async {
-            calls.add(call);
-            return switch (call.method) {
-              'sdkInt' => sdk,
-              'shouldShowRationale' => rationales.removeAt(0),
-              _ => channelResult,
-            };
-          });
     });
 
     tearDown(() {
       debugDefaultTargetPlatformOverride = null;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(_channel, null);
+    });
+
+    test('does not look up the platform API when it is created', () {
+      expect(DevicePhotos.new, returnsNormally);
     });
 
     group('accessOption', () {
       test(
         'is a request on Android 13 and later with photos on the device',
         () async {
-          channelResult = ['a'];
+          api.available = ['a'];
 
           expect(
             await devicePhotos.accessOption(['a', 'b']),
             DevicePhotoAccessOption.requestPhotos,
           );
-          expect(calls.last.method, 'availablePhotos');
-          expect(calls.last.arguments, {
-            'ids': ['a', 'b'],
-          });
+          expect(api.ids, ['a', 'b']);
         },
       );
 
       test(
         'is nothing on Android 13 and later without photos on the device',
         () async {
-          for (final available in [<String>[], null]) {
-            channelResult = available;
-
-            expect(
-              await devicePhotos.accessOption(['a']),
-              DevicePhotoAccessOption.none,
-            );
-          }
+          expect(
+            await devicePhotos.accessOption(['a']),
+            DevicePhotoAccessOption.none,
+          );
         },
       );
 
       test('is nothing with full access on Android 12 and earlier', () async {
-        sdk = 32;
+        api.sdk = 32;
 
         expect(
           await devicePhotos.accessOption(['a']),
@@ -145,7 +172,7 @@ void main() {
       });
 
       test('is Settings without full access', () async {
-        sdk = 32;
+        api.sdk = 32;
         for (final state in [PermissionState.limited, PermissionState.denied]) {
           plugin.permission = state;
 
@@ -157,7 +184,7 @@ void main() {
       });
 
       test('does not ask the user', () async {
-        sdk = 32;
+        api.sdk = 32;
 
         await devicePhotos.accessOption(['a']);
 
@@ -171,19 +198,19 @@ void main() {
           await devicePhotos.accessOption(['a']),
           DevicePhotoAccessOption.none,
         );
-        expect(calls, isEmpty);
+        expect(api.calls, isEmpty);
       });
     });
 
     group('access', () {
       test('is denied on Android 13 and later', () async {
-        sdk = 33;
+        api.sdk = 33;
 
         expect(await devicePhotos.access, DevicePhotoAccess.denied);
       });
 
       test('maps the permission state without asking', () async {
-        sdk = 32;
+        api.sdk = 32;
         final expected = {
           PermissionState.authorized: DevicePhotoAccess.full,
           PermissionState.limited: DevicePhotoAccess.limited,
@@ -202,7 +229,7 @@ void main() {
 
     group('requestAccess', () {
       test('is unavailable on Android 13 and later', () async {
-        sdk = 33;
+        api.sdk = 33;
 
         expect(
           await devicePhotos.requestAccess(),
@@ -212,7 +239,7 @@ void main() {
       });
 
       test('does not ask with full access', () async {
-        sdk = 32;
+        api.sdk = 32;
 
         expect(
           await devicePhotos.requestAccess(),
@@ -267,12 +294,12 @@ void main() {
 
       group('on Android 12 and earlier', () {
         setUp(() {
-          sdk = 32;
+          api.sdk = 32;
           plugin.permission = PermissionState.denied;
         });
 
         test('reports an allowed request', () async {
-          rationales = [false];
+          api.rationales = [false];
           plugin.answer = PermissionState.authorized;
 
           expect(
@@ -286,7 +313,7 @@ void main() {
             [false, true],
             [true, false],
           ]) {
-            rationales = shown;
+            api.rationales = shown;
 
             expect(
               await devicePhotos.requestAccess(),
@@ -296,7 +323,7 @@ void main() {
         });
 
         test('is unavailable when no dialog appears', () async {
-          rationales = [false, false];
+          api.rationales = [false, false];
 
           expect(
             await devicePhotos.requestAccess(),
@@ -332,15 +359,12 @@ void main() {
 
     group('requestPhotos', () {
       test('returns the allowed photos', () async {
-        channelResult = {'a': 'content://media/1'};
+        api.allowed = {'a': 'content://media/1'};
 
         expect(await devicePhotos.requestPhotos(['a']), {
           'a': 'content://media/1',
         });
-        expect(calls.last.method, 'requestPhotos');
-        expect(calls.last.arguments, {
-          'ids': ['a'],
-        });
+        expect(api.ids, ['a']);
       });
 
       test('returns null when the user declines', () async {
@@ -349,12 +373,12 @@ void main() {
     });
 
     test('copyDocument returns the copy', () async {
-      channelResult = '/tmp/copy';
+      api.copy = '/tmp/copy';
 
       final file = await devicePhotos.copyDocument('content://document');
 
       expect(file.path, '/tmp/copy');
-      expect(calls.single.arguments, {'document': 'content://document'});
+      expect(api.document, 'content://document');
     });
   });
 }

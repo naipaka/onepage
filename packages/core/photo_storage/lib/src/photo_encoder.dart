@@ -7,7 +7,7 @@ import 'package:native_image_compressor/native_image_compressor.dart';
 /// {@endtemplate}
 class PhotoEncoder {
   /// {@macro photo_storage.PhotoEncoder}
-  const new();
+  const new(this._compressor);
 
   /// Maximum number of pixels in an encoded photo.
   ///
@@ -19,7 +19,7 @@ class PhotoEncoder {
   /// JPEG quality of an encoded photo.
   static const quality = 85;
 
-  static const _compressor = NativeImageCompressor();
+  final NativeImageCompressor _compressor;
 
   /// Returns the photo at [path] as a compressed JPEG.
   ///

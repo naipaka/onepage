@@ -1,0 +1,17 @@
+name: device_photos_example
+description: Hosts the code generation of the device_photos plugin.
+publish_to: "none"
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  device_photos:
+    path: ../
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  altive_lints: ^4.2.0

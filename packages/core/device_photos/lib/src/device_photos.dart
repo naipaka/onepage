@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import 'messages.g.dart';
+
 /// Access the app has to the photos on the device.
 enum DevicePhotoAccess {
   /// All photos can be read.
@@ -45,9 +47,16 @@ enum DevicePhotoAccessRequest {
 /// {@endtemplate}
 class DevicePhotos {
   /// {@macro device_photos.DevicePhotos}
-  const new();
+  new() : _hostApiForTesting = null;
 
-  static const _channel = MethodChannel('com.naipaka.device_photos');
+  /// Creates a [DevicePhotos] that calls [hostApi] instead of the platform.
+  @visibleForTesting
+  new forTesting(DevicePhotosHostApi hostApi) : _hostApiForTesting = hostApi;
+
+  final DevicePhotosHostApi? _hostApiForTesting;
+
+  late final DevicePhotosHostApi _hostApi =
+      _hostApiForTesting ?? DevicePhotosHostApi.createWithNativeInteropApi();
 
   static const _permissionOption = PermissionRequestOption(
     androidPermission: AndroidPermission(
@@ -63,7 +72,7 @@ class DevicePhotos {
     if (defaultTargetPlatform != TargetPlatform.android) {
       return null;
     }
-    return _channel.invokeMethod<int>('sdkInt');
+    return _hostApi.sdkInt();
   }
 
   /// How the app can get access to more of the photos [ids], without asking
@@ -71,11 +80,8 @@ class DevicePhotos {
   Future<DevicePhotoAccessOption> accessOption(List<String> ids) async {
     final sdk = await _androidSdk;
     if (sdk != null && sdk >= _firstMediaPermissionSdk) {
-      final available = await _channel.invokeListMethod<String>(
-        'availablePhotos',
-        {'ids': ids},
-      );
-      return (available ?? []).isEmpty
+      final available = await _hostApi.availablePhotos(ids);
+      return available.isEmpty
           ? DevicePhotoAccessOption.none
           : DevicePhotoAccessOption.requestPhotos;
     }
@@ -134,10 +140,7 @@ class DevicePhotos {
     return DevicePhotoAccessRequest.declined;
   }
 
-  Future<bool> get _shouldShowRationale async {
-    final shown = await _channel.invokeMethod<bool>('shouldShowRationale');
-    return shown ?? false;
-  }
+  Future<bool> get _shouldShowRationale => _hostApi.shouldShowRationale();
 
   /// Returns the original file of the photo [id], or null if it can't be read.
   ///
@@ -160,16 +163,11 @@ class DevicePhotos {
   /// Returns the allowed photos as documents keyed by photo ID, or null if the
   /// user declines.
   Future<Map<String, String>?> requestPhotos(List<String> ids) {
-    return _channel.invokeMapMethod<String, String>('requestPhotos', {
-      'ids': ids,
-    });
+    return _hostApi.requestPhotos(ids);
   }
 
   /// Returns a temporary copy of [document], which the caller must delete.
   Future<File> copyDocument(String document) async {
-    final path = await _channel.invokeMethod<String>('copyDocument', {
-      'document': document,
-    });
-    return File(path!);
+    return File(await _hostApi.copyDocument(document));
   }
 }

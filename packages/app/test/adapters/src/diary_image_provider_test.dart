@@ -25,7 +25,11 @@ void main() {
 
       final isCommandWithDependencies = isA<DiaryImageCommand>()
           .having((c) => c.dbClient, 'dbClient', dbClient)
-          .having((c) => c.photoEncoder, 'photoEncoder', isA<PhotoEncoder>())
+          .having(
+            (c) => c.photoEncoder,
+            'photoEncoder',
+            container.read(photoEncoderProvider),
+          )
           .having((c) => c.photoStorage, 'photoStorage', photoStorage);
       expect(
         container.read(diaryImageCommandProvider),
