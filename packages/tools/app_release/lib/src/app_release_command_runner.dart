@@ -18,13 +18,88 @@ import 'release_exception.dart';
 import 'release_notes.dart';
 import 'release_preparer.dart';
 
+/// {@template app_release.ReleaseContext}
+/// What the commands of [AppReleaseCommandRunner] use from outside the tool.
+/// {@endtemplate}
+final class ReleaseContext {
+  /// {@macro app_release.ReleaseContext}
+  const new({
+    required this.processRunner,
+    required this.environment,
+    required this.dartExecutable,
+    required this.createHttpClient,
+    required this.createGooglePlayClient,
+    required this.wait,
+    required this.log,
+  });
+
+  /// {@macro app_release.ReleaseContext}
+  ///
+  /// Uses the processes, the environment, and the network of this machine.
+  factory system() => ReleaseContext(
+    processRunner: const ProcessRunner(),
+    environment: Platform.environment,
+    dartExecutable: Platform.resolvedExecutable,
+    createHttpClient: http.Client.new,
+    createGooglePlayClient: googlePlayClientOf,
+    wait: Future<void>.delayed,
+    log: stdout.writeln,
+  );
+
+  /// Runs the external commands.
+  final ProcessRunner processRunner;
+
+  /// The environment variables.
+  final Map<String, String> environment;
+
+  /// The path of the `dart` that runs this tool.
+  final String dartExecutable;
+
+  /// Creates the HTTP client of App Store Connect.
+  final http.Client Function() createHttpClient;
+
+  /// Creates the HTTP client of Google Play from the JSON key of a service
+  /// account.
+  final Future<http.Client> Function(String serviceAccountKey)
+  createGooglePlayClient;
+
+  /// Waits for the given time.
+  final Future<void> Function(Duration duration) wait;
+
+  /// Prints a line of progress.
+  final void Function(String message) log;
+
+  /// The `flutter` of the SDK of [dartExecutable], so that `fvm dart run`
+  /// builds with the Flutter version of the project.
+  String get flutter {
+    // dartExecutable is <Flutter SDK>/bin/cache/dart-sdk/bin/dart.
+    final flutterBin = p.dirname(
+      p.dirname(p.dirname(p.dirname(dartExecutable))),
+    );
+    final flutter = p.join(flutterBin, 'flutter');
+    return File(flutter).existsSync() ? flutter : 'flutter';
+  }
+
+  /// An HTTP client authorized as the service account of
+  /// [serviceAccountKey] to use the Google Play Developer API, which sends
+  /// its requests with [baseClient] when given.
+  static Future<http.Client> googlePlayClientOf(
+    String serviceAccountKey, {
+    http.Client? baseClient,
+  }) => clientViaServiceAccount(
+    ServiceAccountCredentials.fromJson(serviceAccountKey),
+    [AndroidPublisherApi.androidpublisherScope],
+    baseClient: baseClient,
+  );
+}
+
 /// {@template app_release.AppReleaseCommandRunner}
 /// The `app_release` command, which prepares a release of the app and
 /// submits it to the App Store and Google Play.
 /// {@endtemplate}
 final class AppReleaseCommandRunner extends CommandRunner<void> {
   /// {@macro app_release.AppReleaseCommandRunner}
-  new()
+  new(ReleaseContext context)
     : super(
         'app_release',
         'Prepares a release of the app and submits it to the stores.',
@@ -34,9 +109,9 @@ final class AppReleaseCommandRunner extends CommandRunner<void> {
       help: 'The folder of the Flutter app.',
       defaultsTo: p.join('packages', 'app'),
     );
-    addCommand(_PrepareCommand());
-    addCommand(_IosCommand());
-    addCommand(_AndroidCommand());
+    addCommand(_PrepareCommand(context));
+    addCommand(_IosCommand(context));
+    addCommand(_AndroidCommand(context));
   }
 
   /// Runs [args], and prints the error and exits with 1 when a step fails.
@@ -54,30 +129,24 @@ final class AppReleaseCommandRunner extends CommandRunner<void> {
 }
 
 abstract class _AppCommand extends Command<void> {
+  new(this.context);
+
+  final ReleaseContext context;
+
   Directory get appDirectory =>
       Directory(globalResults!.option('app-directory')!);
 
-  /// The `flutter` of the SDK that runs this tool, so that `fvm dart run`
-  /// builds with the Flutter version of the project.
-  String get flutter {
-    final sdkBin = p.dirname(
-      p.dirname(p.dirname(p.dirname(Platform.resolvedExecutable))),
-    );
-    final flutter = p.join(sdkBin, 'flutter');
-    return File(flutter).existsSync() ? flutter : 'flutter';
-  }
+  String get dartDefineFile => argResults!.option('dart-define-from-file')!;
 
   void addDartDefineOption() => argParser.addOption(
     'dart-define-from-file',
     help: 'The dart-define file of the release build, relative to the app.',
     defaultsTo: p.join('dart_defines', 'prod.env'),
   );
-
-  void log(String message) => stdout.writeln(message);
 }
 
 final class _PrepareCommand extends _AppCommand {
-  new() {
+  new(super.context) {
     argParser
       ..addOption(
         'version',
@@ -126,7 +195,7 @@ final class _PrepareCommand extends _AppCommand {
               : _parseVersion(version),
           notesByLanguage: notesByLanguage,
         );
-    log('Prepared $next.');
+    context.log('Prepared $next.');
   }
 
   static Version _parseVersion(String text) {
@@ -140,7 +209,7 @@ final class _PrepareCommand extends _AppCommand {
 }
 
 final class _IosCommand extends _AppCommand {
-  new() {
+  new(super.context) {
     addDartDefineOption();
   }
 
@@ -156,25 +225,25 @@ final class _IosCommand extends _AppCommand {
   @override
   Future<void> run() async {
     final credentials = AppStoreConnectCredentials.fromEnvironment(
-      Platform.environment,
+      context.environment,
     );
-    final httpClient = http.Client();
+    final httpClient = context.createHttpClient();
     try {
       await IosRelease(
         appDirectory: appDirectory,
-        dartDefineFile: argResults!.option('dart-define-from-file')!,
+        dartDefineFile: dartDefineFile,
         credentials: credentials,
         submitter: AppStoreSubmitter(
           client: AppStoreConnectClient(
             credentials: credentials,
             httpClient: httpClient,
           ),
-          log: log,
-          wait: Future<void>.delayed,
+          log: context.log,
+          wait: context.wait,
         ),
-        processRunner: const ProcessRunner(),
-        flutter: flutter,
-        log: log,
+        processRunner: context.processRunner,
+        flutter: context.flutter,
+        log: context.log,
       ).run();
     } finally {
       httpClient.close();
@@ -183,7 +252,7 @@ final class _IosCommand extends _AppCommand {
 }
 
 final class _AndroidCommand extends _AppCommand {
-  new() {
+  new(super.context) {
     addDartDefineOption();
   }
 
@@ -200,27 +269,26 @@ final class _AndroidCommand extends _AppCommand {
 
   @override
   Future<void> run() async {
-    final keyPath = Platform.environment[_keyVariable];
+    final keyPath = context.environment[_keyVariable];
     if (keyPath == null || keyPath.isEmpty) {
       throw const ReleaseException(
         'Set the environment variable $_keyVariable.',
       );
     }
-    final client = await clientViaServiceAccount(
-      ServiceAccountCredentials.fromJson(File(keyPath).readAsStringSync()),
-      [AndroidPublisherApi.androidpublisherScope],
+    final client = await context.createGooglePlayClient(
+      File(keyPath).readAsStringSync(),
     );
     try {
       await AndroidRelease(
         appDirectory: appDirectory,
-        dartDefineFile: argResults!.option('dart-define-from-file')!,
+        dartDefineFile: dartDefineFile,
         publisher: GooglePlayPublisher(
           api: AndroidPublisherApi(client),
-          log: log,
+          log: context.log,
         ),
-        processRunner: const ProcessRunner(),
-        flutter: flutter,
-        log: log,
+        processRunner: context.processRunner,
+        flutter: context.flutter,
+        log: context.log,
       ).run();
     } finally {
       client.close();

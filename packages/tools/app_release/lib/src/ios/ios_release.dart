@@ -311,10 +311,8 @@ final class IosRelease {
     File ipa,
     Map<String, Map<String, Object?>> entitlements,
   ) async {
+    // The export starts from an empty folder, so this folder is new.
     final unzipped = Directory(p.join(_buildPath, 'ipa', 'unzipped'));
-    if (unzipped.existsSync()) {
-      unzipped.deleteSync(recursive: true);
-    }
     await processRunner.capture('ditto', ['-x', '-k', ipa.path, unzipped.path]);
     final app = _single(Directory(p.join(unzipped.path, 'Payload')), '.app');
     for (final MapEntry(key: relativePath, value: expected)
