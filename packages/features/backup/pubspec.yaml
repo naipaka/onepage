@@ -17,8 +17,6 @@ dependencies:
   flutter:
     sdk: flutter
   gap: ^3.1.0
-  # Because flutter depends on intl 0.20.2.
-  # https://github.com/flutter/flutter/blob/stable/packages/flutter/pubspec.yaml#L42
   intl: ^0.20.3
   package_info_plus: ^10.2.2
   path: ^1.9.1

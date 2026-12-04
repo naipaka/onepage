@@ -40,8 +40,6 @@ dependencies:
     path: ../core/i18n/
   in_app_reviewer:
     path: ../features/in_app_reviewer/
-  # Because flutter depends on intl 0.20.2.
-  # https://github.com/flutter/flutter/blob/stable/packages/flutter/pubspec.yaml#L42
   intl: ^0.20.3
   # FIXME: Remove once adaptive_dialog stops allowing macos_ui 2.0.0, which
   # uses IgnorePointer.ignoringSemantics, removed in Flutter 3.50.

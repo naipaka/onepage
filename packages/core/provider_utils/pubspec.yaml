@@ -22,8 +22,6 @@ dependencies:
 dev_dependencies:
   altive_lints: ^4.2.0
   build_runner: ^2.17.1
-  # Because flutter_test depends on fake_async 1.3.3.
-  # https://github.com/flutter/flutter/blob/stable/packages/flutter_test/pubspec.yaml#L25
   fake_async: ^1.3.3
   flutter_test:
     sdk: flutter
