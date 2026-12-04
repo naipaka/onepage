@@ -153,6 +153,7 @@ Run the patrol tests agreed in step 3 as step 6 of the `upgrade-dependencies` sk
       packages/app/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
   ```
 
+- Before each Android build or Android patrol run, check for running Gradle daemons with `pgrep -f GradleDaemon`. When none was running, run `./gradlew --stop` from `packages/app/android` after it finishes. `--stop` stops every daemon of the same Gradle version, so skip it when a daemon was running before: another session or project is using it.
 - Shut down every simulator and emulator you booted. Leave devices that were running before you started.
 
 ## 7. Update the PR

@@ -141,6 +141,7 @@ patrol test -t patrol_test/<test>.dart --device <id> --dart-define-from-file=dar
       packages/app/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
   ```
 
+- Before each Android build or Android patrol run, check for running Gradle daemons with `pgrep -f GradleDaemon`. When none was running, run `./gradlew --stop` from `packages/app/android` after it finishes. `--stop` stops every daemon of the same Gradle version, so skip it when a daemon was running before: another session or project is using it.
 - Shut down every simulator and emulator you booted. Leave the ones that were running before you started.
 
 ## 7. Create the PR
