@@ -85,6 +85,7 @@ Packages under `packages/tools` support development, and no package depends on t
 
 | Package | Description |
 |---|---|
+| [app_release](packages/tools/app_release) | Prepares a release of the app and submits it to the App Store and Google Play |
 | [one_page_lints](packages/tools/one_page_lints) | Analyzer plugin with the project's own lint rules, fixes, and assists |
 
 ## How to start development
@@ -198,3 +199,29 @@ When you change a table:
 See the Drift documentation for details:
 - https://drift.simonbinder.eu/migrations
 - https://drift.simonbinder.eu/migrations/step_by_step/
+
+## How to release
+
+1. Run the **Create release pull request** workflow. Give it the new version, the stores to submit to (`both`, `ios`, or `android`), and the release notes in Japanese and English. It raises the build number, writes the notes under `packages/app/metadata`, and opens a pull request from `release/x.y.z`, `release/ios/x.y.z`, or `release/android/x.y.z`.
+2. Check the notes in the pull request, edit them there if needed, and merge it.
+3. The **Release iOS app** and **Release Android app** workflows build the app and submit it to the App Store and Google Play for review. When a step fails, re-run the job: it continues from the step that failed.
+4. The **Create release tag** workflow tags the build as `x.y.z+n` and creates the GitHub release of the version, or moves it to the new build.
+
+When one store rejects a version, run the workflow again for that store only, without a new version. The build number goes up, and the version keeps its notes.
+
+The workflows need these repository secrets:
+
+| Secret | Content |
+|---|---|
+| `PROD_ENV` | `packages/app/dart_defines/prod.env` |
+| `FIREBASE_OPTIONS_PROD_BASE64` | `packages/app/lib/environment/src/firebase_options_prod.dart`, in Base64 |
+| `IOS_GOOGLE_SERVICE_INFO_PLIST_PROD` | `packages/app/ios/prod/GoogleService-Info.plist` |
+| `IOS_FIREBASE_APP_ID_FILE_JSON_PROD` | `packages/app/ios/prod/firebase_app_id_file.json` |
+| `IOS_FIREBASE_JSON_PROD` | `packages/app/ios/prod/firebase.json` |
+| `ANDROID_GOOGLE_SERVICES_JSON_PROD` | `packages/app/android/app/src/prod/google-services.json` |
+| `ANDROID_UPLOAD_KEYSTORE_BASE64` | `packages/app/android/app/upload-keystore.jks`, in Base64 |
+| `ANDROID_KEY_PROPERTIES` | `packages/app/android/key.properties` |
+| `APP_STORE_CONNECT_API_KEY` | The `.p8` file of an App Store Connect API key with the Admin role, which cloud signing needs |
+| `APP_STORE_CONNECT_API_KEY_ID` | The ID of that key |
+| `APP_STORE_CONNECT_API_ISSUER_ID` | The issuer ID of that key |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | The JSON key of a service account invited in Play Console with the permission to release the app to production |

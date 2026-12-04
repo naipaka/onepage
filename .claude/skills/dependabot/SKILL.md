@@ -106,7 +106,7 @@ Copy the git-ignored local files from the main checkout into the worktree (same 
 - `packages/app/android/app/google-services.json`, `packages/app/android/app/src/{dev,prod}/google-services.json`
 - `packages/app/android/key.properties`, `packages/app/android/local.properties`, `packages/app/android/app/upload-keystore.jks`
 - `packages/app/ios/Flutter/Dart-Defines.xcconfig`, `packages/app/ios/Runner/GoogleService-Info.plist`, `packages/app/ios/firebase_app_id_file.json`
-- `packages/app/ios/{dev,prod}/{GoogleService-Info.plist,firebase.json,firebase_app_id_file.json}`, `packages/app/ios/prod/UploadOptions.plist`
+- `packages/app/ios/{dev,prod}/{GoogleService-Info.plist,firebase.json,firebase_app_id_file.json}`
 
 The worktree has no `.fvm/flutter_sdk` link, so pass the SDK to melos and always add `--no-select`:
 

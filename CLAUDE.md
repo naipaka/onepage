@@ -29,8 +29,6 @@ Use FVM for Flutter version management:
 | `fvm dart run melos run gen:watch`          | Watch mode for code generation         |
 | `fvm dart run melos run slang`              | Generate i18n translations             |
 | `fvm dart run melos run fix`                | Apply dart fixes and custom lint fixes |
-| `fvm dart run melos run build:android:prod` | Build Android production               |
-| `fvm dart run melos run upload:ios:prod`    | Build iOS production                   |
 | `fvm dart run melos run drift:migrations`   | Generate drift migrations              |
 
 ## Architecture

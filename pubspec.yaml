@@ -276,32 +276,3 @@ melos:
         flutter: true
         dirExists: lib
         dependsOn: "firebase_core"
-
-    build:android:prod:
-      exec:
-        command: |
-          flutter build appbundle --dart-define-from-file=dart_defines/prod.env && \
-          sh create_native_debug_symbol.sh
-        concurrency: 1
-      description: Build the AppBundle for the production app.
-      packageFilters:
-        scope: onepage
-
-    upload:ios:prod:
-      # `flutter build ipa` reads build/ios/ipa after the export to report the
-      # IPA size, but an export that uploads to App Store Connect does not
-      # create the directory, so the command fails after a successful upload
-      # (Flutter issue 148277). Remove the mkdir once Flutter handles it.
-      # `flutter build ipa` also exits with success when the upload fails and
-      # only prints "Encountered error while creating the IPA", so the script
-      # fails when the output has that line.
-      exec:
-        command: |
-          set -o pipefail && \
-          mkdir -p build/ios/ipa && \
-          flutter build ipa --dart-define-from-file=dart_defines/prod.env --export-options-plist="ios/prod/UploadOptions.plist" 2>&1 | tee build/ios/upload.log && \
-          ! grep -q "Encountered error while creating the IPA" build/ios/upload.log
-        concurrency: 1
-      description: Upload the IPA for the production app.
-      packageFilters:
-        scope: onepage
