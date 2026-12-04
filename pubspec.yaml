@@ -32,6 +32,7 @@ workspace:
   - packages/features/photo_recovery
   - packages/features/scroll_calendar
   - packages/features/update_requester
+  - packages/tools/app_release
   - packages/tools/one_page_lints
 
 dev_dependencies:
