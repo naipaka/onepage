@@ -337,6 +337,7 @@ class _DiaryItem extends ConsumerWidget {
           if (images.firstOrNull case final image?) ...[
             const Gap(8),
             PhotoThumbnail(
+              key: K.diaryPhoto(date),
               file: switch (image.fileName) {
                 final fileName? => photoStorage.file(fileName),
                 null => null,
@@ -418,6 +419,7 @@ class _Drawer extends StatelessWidget {
           ),
           const Gap(8),
           HapticNavigationListTile(
+            key: K.notificationsMenuItem,
             leading: const Icon(Icons.notifications_outlined),
             title: Text(t.home.notifications),
             onTap: () {
@@ -1107,6 +1109,7 @@ class _ImageSelectionActionButton extends ConsumerWidget {
         final diaryContext = _currentDiaryContext;
         if (diaryContext == null) {
           return const IconButton(
+            key: K.addPhotoButton,
             onPressed: null,
             icon: Icon(Icons.add_photo_alternate_outlined),
           );
@@ -1121,6 +1124,7 @@ class _ImageSelectionActionButton extends ConsumerWidget {
         final hasImage = images.isNotEmpty;
         if (hasImage) {
           return const IconButton(
+            key: K.addPhotoButton,
             onPressed: null,
             icon: Icon(Icons.add_photo_alternate_outlined),
           );
@@ -1204,6 +1208,7 @@ class _ImageSelectionActionButton extends ConsumerWidget {
         }
 
         return IconButton(
+          key: K.addPhotoButton,
           onPressed: selectImage,
           icon: const Icon(Icons.add_photo_alternate_outlined),
         );

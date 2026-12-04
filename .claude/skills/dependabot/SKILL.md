@@ -1,6 +1,6 @@
 ---
 name: dependabot
-description: Handle one open Dependabot PR from start to merge - read what the bump changes in the changelog, package source, and upstream git log, explain every change and the planned responses to the user, then regenerate code, verify the affected flows on a device, update the PR when something needs fixing, and report everything to the user in Japanese. Use when the user asks to handle, check, or update a Dependabot PR.
+description: Handle one open Dependabot PR from start to merge - read what the bump changes in the changelog, package source, and upstream git log, explain every change and the planned responses to the user, then regenerate code, verify the affected flows with tests, update the PR when something needs fixing, and report everything to the user in Japanese. Use when the user asks to handle, check, or update a Dependabot PR.
 argument-hint: "[PR number]"
 ---
 
@@ -12,15 +12,13 @@ Read `references/troubleshooting.md` when anything fails or looks off; it lists 
 
 ## Rules
 
-- Run every check that applies. A long check runs in the background; it is never a reason to skip one.
+- Run every check that applies. A long check is never a reason to skip one.
 - Look things up before asserting them. Read the package source, upstream docs, or the web for platform facts, error causes, and service status. When something blocks the lookup, say what blocked it and ask.
 - Explain what changed before any work. Steps 1–3 only read. Agreeing on the PR in step 1 is agreement on which PR to look at; worktrees, fixes, and checks start after the user agrees to the responses explained in step 3.
 - Fix every problem found in the PR being handled, including problems that predate it, so the PR is mergeable when you report.
 - Ask before changing global tools (`dart pub global activate`, SDKs, system images), deleting anything outside the worktree, or closing a PR.
 - Start from a clean state. Worktrees, branches, and uncommitted changes left by an earlier session are never reused: report them to the user and recreate the worktree after the user has them removed.
 - Keep Dependabot's title and body. Explain added commits in a PR comment.
-- Run commands in the background by default, each with a `timeout` sized to the job. Never wait on one in the foreground; the completion notification brings you back.
-- Report only after the PR's CI has finished, with the result of every check.
 
 ## 1. Decide the PR
 
@@ -67,12 +65,11 @@ Then map the changes onto this app:
 - Find usages: `grep -rn 'package:<pkg>' --include='*.dart' packages`, and the specific APIs that changed.
 - Compare new SDK minimums with `.fvmrc` and `.github/actions/setup-flutter` (CI uses `.fvmrc`).
 - Read the PR's failed CI jobs (`gh run view <run-id> --log-failed`) and find the cause.
-- Decide the device checks from the changes that alter runtime behavior. Each check is an app flow that runs the changed code and that `melos run test` does not cover, such as navigation between real screens. When no change alters runtime behavior in a flow the app uses, there are no device checks. Examples:
+- Decide the checks for the changes that alter runtime behavior in a flow the app uses, and cover each with a test or a check by the user, as step 2 of the `upgrade-dependencies` skill describes. Examples:
   - `riverpod` fixing how paused subscriptions resume: open a screen over home and go back
   - `go_router` changing redirects: the navigation that goes through a redirect
-  - `flutter_local_notifications` changing scheduling: scheduling and showing a reminder
+  - `flutter_local_notifications` changing scheduling: `patrol_test/schedule_reminder_test.dart`
 - Check on one platform when the changed code has no platform-specific side, such as a pure Dart package; check both when the change is in native code or differs per platform.
-- Run E2E only when its scenario goes through one of those flows.
 
 ## 3. Explain the changes and agree on the responses
 
@@ -83,7 +80,7 @@ Write in Japanese, one section per package:
 
 Then list the responses this PR needs, each with what will be changed and why: fixes for failed CI jobs, code changes for deprecations or behavior changes, adopting new lint rules or APIs, missed bump locations. When none is needed, say so.
 
-List the device checks decided in step 2, each with the flow, the platform, and the change it covers.
+List the checks decided in step 2: the tests to run or add, each with the platform and the change it covers, and the checks for the user, each with the steps, the platform, and what to look for.
 
 Wait for the user to agree on the responses before going on to step 4.
 
@@ -140,17 +137,8 @@ fvm dart run melos run format:ci --no-select
 fvm dart run melos run test --no-select            # every package passes
 ```
 
-Device checks agreed in step 3, from `packages/app`:
+Run the patrol tests agreed in step 3 as step 6 of the `upgrade-dependencies` skill describes. Never drive a simulator or an emulator by hand to check a flow; write the checks for the user as steps in the report.
 
-- Other projects use simulators and emulators on this machine. Boot your own device, pass its id to every command (`-d <udid>`, `adb -s <id>`), and leave every other device untouched. Commands without a device id (`simctl shutdown all`, `adb kill-server`) are off limits.
-- iOS simulator, debug, on the newest iOS runtime: `fvm flutter run -d <udid> --debug --dart-define-from-file=dart_defines/dev.env`
-- Android emulator, debug: `fvm flutter run -d <id> --debug --dart-define-from-file=dart_defines/dev.env`; trust the run only after the install succeeds. Never use `adb uninstall` or `flutter install`.
-- The connected iPhone runs release builds only; use it when the user asks or when a change needs a real device.
-- Exercise only the agreed flows, and watch the console for exceptions and deprecation warnings.
-- Each flow takes the shortest path that runs the changed code, and checks only the result after it that the change affects. Skip results another flow already checks.
-- Read the screen with `axe describe-ui`. Take a screenshot only where `describe-ui` cannot read the screen (system pickers, share sheets) or for the final result of each flow, shrunk with `sips -Z 600`.
-- Wait for the screen to settle (keyboard open, picker loaded) before each tap, so no tap has to be redone.
-- E2E, when agreed: `patrol test -t patrol_test/example_test.dart --device <udid> --dart-define-from-file=dart_defines/dev.env`
 - Release builds, only when the PR has a change that behaves differently in release: native code (`ios/`, `android/`, `Package.swift`, `build.gradle`), build settings or SDK constraints, or packages for code generation or compilation:
 
   ```bash
@@ -165,6 +153,7 @@ Device checks agreed in step 3, from `packages/app`:
       packages/app/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
   ```
 
+- Before each Android build or Android patrol run, check for running Gradle daemons with `pgrep -f GradleDaemon`. When none was running, run `./gradlew --stop` from `packages/app/android` after it finishes. `--stop` stops every daemon of the same Gradle version, so skip it when a daemon was running before: another session or project is using it.
 - Shut down every simulator and emulator you booted. Leave devices that were running before you started.
 
 ## 7. Update the PR
@@ -192,14 +181,7 @@ When something needs fixing:
 
 When nothing needs fixing, push nothing. Rerun cancelled CI jobs if any.
 
-Then wait for CI in the background and read every check's final state:
-
-```bash
-gh pr checks <N> --watch --fail-fast   # run with a timeout of about 30 minutes
-gh pr checks <N>
-```
-
-A check that is still running is not a pass. Fix failures in this run.
+Report without waiting for CI. Before the next action on the PR, read CI once with `gh pr checks <N>`, and fix failures in this run.
 
 ## 8. Report to the user
 
@@ -207,7 +189,8 @@ Write in Japanese. Start with the conclusion: whether the PR can be merged as is
 
 - **対応したこと**: each response agreed in step 3 and the resulting diff
 - **自動生成**: what was regenerated and the resulting diff
-- **確認したこと**: each check and its result, with screenshot paths
+- **確認したこと**: each check and its result
+- **手元で確かめてほしいこと**: the checks for the user agreed in step 3, each with the steps and what to look for
 - **この PR とは関係ないけれど見つけたこと**: problems found on the way, and how they were handled
 - When English text was posted, add a Japanese version of it.
 
