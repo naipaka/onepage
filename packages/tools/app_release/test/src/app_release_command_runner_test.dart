@@ -27,10 +27,10 @@ void main() {
   setUp(() {
     appDirectory = Directory.systemTemp.createTempSync('command_runner_test');
     writeFile('pubspec.yaml', 'version: 1.11.0+19\n');
-    writeFile('metadata/ja/default_release_notes.txt', '改善\n');
-    writeFile('metadata/en-US/default_release_notes.txt', 'Fixes\n');
-    writeFile('metadata/android/ja-JP/changelogs/default.txt', '改善\n');
-    writeFile('metadata/android/en-US/changelogs/default.txt', 'Fixes\n');
+    writeFile('metadata/ja/release_notes.txt', '改善\n');
+    writeFile('metadata/en-US/release_notes.txt', 'Fixes\n');
+    writeFile('metadata/android/ja-JP/changelogs/19.txt', '改善\n');
+    writeFile('metadata/android/en-US/changelogs/19.txt', 'Fixes\n');
     exitCode = 0;
   });
 
@@ -55,13 +55,28 @@ void main() {
         '--notes-ja',
         r'・検索\n・写真',
         '--notes-en',
-        '',
+        'Search',
       ]);
 
       expect(exitCode, 0);
       expect(readFile('pubspec.yaml'), 'version: 1.12.0+20\n');
       expect(readFile('metadata/ja/release_notes.txt'), '・検索\n・写真\n');
-      expect(readFile('metadata/en-US/release_notes.txt'), 'Fixes\n');
+      expect(readFile('metadata/en-US/release_notes.txt'), 'Search\n');
+    });
+
+    test('exits with 1 for a new version with empty notes', () async {
+      await run([
+        'prepare',
+        '--version',
+        '1.12.0',
+        '--notes-ja',
+        '検索',
+        '--notes-en',
+        '',
+      ]);
+
+      expect(exitCode, 1);
+      expect(readFile('pubspec.yaml'), 'version: 1.11.0+19\n');
     });
 
     test('raises only the build number without a version', () async {
@@ -168,8 +183,6 @@ void main() {
     });
 
     test('android builds with the service account of the key', () async {
-      writeFile('metadata/android/ja-JP/changelogs/default.txt', '改善');
-
       await runWith(context(), ['android']);
 
       expect(exitCode, 1);

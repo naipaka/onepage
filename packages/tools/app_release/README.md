@@ -22,18 +22,16 @@ The release notes are in `packages/app/metadata`:
 ```text
 metadata/
   <App Store locale>/
-    release_notes.txt          The notes of the version being released
-    default_release_notes.txt  The notes of a version given no notes
+    release_notes.txt   The notes of the version being released
   android/<Google Play locale>/changelogs/
-    <build number>.txt         The notes of each build
-    default.txt                The notes of a version given no notes
+    <build number>.txt  The notes of each build
 ```
 
 ## Usage
 
 ```shell
 # Raise the version to 1.12.0 and the build number by one, and write the notes.
-# Without notes, the version keeps its notes, and a new version gets the default notes.
+# A new version needs the notes of every language. Without notes, the same version keeps its notes.
 fvm dart run app_release prepare --version 1.12.0 --notes-ja '・検索\n・写真' --notes-en '- Search\n- Photos'
 
 # Build the iOS app and submit it for review.

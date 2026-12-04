@@ -100,7 +100,9 @@ final class AndroidRelease {
       for (final locale in locales)
         locale:
             releaseNotes.readGooglePlay(locale, buildNumber) ??
-            releaseNotes.readGooglePlayDefault(locale),
+            (throw ReleaseException(
+              'The Google Play notes of $locale for $buildNumber are missing.',
+            )),
     };
   }
 }

@@ -73,7 +73,6 @@ final class GooglePlayPublisher {
         track: track,
         releases: [
           TrackRelease(
-            name: versionName,
             versionCodes: ['$versionCode'],
             status: 'completed',
             releaseNotes: [

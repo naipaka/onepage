@@ -170,8 +170,8 @@ final class _PrepareCommand extends _AppCommand {
   @override
   String get description =>
       'Raises the build number, and the version when given, and writes the '
-      'release notes. Without notes, the version keeps its notes, and a new '
-      'version gets the default notes.';
+      'release notes. A new version needs the notes of every language; '
+      'without notes, the same version keeps its notes.';
 
   @override
   Future<void> run() async {

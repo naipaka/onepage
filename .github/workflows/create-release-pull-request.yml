@@ -24,13 +24,13 @@ on:
       notes-ja:
         description: |
           Japanese release notes. "\n" makes a line break.
-          If not specified, the version keeps its notes, and a new version gets the default notes.
+          Required for a new version. If not specified, the same version keeps its notes.
         required: false
         type: string
       notes-en:
         description: |
           English release notes. "\n" makes a line break.
-          If not specified, the version keeps its notes, and a new version gets the default notes.
+          Required for a new version. If not specified, the same version keeps its notes.
         required: false
         type: string
 

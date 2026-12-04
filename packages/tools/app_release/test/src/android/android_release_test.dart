@@ -27,7 +27,7 @@ void main() {
     logs = [];
     writeFile('pubspec.yaml', 'version: 1.12.0+20\n');
     writeFile('metadata/android/ja-JP/changelogs/20.txt', '検索\n');
-    writeFile('metadata/android/en-US/changelogs/default.txt', 'Fixes\n');
+    writeFile('metadata/android/en-US/changelogs/20.txt', 'Fixes\n');
   });
 
   tearDown(() => appDirectory.deleteSync(recursive: true));
@@ -81,12 +81,29 @@ void main() {
     final trackRelease =
         (play.updatedTrack!['releases']! as List).single as Map;
     expect(trackRelease['versionCodes'], ['20']);
-    expect(trackRelease['name'], '1.12.0');
+    expect(trackRelease, isNot(contains('name')));
     expect(trackRelease['releaseNotes'], [
       {'language': 'en-US', 'text': 'Fixes'},
       {'language': 'ja-JP', 'text': '検索'},
     ]);
     expect(logs.last, 'Sent 1.12.0+20 to Google Play for review.');
+  });
+
+  test('throws when a locale has no notes for the build', () async {
+    File(appPath('metadata/android/en-US/changelogs/20.txt')).deleteSync();
+    final runner = FakeProcessRunner(handle);
+
+    await expectLater(
+      release(runner, FakeGooglePlay()).run(),
+      throwsA(
+        isA<ReleaseException>().having(
+          (e) => e.message,
+          'message',
+          contains('en-US'),
+        ),
+      ),
+    );
+    expect(runner.commands, isEmpty);
   });
 
   test('throws when there is no Google Play locale', () async {

@@ -1,0 +1,11 @@
+\ Photos are now saved in the app! /
+
+■ New
+- Photos you attach are now saved in the app.
+- Backups now include photos, so you can move your diary to a new device with its photos.
+
+■ Note
+- Photos attached in earlier versions need to be moved into the app. If a photo doesn't appear, follow the guide on the screen to recover it.
+
+If you enjoy the app, we'd love a review.
+Thank you for using One Page!

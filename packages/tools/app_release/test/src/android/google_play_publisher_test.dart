@@ -47,7 +47,6 @@ void main() {
     expect(play.updatedTrack, {
       'releases': [
         {
-          'name': '1.12.0',
           'releaseNotes': [
             {'language': 'ja-JP', 'text': '検索'},
             {'language': 'en-US', 'text': 'Search'},

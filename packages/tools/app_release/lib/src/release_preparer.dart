@@ -26,9 +26,9 @@ final class ReleasePreparer {
   ///
   /// [version] becomes the new version when given, and the version stays the
   /// same otherwise. [notesByLanguage] has the notes of each language, such
-  /// as `ja`, which are written for every locale of that language. A locale
-  /// given no notes keeps the notes of the current version when the version
-  /// stays the same, and gets the default notes of a new version otherwise.
+  /// as `ja`, which are written for every locale of that language. A new
+  /// version needs notes for every language, and a locale given no notes
+  /// keeps the notes of the current version when the version stays the same.
   AppVersion prepare({
     required Version? version,
     required Map<String, String> notesByLanguage,
@@ -65,21 +65,34 @@ final class ReleasePreparer {
       }
     }
 
+    String notesOf(String locale, String? Function() current) {
+      final language = ReleaseNotes.languageOf(locale);
+      final notes = notesByLanguage[language];
+      if (notes != null) {
+        return notes;
+      }
+      if (isNewVersion) {
+        throw ReleaseException(
+          'The new version $nextVersion needs the notes of $language.',
+        );
+      }
+      return current() ??
+          (throw ReleaseException(
+            'The current version has no notes of $locale. Give the notes of '
+            '$language.',
+          ));
+    }
+
     final appStoreNotes = {
       for (final locale in appStoreLocales)
-        locale:
-            notesByLanguage[ReleaseNotes.languageOf(locale)] ??
-            (isNewVersion ? null : releaseNotes.readAppStore(locale)) ??
-            releaseNotes.readAppStoreDefault(locale),
+        locale: notesOf(locale, () => releaseNotes.readAppStore(locale)),
     };
     final googlePlayNotes = {
       for (final locale in googlePlayLocales)
-        locale:
-            notesByLanguage[ReleaseNotes.languageOf(locale)] ??
-            (isNewVersion
-                ? null
-                : releaseNotes.readGooglePlay(locale, current.buildNumber)) ??
-            releaseNotes.readGooglePlayDefault(locale),
+        locale: notesOf(
+          locale,
+          () => releaseNotes.readGooglePlay(locale, current.buildNumber),
+        ),
     };
     _checkLength(appStoreNotes, 'App Store', ReleaseNotes.appStoreMaxLength);
     _checkLength(

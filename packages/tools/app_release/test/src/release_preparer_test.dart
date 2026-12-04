@@ -28,11 +28,11 @@ void main() {
     directory = Directory.systemTemp.createTempSync('release_preparer_test');
     pubspec = File(p.join(directory.path, 'pubspec.yaml'))
       ..writeAsStringSync('name: app\nversion: 1.11.0+19\n');
-    writeFile('ja/default_release_notes.txt', '改善しました。\n');
-    writeFile('en-US/default_release_notes.txt', 'Improvements.\n');
+    writeFile('ja/release_notes.txt', '前のバージョン\n');
+    writeFile('en-US/release_notes.txt', 'Previous\n');
     writeFile('review_information/notes.txt', 'Not a locale.\n');
-    writeFile('android/ja-JP/changelogs/default.txt', '改善しました。\n');
-    writeFile('android/en-US/changelogs/default.txt', 'Improvements.\n');
+    writeFile('android/ja-JP/changelogs/19.txt', '前のバージョン\n');
+    writeFile('android/en-US/changelogs/19.txt', 'Previous\n');
     releaseNotes = ReleaseNotes(Directory(p.join(directory.path, 'metadata')));
     preparer = ReleasePreparer(
       pubspec: PubspecFile(pubspec),
@@ -61,28 +61,58 @@ void main() {
     expect(readFile('android/en-US/changelogs/20.txt'), '- Search\n- Photos\n');
   });
 
-  test('writes the default notes for a new version given no notes', () {
-    writeFile('ja/release_notes.txt', '前のバージョン\n');
+  test('throws for a new version without the notes of a language', () {
+    expect(
+      () => preparer.prepare(
+        version: Version(1, 12, 0),
+        notesByLanguage: {'en': 'Search'},
+      ),
+      throwsA(
+        isA<ReleaseException>().having(
+          (e) => e.message,
+          'message',
+          'The new version 1.12.0 needs the notes of ja.',
+        ),
+      ),
+    );
+    expect(readFile('en-US/release_notes.txt'), 'Previous\n');
+    expect(pubspec.readAsStringSync(), 'name: app\nversion: 1.11.0+19\n');
+  });
 
-    preparer.prepare(version: Version(1, 12, 0), notesByLanguage: {'en': 'X'});
+  test('replaces the notes of the given language of the same version', () {
+    preparer.prepare(version: null, notesByLanguage: {'en': 'Search'});
 
-    expect(readFile('ja/release_notes.txt'), '改善しました。\n');
-    expect(readFile('android/ja-JP/changelogs/20.txt'), '改善しました。\n');
-    expect(readFile('en-US/release_notes.txt'), 'X\n');
+    expect(readFile('ja/release_notes.txt'), '前のバージョン\n');
+    expect(readFile('android/ja-JP/changelogs/20.txt'), '前のバージョン\n');
+    expect(readFile('en-US/release_notes.txt'), 'Search\n');
+    expect(readFile('android/en-US/changelogs/20.txt'), 'Search\n');
   });
 
   test('keeps the notes of the current version given no notes', () {
-    writeFile('ja/release_notes.txt', '検索\n');
-    writeFile('en-US/release_notes.txt', 'Search\n');
-    writeFile('android/ja-JP/changelogs/19.txt', '検索\n');
-
     final next = preparer.prepare(version: null, notesByLanguage: {});
 
     expect(next.toString(), '1.11.0+20');
-    expect(readFile('ja/release_notes.txt'), '検索\n');
-    expect(readFile('en-US/release_notes.txt'), 'Search\n');
-    expect(readFile('android/ja-JP/changelogs/20.txt'), '検索\n');
-    expect(readFile('android/en-US/changelogs/20.txt'), 'Improvements.\n');
+    expect(readFile('ja/release_notes.txt'), '前のバージョン\n');
+    expect(readFile('en-US/release_notes.txt'), 'Previous\n');
+    expect(readFile('android/ja-JP/changelogs/20.txt'), '前のバージョン\n');
+    expect(readFile('android/en-US/changelogs/20.txt'), 'Previous\n');
+  });
+
+  test('throws when the current version has no notes of a locale', () {
+    File(
+      p.join(directory.path, 'metadata', 'android/en-US/changelogs/19.txt'),
+    ).deleteSync();
+
+    expect(
+      () => preparer.prepare(version: null, notesByLanguage: {}),
+      throwsA(
+        isA<ReleaseException>().having(
+          (e) => e.message,
+          'message',
+          contains('en-US'),
+        ),
+      ),
+    );
   });
 
   test('keeps the version when given the current version', () {
@@ -129,7 +159,10 @@ void main() {
     expect(
       () => preparer.prepare(
         version: Version(1, 12, 0),
-        notesByLanguage: {'ja': 'あ' * (ReleaseNotes.googlePlayMaxLength + 1)},
+        notesByLanguage: {
+          'ja': 'あ' * (ReleaseNotes.googlePlayMaxLength + 1),
+          'en': 'Search',
+        },
       ),
       throwsA(
         isA<ReleaseException>().having(
@@ -139,7 +172,7 @@ void main() {
         ),
       ),
     );
-    expect(readFile('ja/release_notes.txt'), isNull);
+    expect(readFile('ja/release_notes.txt'), '前のバージョン\n');
     expect(pubspec.readAsStringSync(), 'name: app\nversion: 1.11.0+19\n');
   });
 
@@ -158,17 +191,6 @@ void main() {
           contains('App Store'),
         ),
       ),
-    );
-  });
-
-  test('throws when a default file is missing', () {
-    File(
-      p.join(directory.path, 'metadata', 'ja', 'default_release_notes.txt'),
-    ).deleteSync();
-
-    expect(
-      () => preparer.prepare(version: Version(1, 12, 0), notesByLanguage: {}),
-      throwsA(isA<ReleaseException>()),
     );
   });
 

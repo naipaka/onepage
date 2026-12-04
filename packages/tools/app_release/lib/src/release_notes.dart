@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-import 'release_exception.dart';
-
 /// {@template app_release.ReleaseNotes}
 /// The release notes of the app, kept in the layout of fastlane's metadata
 /// folder:
@@ -11,11 +9,9 @@ import 'release_exception.dart';
 /// ```text
 /// metadata/
 ///   <App Store locale>/
-///     release_notes.txt          The notes of the version being released
-///     default_release_notes.txt  The notes of a version given no notes
+///     release_notes.txt   The notes of the version being released
 ///   android/<Google Play locale>/changelogs/
-///     <build number>.txt         The notes of each build
-///     default.txt                The notes of a version given no notes
+///     <build number>.txt  The notes of each build
 /// ```
 ///
 /// The locales are the names of the folders.
@@ -60,10 +56,6 @@ final class ReleaseNotes {
   String? readAppStore(String locale) =>
       _read(_appStoreFile(locale, 'release_notes'));
 
-  /// The App Store notes of [locale] for a version given no notes.
-  String readAppStoreDefault(String locale) =>
-      _readRequired(_appStoreFile(locale, 'default_release_notes'));
-
   /// Writes the App Store notes of [locale].
   void writeAppStore(String locale, String text) =>
       _write(_appStoreFile(locale, 'release_notes'), text);
@@ -72,10 +64,6 @@ final class ReleaseNotes {
   /// are none.
   String? readGooglePlay(String locale, int buildNumber) =>
       _read(_changelogFile(locale, '$buildNumber'));
-
-  /// The Google Play notes of [locale] for a version given no notes.
-  String readGooglePlayDefault(String locale) =>
-      _readRequired(_changelogFile(locale, 'default'));
 
   /// Writes the Google Play notes of [locale] for [buildNumber].
   void writeGooglePlay(String locale, int buildNumber, String text) =>
@@ -100,14 +88,6 @@ final class ReleaseNotes {
 
   static String? _read(File file) =>
       file.existsSync() ? file.readAsStringSync().trimRight() : null;
-
-  static String _readRequired(File file) {
-    final text = _read(file);
-    if (text == null) {
-      throw ReleaseException('${file.path} does not exist.');
-    }
-    return text;
-  }
 
   static void _write(File file, String text) {
     file.parent.createSync(recursive: true);
