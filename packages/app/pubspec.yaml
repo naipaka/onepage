@@ -80,7 +80,6 @@ dependencies:
 dev_dependencies:
   altive_lints: ^4.2.0
   build_runner: ^2.17.1
-  flutter_local_notifications: ^23.0.4
   flutter_test:
     sdk: flutter
   go_router_builder: ^4.5.4
