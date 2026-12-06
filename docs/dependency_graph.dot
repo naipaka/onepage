@@ -1,6 +1,7 @@
 digraph packages {
   size="10"; ratio=fill;
   anchor_list_view [shape="box"; color="#db95e3"];
+  app_release [shape="box"; color="#652513"];
   backup [shape="box"; color="#022013"];
   configurator [shape="box"; color="#205f06"];
   db_client [shape="box"; color="#c4fbfc"];
@@ -93,6 +94,12 @@ digraph packages {
     utils;
     widgets;
   }
+  subgraph "cluster packages/tools" {
+    label="packages/tools";
+    color="#866843";
+    app_release;
+    one_page_lints;
+  }
   subgraph "cluster packages/features" {
     label="packages/features";
     color="#f62736";
@@ -114,11 +121,6 @@ digraph packages {
     label="packages/core/native_image_compressor";
     color="#9fe999";
     native_image_compressor_example;
-  }
-  subgraph "cluster packages/tools" {
-    label="packages/tools";
-    color="#866843";
-    one_page_lints;
   }
   subgraph "cluster packages" {
     label="packages";
