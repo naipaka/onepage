@@ -79,6 +79,7 @@ unlinked_spec.ds
 *.jks
 *.keystore
 !debug.keystore
+*.p8
 
 # Android Studio will place build artifacts here
 /android/app/debug
