@@ -207,6 +207,10 @@ See the Drift documentation for details:
 3. The **Release iOS app** and **Release Android app** workflows build the app and submit it to the App Store and Google Play for review. When a step fails, re-run the job: it continues from the step that failed.
 4. The **Create release tag** workflow tags the build as `x.y.z+n` and creates the GitHub release of the version, or moves it to the new build.
 
+When a release fails because of the workflows or `app_release`, re-running the job runs the same code again. Fix the code on `main` instead, and run **Release iOS app** and **Release Android app** by hand on `main`. They submit the version in `packages/app/pubspec.yaml` and skip what the stores already have. Then run **Create release tag** by hand on `main` if the build has no tag.
+
+The GitHub release lists the pull requests under headings by the type in their titles, such as `feat` and `fix`. The **Label pull request type** workflow labels each pull request with that type, and `.github/release.yml` sorts the labels into the headings.
+
 When one store rejects a version, run the workflow again for that store only, without a new version. The build number goes up, and the version keeps its notes.
 
 The workflows need these repository secrets:
