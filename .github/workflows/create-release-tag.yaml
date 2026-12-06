@@ -9,6 +9,18 @@ on:
     types: [closed]
     branches:
       - main
+  # Run on main by hand after running the release workflows by hand.
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: The stores that the release workflows submitted to.
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - ios
+          - android
 
 concurrency:
   group: ${{ github.workflow }}
@@ -20,16 +32,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Execute when the PR is merged and the source branch is release/x.y.z,
-    # release/ios/x.y.z, or release/android/x.y.z.
-    if: github.event.pull_request.merged == true && startsWith(github.head_ref, 'release/')
+    # release/ios/x.y.z, or release/android/x.y.z, or when run by hand on
+    # main.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.merged == true && startsWith(github.head_ref, 'release/'))
     env:
-      HEAD_REF: ${{ github.head_ref }}
-      MERGE_COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
+      # all, ios, or android.
+      PLATFORM: >-
+        ${{
+          inputs.platform ||
+          (startsWith(github.head_ref, 'release/ios/') && 'ios') ||
+          (startsWith(github.head_ref, 'release/android/') && 'android') ||
+          'all'
+        }}
+      MERGE_COMMIT: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
           fetch-depth: 0
           fetch-tags: true
 
@@ -47,10 +69,10 @@ jobs:
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          case "$HEAD_REF" in
-            release/ios/*) platforms="iOS" ;;
-            release/android/*) platforms="Android" ;;
-            *) platforms="iOS and Android" ;;
+          case "$PLATFORM" in
+            ios) platforms="iOS" ;;
+            android) platforms="Android" ;;
+            all) platforms="iOS and Android" ;;
           esac
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
