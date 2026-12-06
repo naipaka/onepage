@@ -1,0 +1,62 @@
+name: Label pull request type
+
+permissions:
+  contents: read
+  pull-requests: write
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+
+jobs:
+  label:
+    name: Label the type from the title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      # The title follows Conventional Commits, as in `feat(diary)!: ...`.
+      # .github/release.yml sorts the pull requests in the release notes by
+      # these labels.
+      - name: Read the type from the title
+        id: type
+        run: |
+          if [[ "$TITLE" =~ ^([a-z]+)(\(([^\)]*)\))?(!)?: ]]; then
+            type=${BASH_REMATCH[1]}
+            scope=${BASH_REMATCH[3]}
+            breaking=${BASH_REMATCH[4]}
+          fi
+          labels=()
+          case "${type:-}" in
+            doc) labels+=("type: docs") ;;
+            build | chore | ci | docs | feat | fix | perf | refactor | revert | style | test)
+              labels+=("type: $type") ;;
+          esac
+          if [ "${scope:-}" = deps ]; then
+            labels+=("dependencies")
+          fi
+          if [ -n "${breaking:-}" ]; then
+            labels+=("breaking")
+          fi
+          echo "labels=$(IFS=,; echo "${labels[*]}")" >> "$GITHUB_OUTPUT"
+
+      - name: Replace the type labels
+        env:
+          LABELS: ${{ steps.type.outputs.labels }}
+          # The type labels on the pull request that the title no longer gives.
+          STALE_LABELS: >-
+            [.labels[].name
+            | select(startswith("type: ") or . == "breaking")
+            | select(IN($ENV.LABELS | split(",")[]) | not)]
+            | join(",")
+        run: |
+          stale=$(gh pr view "$NUMBER" --json labels --jq "$STALE_LABELS")
+          if [ -n "$stale" ]; then
+            gh pr edit "$NUMBER" --remove-label "$stale"
+          fi
+          if [ -n "$LABELS" ]; then
+            gh pr edit "$NUMBER" --add-label "$LABELS"
+          fi
