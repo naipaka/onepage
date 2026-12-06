@@ -18,8 +18,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Release pull requests skip the checks, and the push to main after the
+    # merge runs them.
     outputs:
-      flutter: ${{ steps.filter.outputs.flutter }}
+      flutter: ${{ !startsWith(github.head_ref, 'release/') && steps.filter.outputs.flutter }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
