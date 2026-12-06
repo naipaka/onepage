@@ -15,10 +15,10 @@ on:
       platform:
         description: The stores that merging the pull request submits to.
         required: true
-        default: both
+        default: all
         type: choice
         options:
-          - both
+          - all
           - ios
           - android
       notes-ja:
@@ -45,7 +45,7 @@ jobs:
   create:
     name: Create release pull request
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
@@ -70,7 +70,7 @@ jobs:
         run: |
           version=$(grep -E '^version:' "$PUBSPEC_FILE" | sed -E 's/^version: *//')
           case "$PLATFORM" in
-            both)
+            all)
               branch="release/${version%+*}"
               stores="the App Store and Google Play"
               ;;

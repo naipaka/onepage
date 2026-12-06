@@ -202,7 +202,7 @@ See the Drift documentation for details:
 
 ## How to release
 
-1. Run the **Create release pull request** workflow. Give it the new version, the stores to submit to (`both`, `ios`, or `android`), and the release notes in Japanese and English, which a new version needs. It raises the build number, writes the notes under `packages/app/metadata`, and opens a pull request from `release/x.y.z`, `release/ios/x.y.z`, or `release/android/x.y.z`.
+1. Run the **Create release pull request** workflow. Give it the new version, the stores to submit to (`all`, `ios`, or `android`), and the release notes in Japanese and English, which a new version needs. It raises the build number, writes the notes under `packages/app/metadata`, and opens a pull request from `release/x.y.z`, `release/ios/x.y.z`, or `release/android/x.y.z`.
 2. Check the notes in the pull request, edit them there if needed, and merge it.
 3. The **Release iOS app** and **Release Android app** workflows build the app and submit it to the App Store and Google Play for review. When a step fails, re-run the job: it continues from the step that failed.
 4. The **Create release tag** workflow tags the build as `x.y.z+n` and creates the GitHub release of the version, or moves it to the new build.
