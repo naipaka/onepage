@@ -12,6 +12,27 @@ on:
           If not specified, only the build number is incremented.
         required: false
         type: string
+      platform:
+        description: The stores that merging the pull request submits to.
+        required: true
+        default: both
+        type: choice
+        options:
+          - both
+          - ios
+          - android
+      notes-ja:
+        description: |
+          Japanese release notes. "\n" makes a line break.
+          Required for a new version. If not specified, the same version keeps its notes.
+        required: false
+        type: string
+      notes-en:
+        description: |
+          English release notes. "\n" makes a line break.
+          Required for a new version. If not specified, the same version keeps its notes.
+        required: false
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}
@@ -24,38 +45,53 @@ jobs:
   create:
     name: Create release pull request
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
-      - name: Bump version and build number
-        id: bump
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Raise the version and write the release notes
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          INPUT_NOTES_JA: ${{ inputs.notes-ja }}
+          INPUT_NOTES_EN: ${{ inputs.notes-en }}
         run: |
-          line=$(grep -E '^version:' "$PUBSPEC_FILE")
-          if [[ ! "$line" =~ ^version:\ ([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
-            echo "::error file=$PUBSPEC_FILE::The version must be in the form 1.0.0+1, but it is: $line"
-            exit 1
-          fi
-          current_version="${BASH_REMATCH[1]}"
-          build_number=$((BASH_REMATCH[2] + 1))
+          dart run app_release prepare \
+            --version "$INPUT_VERSION" \
+            --notes-ja "$INPUT_NOTES_JA" \
+            --notes-en "$INPUT_NOTES_EN"
 
-          version="${INPUT_VERSION:-$current_version}"
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::The version input must be in the form 1.0.0, but it is: $version"
-            exit 1
-          fi
-
-          sed -i "s/^version:.*$/version: $version+$build_number/" "$PUBSPEC_FILE"
+      - name: Name the release branch
+        id: release
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          version=$(grep -E '^version:' "$PUBSPEC_FILE" | sed -E 's/^version: *//')
+          case "$PLATFORM" in
+            both)
+              branch="release/${version%+*}"
+              stores="the App Store and Google Play"
+              ;;
+            ios)
+              branch="release/ios/${version%+*}"
+              stores="the App Store"
+              ;;
+            android)
+              branch="release/android/${version%+*}"
+              stores="Google Play"
+              ;;
+          esac
           {
-            echo "branch=release/$version"
-            echo "title=build: bump app to $version+$build_number"
+            echo "branch=$branch"
+            echo "title=build: bump app to $version"
+            echo "body=Merging this pull request submits $version to $stores for review."
           } >> "$GITHUB_OUTPUT"
 
       - name: Check that the release branch does not exist
         env:
-          BRANCH: ${{ steps.bump.outputs.branch }}
+          BRANCH: ${{ steps.release.outputs.branch }}
         run: |
           if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
             echo "::error::$BRANCH already exists. Merge or delete it before creating another release pull request."
@@ -72,23 +108,24 @@ jobs:
       - name: Setup ghcp
         uses: ./.github/actions/setup-ghcp
 
-      - name: Commit the version
+      - name: Commit the version and the release notes
         env:
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
-          BRANCH: ${{ steps.bump.outputs.branch }}
-          TITLE: ${{ steps.bump.outputs.title }}
+          BRANCH: ${{ steps.release.outputs.branch }}
+          TITLE: ${{ steps.release.outputs.title }}
         run: |
+          mapfile -t files < <(git ls-files --modified --others --exclude-standard)
           ghcp commit \
             -r "$GITHUB_REPOSITORY" \
             -b "$BRANCH" \
             --parent "$GITHUB_REF_NAME" \
             -m "$TITLE" \
-            "$PUBSPEC_FILE"
+            "${files[@]}"
 
       - name: Create release pull request
         env:
           GH_TOKEN: ${{ steps.generate_token.outputs.token }}
-          BRANCH: ${{ steps.bump.outputs.branch }}
-          TITLE: ${{ steps.bump.outputs.title }}
-          BODY: "This pull request was generated automatically by GitHub Actions."
+          BRANCH: ${{ steps.release.outputs.branch }}
+          TITLE: ${{ steps.release.outputs.title }}
+          BODY: ${{ steps.release.outputs.body }}
         run: gh pr create -B "$GITHUB_REF_NAME" -H "$BRANCH" -t "$TITLE" -b "$BODY" -a "$GITHUB_ACTOR"

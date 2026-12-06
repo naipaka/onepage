@@ -34,7 +34,6 @@ All PR bodies must include these sections:
 - **Related issue**: Put `Part of #123.` or `Closes #123.` on the first line, above the sections
 - **What's Done**: One bullet for each change, starting with a verb in the present tense (Add, Remove, Keep). Put details in nested bullets
 - **Additional Notes**:
-  - Explain each reason under its own `### Why ...` heading
   - End with `### Verification`, listing each command with its result after `→` (e.g., `fvm dart analyze` → No issues found!)
   - For checks on a device, name the device, the OS version, and the build (e.g., iOS 27.2 simulator (dev, debug)), then what was checked
 - **Image Differences**: For UI changes, add the Before and After screenshots in the table of the template, or describe the change when a screenshot cannot show it

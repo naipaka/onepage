@@ -1,0 +1,60 @@
+name: Release iOS app
+
+permissions:
+  contents: read
+
+on:
+  # Trigger when a PR to main is closed.
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Submit the iOS app for review
+    runs-on: macos-latest
+    timeout-minutes: 120
+    # Execute when a release PR for iOS is merged: release/x.y.z or
+    # release/ios/x.y.z. Re-run the job to continue after a failure.
+    if: >-
+      github.event.pull_request.merged == true &&
+      startsWith(github.head_ref, 'release/') &&
+      !startsWith(github.head_ref, 'release/android/')
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Write the files that stay out of git
+        env:
+          PROD_ENV: ${{ secrets.PROD_ENV }}
+          FIREBASE_OPTIONS_PROD_BASE64: ${{ secrets.FIREBASE_OPTIONS_PROD_BASE64 }}
+          IOS_GOOGLE_SERVICE_INFO_PLIST_PROD: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_PROD }}
+          IOS_FIREBASE_APP_ID_FILE_JSON_PROD: ${{ secrets.IOS_FIREBASE_APP_ID_FILE_JSON_PROD }}
+          IOS_FIREBASE_JSON_PROD: ${{ secrets.IOS_FIREBASE_JSON_PROD }}
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        working-directory: packages/app
+        run: |
+          printf '%s\n' "$PROD_ENV" > dart_defines/prod.env
+          echo "$FIREBASE_OPTIONS_PROD_BASE64" | base64 -d > lib/environment/src/firebase_options_prod.dart
+          printf '%s\n' "$IOS_GOOGLE_SERVICE_INFO_PLIST_PROD" > ios/prod/GoogleService-Info.plist
+          printf '%s\n' "$IOS_FIREBASE_APP_ID_FILE_JSON_PROD" > ios/prod/firebase_app_id_file.json
+          printf '%s\n' "$IOS_FIREBASE_JSON_PROD" > ios/prod/firebase.json
+          printf '%s\n' "$APP_STORE_CONNECT_API_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      # The Crashlytics build phase uploads the debug symbols with it.
+      - name: Install the FlutterFire CLI
+        run: dart pub global activate flutterfire_cli
+
+      - name: Submit the app
+        env:
+          APP_STORE_CONNECT_API_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: dart run app_release ios

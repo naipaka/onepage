@@ -1,4 +1,4 @@
-name: Create new release tag
+name: Create release tag
 
 permissions:
   contents: write
@@ -10,58 +10,76 @@ on:
     branches:
       - main
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
-  # Extract the release version
-  extract-version:
-    name: Extract version
+  tag:
+    name: Tag the build and update the GitHub release
     runs-on: ubuntu-latest
-    # Execute when the PR is merged and the source branch name contains "release/".
-    if: github.event.pull_request.merged == true && contains(github.head_ref, 'release/')
-    outputs:
-      version: ${{ steps.extract-version.outputs.version }}
+    timeout-minutes: 10
+    # Execute when the PR is merged and the source branch is release/x.y.z,
+    # release/ios/x.y.z, or release/android/x.y.z.
+    if: github.event.pull_request.merged == true && startsWith(github.head_ref, 'release/')
+    env:
+      HEAD_REF: ${{ github.head_ref }}
+      MERGE_COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          fetch-tags: true
 
-      # Extract the version number from the source branch.
-      - name: Extract version
-        id: extract-version
+      # Each build gets the tag x.y.z+n, so a version submitted again after a
+      # rejection keeps the tag of each build.
+      - name: Tag the build
+        id: tag
+        run: |
+          version=$(grep -E '^version:' packages/app/pubspec.yaml | sed -E 's/^version: *//')
+          case "$HEAD_REF" in
+            release/ios/*) platforms="iOS" ;;
+            release/android/*) platforms="Android" ;;
+            *) platforms="iOS and Android" ;;
+          esac
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$version" -m "Release $version to $platforms" "$MERGE_COMMIT"
+          git push origin "$version"
+          echo "tag=$version" >> "$GITHUB_OUTPUT"
+          echo "version=${version%+*}" >> "$GITHUB_OUTPUT"
+
+      # One GitHub release per version, at the tag of its latest build. Its
+      # notes list the pull requests since the last build of the previous
+      # version.
+      - name: Create or update the GitHub release
         env:
-          HEAD_REF: ${{ github.head_ref }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          BRANCH_NAME="$HEAD_REF"
-          VERSION="$(echo -e "$BRANCH_NAME" | perl -pe 's/.*\/([0-9]+\.[0-9]+\.[0-9]+).*/$1/g;')"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-  # Create the release tag.
-  create-tag:
-    name: Create new tag
-    runs-on: ubuntu-latest
-    # Execute when the version extraction job is completed.
-    needs: extract-version
-    steps:
-      - uses: actions/checkout@v7
-
-      # Check if the release tag for the version already exists.
-      - name: Check if tag exists
-        id: check-tag
-        run: |
-          TAG=${{ needs.extract-version.outputs.version }}
-          git fetch --tags
-          tag_count=$(git tag -l $TAG | wc -l)
-          echo "TAG_COUNT=$tag_count" >> "$GITHUB_ENV"
-
-      # If the release tag for the version exists, delete the old release tag.
-      - name: Delete old tag
-        if: env.TAG_COUNT != '0'
-        run: |
-          TAG=${{ needs.extract-version.outputs.version }}
-          git tag -d $TAG
-          git push origin --delete $TAG
-
-      # Create and push the release tag.
-      - name: Create & Push tag
-        run: |
-          TAG=${{ needs.extract-version.outputs.version }}
-          git fetch --tags
-          git tag $TAG
-          git push origin $TAG
+          # The tags in version order; the last one before the first tag of
+          # this version is the last build of the previous version.
+          previous_tag=$(
+            git tag --list | grep -E '^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$' |
+              sort -V |
+              awk -F+ -v version="$VERSION" '$1 == version { exit } { last = $0 } END { print last }'
+          )
+          fields=(-f tag_name="$TAG" -f target_commitish="$MERGE_COMMIT")
+          if [ -n "$previous_tag" ]; then
+            fields+=(-f previous_tag_name="$previous_tag")
+          fi
+          notes=$(
+            gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+              "${fields[@]}" --jq .body
+          )
+          existing_tag=$(
+            gh release list --limit 100 --json name,tagName \
+              --jq ".[] | select(.name == \"$VERSION\") | .tagName"
+          )
+          if [ -n "$existing_tag" ]; then
+            gh release edit "$existing_tag" --tag "$TAG" --notes "$notes"
+          else
+            gh release create "$TAG" --title "$VERSION" --notes "$notes" --verify-tag
+          fi
