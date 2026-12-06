@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       NUMBER: ${{ github.event.pull_request.number }}
       TITLE: ${{ github.event.pull_request.title }}
     steps:
