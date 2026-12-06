@@ -1,0 +1,14 @@
+\ Search is now easier to use! /
+
+■ New
+- The search screen now shows your recent search terms.
+- Search results now update right away when you edit a diary.
+
+■ Fixes
+- Searching for words with "%" or "_" now works correctly.
+- Dates in Markdown and PDF exports are now written in the language of the app.
+- The update notice now opens the store.
+- On Android, reminder notifications now arrive.
+
+If you like the app, we'd be happy if you left a review.
+Thank you for using One Page!
