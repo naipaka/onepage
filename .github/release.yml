@@ -1,39 +1,37 @@
 # for Automatically generated release notes.
 # https://docs.github.com/ja/repositories/releasing-projects-on-github/automatically-generated-release-notes
+# The Label pull request type workflow labels each pull request with the type
+# in its title.
 changelog:
   exclude:
     labels:
-      - chore
-      - style
+      - "type: chore"
+      - "type: style"
   categories:
     - title: ⚠️ Breaking changes
       labels:
-        - feat!
-        - refactor!
+        - breaking
     - title: 🎉 New Features
       labels:
-        - feat
+        - "type: feat"
     - title: 🔧 Fixes
       labels:
-        - fix
+        - "type: fix"
     - title: 📈 Performance improvements
       labels:
-        - docs
-    - title: 📝 Document updates
-      labels:
-        - docs
-    - title: 🧪 Test improvements
-      labels:
-        - test
-    - title: 🔩 Refactor
-      labels:
-        - refactor
-    - title: 🏕 Other Changes
-      labels:
-        - "*"
-      exclude:
-        labels:
-          - dependencies
+        - "type: perf"
     - title: 👒 Dependencies
       labels:
         - dependencies
+    - title: 📝 Document updates
+      labels:
+        - "type: docs"
+    - title: 🧪 Test improvements
+      labels:
+        - "type: test"
+    - title: 🔩 Refactor
+      labels:
+        - "type: refactor"
+    - title: 🏕 Other Changes
+      labels:
+        - "*"
