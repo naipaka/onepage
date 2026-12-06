@@ -1,0 +1,14 @@
+\ Search is now easier to use! /
+
+■ New
+- The search screen now shows your recent searches.
+- Search results now update right away when you edit an entry.
+
+■ Bug Fixes
+- Searching for words with "%" or "_" now works correctly.
+- Dates in Markdown and PDF exports now use the app's language.
+- The Update Now button now opens the store.
+- Fixed an issue where reminder notifications didn't arrive on Android.
+
+If you enjoy the app, we'd love a review.
+Thank you for using One Page!

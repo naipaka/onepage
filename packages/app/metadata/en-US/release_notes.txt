@@ -1,11 +1,14 @@
-\ Photos are now saved in the app! /
+\ Search is now easier to use! /
 
 ■ New
-- Photos you attach are now saved in the app.
-- Backups now include photos, so you can move your diary to a new device with its photos.
+- The search screen now shows your recent searches.
+- Search results now update right away when you edit an entry.
 
-■ Note
-- Photos attached in earlier versions need to be moved into the app. If a photo doesn't appear, follow the guide on the screen to recover it.
+■ Bug Fixes
+- Searching for words with "%" or "_" now works correctly.
+- Dates in Markdown and PDF exports now use the app's language.
+- The Update Now button now opens the store.
+- Fixed an issue where reminder notifications didn't arrive on Android.
 
 If you enjoy the app, we'd love a review.
 Thank you for using One Page!
