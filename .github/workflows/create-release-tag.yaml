@@ -33,12 +33,20 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      # Each build gets the tag x.y.z+n, so a version submitted again after a
+      # The tag is the version with the build number, x.y.z+n.
+      - name: Read the version
+        id: version
+        run: |
+          tag=$(grep -E '^version:' packages/app/pubspec.yaml | sed -E 's/^version: *//')
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag%+*}" >> "$GITHUB_OUTPUT"
+
+      # Each build gets its own tag, so a version submitted again after a
       # rejection keeps the tag of each build.
       - name: Tag the build
-        id: tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          version=$(grep -E '^version:' packages/app/pubspec.yaml | sed -E 's/^version: *//')
           case "$HEAD_REF" in
             release/ios/*) platforms="iOS" ;;
             release/android/*) platforms="Android" ;;
@@ -46,40 +54,59 @@ jobs:
           esac
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$version" -m "Release $version to $platforms" "$MERGE_COMMIT"
-          git push origin "$version"
-          echo "tag=$version" >> "$GITHUB_OUTPUT"
-          echo "version=${version%+*}" >> "$GITHUB_OUTPUT"
+          git tag -a "$TAG" -m "Release $TAG to $platforms" "$MERGE_COMMIT"
+          git push origin "$TAG"
 
-      # One GitHub release per version, at the tag of its latest build. Its
-      # notes list the pull requests since the last build of the previous
-      # version.
-      - name: Create or update the GitHub release
+      # The last tag before the first tag of this version, in version order,
+      # is the last build of the previous version. It is empty in a repository
+      # with no release yet.
+      - name: Find the previous version
+        id: previous
         env:
-          TAG: ${{ steps.tag.outputs.tag }}
-          VERSION: ${{ steps.tag.outputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          # The tags in version order; the last one before the first tag of
-          # this version is the last build of the previous version.
-          previous_tag=$(
+          tag=$(
             git tag --list | grep -E '^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$' |
               sort -V |
               awk -F+ -v version="$VERSION" '$1 == version { exit } { last = $0 } END { print last }'
           )
-          fields=(-f tag_name="$TAG" -f target_commitish="$MERGE_COMMIT")
-          if [ -n "$previous_tag" ]; then
-            fields+=(-f previous_tag_name="$previous_tag")
-          fi
-          notes=$(
-            gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
-              "${fields[@]}" --jq .body
-          )
-          existing_tag=$(
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # The notes list the pull requests since the last build of the previous
+      # version.
+      - name: Generate the release notes
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          PREVIOUS_TAG: ${{ steps.previous.outputs.tag }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$TAG" \
+            -f target_commitish="$MERGE_COMMIT" \
+            ${PREVIOUS_TAG:+-f previous_tag_name="$PREVIOUS_TAG"} \
+            --jq .body > "$RUNNER_TEMP/notes.md"
+
+      # One GitHub release per version, at the tag of its latest build.
+      - name: Find the GitHub release of the version
+        id: release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag=$(
             gh release list --limit 100 --json name,tagName \
               --jq ".[] | select(.name == \"$VERSION\") | .tagName"
           )
-          if [ -n "$existing_tag" ]; then
-            gh release edit "$existing_tag" --tag "$TAG" --notes "$notes"
-          else
-            gh release create "$TAG" --title "$VERSION" --notes "$notes" --verify-tag
-          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Create the GitHub release
+        if: steps.release.outputs.tag == ''
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "$TAG" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+
+      - name: Move the GitHub release to the new build
+        if: steps.release.outputs.tag != ''
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: gh release edit "$RELEASE_TAG" --tag "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
