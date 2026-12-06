@@ -9,6 +9,9 @@ on:
     types: [closed]
     branches:
       - main
+  # Run on main by hand to submit the version in pubspec.yaml again, after a
+  # fix of the workflow or the tool.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}
@@ -19,18 +22,21 @@ jobs:
     name: Submit the Android app for review
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # Execute when a release PR for Android is merged: release/x.y.z or
-    # release/android/x.y.z. Re-run the job to continue after a failure.
+    # Execute when a release PR for Android is merged (release/x.y.z or
+    # release/android/x.y.z), or when run by hand on main. Re-run the job to
+    # continue after a failure.
     if: >-
-      github.event.pull_request.merged == true &&
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.merged == true &&
       startsWith(github.head_ref, 'release/') &&
-      !startsWith(github.head_ref, 'release/ios/')
+      !startsWith(github.head_ref, 'release/ios/'))
     steps:
       - uses: actions/checkout@v7
 
       - name: Write the files that stay out of git
         env:
           PROD_ENV: ${{ secrets.PROD_ENV }}
+          FIREBASE_OPTIONS_DEV_BASE64: ${{ secrets.FIREBASE_OPTIONS_DEV_BASE64 }}
           FIREBASE_OPTIONS_PROD_BASE64: ${{ secrets.FIREBASE_OPTIONS_PROD_BASE64 }}
           ANDROID_GOOGLE_SERVICES_JSON_PROD: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_PROD }}
           ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
@@ -39,6 +45,7 @@ jobs:
         working-directory: packages/app
         run: |
           printf '%s\n' "$PROD_ENV" > dart_defines/prod.env
+          echo "$FIREBASE_OPTIONS_DEV_BASE64" | base64 -d > lib/environment/src/firebase_options_dev.dart
           echo "$FIREBASE_OPTIONS_PROD_BASE64" | base64 -d > lib/environment/src/firebase_options_prod.dart
           mkdir -p android/app/src/prod
           printf '%s\n' "$ANDROID_GOOGLE_SERVICES_JSON_PROD" > android/app/src/prod/google-services.json

@@ -9,6 +9,9 @@ on:
     types: [closed]
     branches:
       - main
+  # Run on main by hand to submit the version in pubspec.yaml again, after a
+  # fix of the workflow or the tool.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}
@@ -19,18 +22,21 @@ jobs:
     name: Submit the iOS app for review
     runs-on: macos-latest
     timeout-minutes: 120
-    # Execute when a release PR for iOS is merged: release/x.y.z or
-    # release/ios/x.y.z. Re-run the job to continue after a failure.
+    # Execute when a release PR for iOS is merged (release/x.y.z or
+    # release/ios/x.y.z), or when run by hand on main. Re-run the job to
+    # continue after a failure.
     if: >-
-      github.event.pull_request.merged == true &&
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.merged == true &&
       startsWith(github.head_ref, 'release/') &&
-      !startsWith(github.head_ref, 'release/android/')
+      !startsWith(github.head_ref, 'release/android/'))
     steps:
       - uses: actions/checkout@v7
 
       - name: Write the files that stay out of git
         env:
           PROD_ENV: ${{ secrets.PROD_ENV }}
+          FIREBASE_OPTIONS_DEV_BASE64: ${{ secrets.FIREBASE_OPTIONS_DEV_BASE64 }}
           FIREBASE_OPTIONS_PROD_BASE64: ${{ secrets.FIREBASE_OPTIONS_PROD_BASE64 }}
           IOS_GOOGLE_SERVICE_INFO_PLIST_PROD: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_PROD }}
           IOS_FIREBASE_APP_ID_FILE_JSON_PROD: ${{ secrets.IOS_FIREBASE_APP_ID_FILE_JSON_PROD }}
@@ -39,6 +45,7 @@ jobs:
         working-directory: packages/app
         run: |
           printf '%s\n' "$PROD_ENV" > dart_defines/prod.env
+          echo "$FIREBASE_OPTIONS_DEV_BASE64" | base64 -d > lib/environment/src/firebase_options_dev.dart
           echo "$FIREBASE_OPTIONS_PROD_BASE64" | base64 -d > lib/environment/src/firebase_options_prod.dart
           printf '%s\n' "$IOS_GOOGLE_SERVICE_INFO_PLIST_PROD" > ios/prod/GoogleService-Info.plist
           printf '%s\n' "$IOS_FIREBASE_APP_ID_FILE_JSON_PROD" > ios/prod/firebase_app_id_file.json
