@@ -23,7 +23,7 @@ plugins {
     id("com.android.application") version "9.5.1" apply false
     // Check the latest version here: Firebase Android SDK Release Notes
     // https://firebase.google.com/support/release-notes/android
-    id("com.google.gms.google-services") version "4.5.0" apply false // For Firebase.
+    id("com.google.gms.google-services") version "4.6.0" apply false // For Firebase.
     id("com.google.firebase.crashlytics") version "3.0.8" apply false // For Crashlytics.
 }
 

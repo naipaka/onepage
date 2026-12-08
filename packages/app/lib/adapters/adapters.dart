@@ -1,3 +1,4 @@
+export 'src/app_check_token_recorder.dart';
 export 'src/backup_provider.dart';
 export 'src/configurator_provider.dart';
 export 'src/db_client_provider.dart';

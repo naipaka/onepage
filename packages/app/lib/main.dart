@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:isolate';
 
+import 'package:app_checker/app_checker.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -20,6 +21,8 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: firebaseOptionsWithFlavor(Flavor.current),
   );
+  final appChecker = AppChecker();
+  await appChecker.activate();
 
   final tracker = Tracker();
   await tracker.setErrorReportingEnabled(enabled: !kDebugMode);
@@ -29,6 +32,7 @@ Future<void> main() async {
   PlatformDispatcher.instance.onError = tracker.onPlatformError;
   // Logs errors outside the Flutter environment.
   Isolate.current.addErrorListener(tracker.isolateErrorListener());
+  unawaited(recordAppCheckToken(appChecker, tracker));
 
   await LocaleSettings.useDeviceLocale();
 

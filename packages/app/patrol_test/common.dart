@@ -1,3 +1,4 @@
+import 'package:app_checker/app_checker.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -25,6 +26,7 @@ Future<void> createApp(PatrolIntegrationTester $) async {
   await Firebase.initializeApp(
     options: firebaseOptionsWithFlavor(Flavor.current),
   );
+  await AppChecker().activate();
   await LocaleSettings.useDeviceLocale();
   await $.pumpWidget(
     ProviderScope(
