@@ -10,6 +10,8 @@ resolution: workspace
 
 dependencies:
   adaptive_dialog: ^3.1.0
+  app_checker:
+    path: ../core/app_checker/
   app_settings: ^9.1.0
   async: ^2.13.1
   backup:
