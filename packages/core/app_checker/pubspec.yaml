@@ -1,0 +1,22 @@
+name: app_checker
+description: A Flutter package for Firebase App Check wrapper functionality.
+version: 0.0.1
+publish_to: "none"
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  firebase_app_check: ^0.5.2
+  flutter:
+    sdk: flutter
+  meta: ^1.19.0
+
+dev_dependencies:
+  altive_lints: ^4.2.0
+  firebase_core: ^5.2.0
+  firebase_core_platform_interface: ^8.2.0
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.5

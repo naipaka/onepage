@@ -6,6 +6,7 @@ environment:
 workspace:
   - packages/app
   - packages/core/anchor_list_view
+  - packages/core/app_checker
   - packages/core/configurator
   - packages/core/db_client
   - packages/core/device_photos
