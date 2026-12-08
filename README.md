@@ -98,7 +98,7 @@ make
 The `make` command installs FVM with Homebrew, installs the Flutter version pinned in `.fvmrc`, activates Melos and the FlutterFire CLI, and runs `dart pub get` for the workspace.
 
 ### Firebase integration
-The app uses Firebase Analytics, Crashlytics, and Remote Config.
+The app uses Firebase Analytics, App Check, Crashlytics, and Remote Config.
 Create your own Firebase projects for development and production.
 The FlutterFire CLI requires the [Firebase CLI](https://firebase.google.com/docs/cli) and `firebase login`.
 
@@ -121,6 +121,36 @@ flutterfire configure --out=lib/environment/src/firebase_options_prod.dart --pla
 Move the generated files:
 - `ios/Runner/GoogleService-Info.plist` and `ios/firebase_app_id_file.json` to `ios/prod/`
 - `android/app/google-services.json` to `android/app/src/prod/`
+
+#### App Check
+Release and profile builds attest the app with Play Integrity on Android, and with App Attest on iOS, which falls back to DeviceCheck where App Attest is not supported.
+Debug builds use the debug providers, which send a debug token registered in the Firebase project.
+
+Create a debug token for each Firebase app with the Firebase CLI:
+
+```shell
+firebase appcheck:debugtokens:create --app {app_id} --display-name {name}
+```
+
+Use the `appId` values in the generated Firebase options as `{app_id}`.
+The CLI registers the token and saves it in `~/.config/configstore/firebase-appcheck.json`, where the SDKs find it:
+- The iOS Simulator reads the token from the file on the Mac.
+- The google-services Gradle plugin puts the token into Android debug builds.
+
+A debug build on an iPhone creates its own token and prints it in the Xcode console with a `firebase appcheck:debugtokens:create` command that registers it.
+
+The file holds secrets. Do not commit it or a debug token to the repository.
+
+In CI, create the debug tokens with `--no-save-local` and keep them in a CI secret.
+Before building, write them to `~/.config/configstore/firebase-appcheck.json` in the same format as the CLI:
+
+```json
+{
+  "tokens": {
+    "{app_id}": "{debug_token}"
+  }
+}
+```
 
 ### Environment variables
 In `packages/app/dart_defines`, copy `dev.env.default` to `dev.env` and `prod.env.default` to `prod.env`, then fill in the values.
