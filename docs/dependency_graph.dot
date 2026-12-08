@@ -1,6 +1,7 @@
 digraph packages {
   size="10"; ratio=fill;
   anchor_list_view [shape="box"; color="#db95e3"];
+  app_checker [shape="box"; color="#2e80c1"];
   app_release [shape="box"; color="#652513"];
   backup [shape="box"; color="#022013"];
   configurator [shape="box"; color="#205f06"];
@@ -42,6 +43,7 @@ digraph packages {
   in_app_reviewer -> store_review [style="filled"; color="#fb60e2"];
   native_image_compressor_example -> native_image_compressor [style="filled"; color="#d71507"];
   notification_client -> prefs_client [style="filled"; color="#080f51"];
+  onepage -> app_checker [style="filled"; color="#2e80c1"];
   onepage -> backup [style="filled"; color="#022013"];
   onepage -> configurator [style="filled"; color="#205f06"];
   onepage -> db_client [style="filled"; color="#c4fbfc"];
@@ -78,6 +80,7 @@ digraph packages {
     label="packages/core";
     color="#7bbd47";
     anchor_list_view;
+    app_checker;
     configurator;
     db_client;
     device_photos;
