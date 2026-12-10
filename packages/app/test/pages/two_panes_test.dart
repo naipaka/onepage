@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:db_client/db_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -248,6 +249,44 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(backButtonOf(LicensePage), findsOneWidget);
+    });
+
+    testApp('goes back from a license to the licenses in the pane', (
+      tester,
+    ) async {
+      LicenseRegistry.reset();
+      LicenseRegistry.addLicense(
+        () => Stream.value(
+          const LicenseEntryWithLineBreaks(['a package'], 'a license'),
+        ),
+      );
+      await tapRailItem(tester, 'License');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('a package'));
+      await tester.pumpAndSettle();
+      expect(find.text('a license'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('a license'), findsNothing);
+      expect(find.text('a package'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LicensePage), findsNothing);
+      expect(calendar, findsOneWidget);
+    });
+
+    testApp('does not close a page with a swipe from the edge', (
+      tester,
+    ) async {
+      await tapRailItem(tester, 'Notifications');
+      await tester.dragFrom(const Offset(90, 400), const Offset(300, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NotificationsPage), findsOneWidget);
     });
 
     testApp('keeps the state of a page when the layout changes', (
