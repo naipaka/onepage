@@ -22,10 +22,13 @@ class NotificationsPage extends HookConsumerWidget {
       appBar: AppBar(
         title: Text(context.t.notification.title),
       ),
-      body: const SafeArea(
+      body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
+          padding: EdgeInsets.symmetric(
+            // The rows have the padding of the pane themselves.
+            horizontal: TwoPaneScope.of(context) == null ? 16 : 0,
+          ),
+          child: const Column(
             children: [
               _NotificationPermissionStatus(),
               Gap(24),

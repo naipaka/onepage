@@ -103,17 +103,19 @@ class _MonthCalendarState extends State<MonthCalendar> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             IconButton(
               onPressed: _previousMonth,
               icon: const Icon(Icons.chevron_left),
             ),
-            Text(
-              DateFormat.yMMMM(
-                Localizations.localeOf(context).toString(),
-              ).format(_displayDate),
-              style: theme.textTheme.titleLarge,
+            Expanded(
+              child: Text(
+                DateFormat.yMMMM(
+                  Localizations.localeOf(context).toString(),
+                ).format(_displayDate),
+                style: theme.textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
             ),
             IconButton(
               onPressed: _nextMonth,

@@ -152,6 +152,7 @@ class VerticalScrollCalendar extends StatefulWidget {
     required this.loadingIndicator,
     required this.dateItemBuilder,
     required this.separatorBuilder,
+    this.maxContentWidth = double.infinity,
   });
 
   /// Controller to manage the scroll position of the calendar.
@@ -181,6 +182,10 @@ class VerticalScrollCalendar extends StatefulWidget {
   /// Callback function to build the separator above each date except the
   /// first one.
   final Widget Function(BuildContext, DateTime) separatorBuilder;
+
+  /// The largest width of the dates, which are in the center of a wider
+  /// calendar.
+  final double maxContentWidth;
 
   @override
   State<VerticalScrollCalendar> createState() => _VerticalScrollCalendarState();
@@ -363,7 +368,10 @@ class _VerticalScrollCalendarState extends State<VerticalScrollCalendar>
         if (index == 0 || index == dates.length) {
           return const SizedBox.shrink();
         }
-        return widget.separatorBuilder(context, dates[index]);
+        return _CenteredContent(
+          maxWidth: widget.maxContentWidth,
+          child: widget.separatorBuilder(context, dates[index]),
+        );
       },
       itemBuilder: (context, index) {
         if (index == 0 || index == dates.length + 1) {
@@ -381,46 +389,67 @@ class _VerticalScrollCalendarState extends State<VerticalScrollCalendar>
             DateUtils.isSameDay(_highlightedDate, date);
         return KeyedSubtree(
           key: _DateKey(date),
-          child: AnimatedBuilder(
-            animation: _highlightAnimation,
-            builder: (context, child) {
-              final value = isHighlighted ? _highlightAnimation.value : 0.0;
-              return Transform.scale(
-                scale: 1.0 + (0.02 * value),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: value > 0 ? colorScheme.surface : null,
-                    borderRadius: BorderRadius.circular(12 * value),
-                    boxShadow: value > 0
-                        ? [
-                            BoxShadow(
-                              color: colorScheme.shadow.withValues(
-                                alpha: 0.08 * value,
+          child: _CenteredContent(
+            maxWidth: widget.maxContentWidth,
+            child: AnimatedBuilder(
+              animation: _highlightAnimation,
+              builder: (context, child) {
+                final value = isHighlighted ? _highlightAnimation.value : 0.0;
+                return Transform.scale(
+                  scale: 1.0 + (0.02 * value),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: value > 0 ? colorScheme.surface : null,
+                      borderRadius: BorderRadius.circular(12 * value),
+                      boxShadow: value > 0
+                          ? [
+                              BoxShadow(
+                                color: colorScheme.shadow.withValues(
+                                  alpha: 0.08 * value,
+                                ),
+                                blurRadius: 16 * value,
+                                offset: Offset(0, 2 * value),
                               ),
-                              blurRadius: 16 * value,
-                              offset: Offset(0, 2 * value),
-                            ),
-                          ]
-                        : null,
+                            ]
+                          : null,
+                    ),
+                    child: child,
                   ),
-                  child: child,
+                );
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _DateItem(date: date),
+                    const Gap(16),
+                    Expanded(child: widget.dateItemBuilder(context, date)),
+                  ],
                 ),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _DateItem(date: date),
-                  const Gap(16),
-                  Expanded(child: widget.dateItemBuilder(context, date)),
-                ],
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Limits the width of an item of the calendar and puts it in the center.
+class _CenteredContent extends StatelessWidget {
+  const new({required this.maxWidth, required this.child});
+
+  final double maxWidth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: SizedBox(width: double.infinity, child: child),
+      ),
     );
   }
 }

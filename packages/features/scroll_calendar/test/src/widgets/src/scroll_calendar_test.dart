@@ -147,6 +147,7 @@ void main() {
       VoidCallback? loadMoreOlder,
       VoidCallback? loadMoreNewer,
       ValueChanged<DateTime>? onVisibleDateChanged,
+      double maxContentWidth = double.infinity,
     }) {
       return withClock(Clock.fixed(now ?? today), () async {
         await tester.pumpWidget(
@@ -156,6 +157,7 @@ void main() {
             loadMoreOlder: loadMoreOlder,
             loadMoreNewer: loadMoreNewer,
             onVisibleDateChanged: onVisibleDateChanged,
+            maxContentWidth: maxContentWidth,
           ),
         );
         await tester.pump();
@@ -166,6 +168,18 @@ void main() {
       await pumpCalendar(tester);
 
       expect(rectOf(tester, today).top, height / 2);
+    });
+
+    testWidgets('puts the dates in the center of a wide calendar', (
+      tester,
+    ) async {
+      await pumpCalendar(tester, maxContentWidth: 400);
+
+      final separator = tester.getRect(
+        find.textContaining('above').first,
+      );
+      expect(separator.width, 400);
+      expect(separator.center.dx, 400);
     });
 
     testWidgets('shows the first date of the month', (tester) async {
@@ -403,6 +417,7 @@ class _TestVerticalScrollCalendar extends StatelessWidget {
     this.loadMoreOlder,
     this.loadMoreNewer,
     this.onVisibleDateChanged,
+    this.maxContentWidth = double.infinity,
   });
 
   final ScrollCalendarController? controller;
@@ -410,6 +425,7 @@ class _TestVerticalScrollCalendar extends StatelessWidget {
   final VoidCallback? loadMoreOlder;
   final VoidCallback? loadMoreNewer;
   final ValueChanged<DateTime>? onVisibleDateChanged;
+  final double maxContentWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -422,6 +438,7 @@ class _TestVerticalScrollCalendar extends StatelessWidget {
           loadMoreNewer: loadMoreNewer ?? () {},
           onVisibleDateChanged: onVisibleDateChanged ?? (date) {},
           loadingIndicator: const SizedBox(),
+          maxContentWidth: maxContentWidth,
           dateItemBuilder: (_, date) => Text('$date', key: ValueKey(date)),
           separatorBuilder: (_, date) =>
               SizedBox(height: 32, child: Text('above $date')),

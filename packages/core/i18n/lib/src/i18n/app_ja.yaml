@@ -12,6 +12,8 @@ home:
   title: "Home"
   loadFailed: "日記を読み込めませんでした"
   retry: "再試行"
+  calendar: "Calendar"
+  search: "Search"
   notifications: "Notifications"
   backup: "Backup"
   export: "Export"

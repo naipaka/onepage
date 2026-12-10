@@ -32,6 +32,9 @@ class BackupPage extends ConsumerWidget {
     final isLoadingNotifier = ref.watch(isLoadingProvider.notifier);
 
     final t = context.t;
+    final explanationPadding = EdgeInsets.symmetric(
+      horizontal: TwoPaneScope.of(context) == null ? 32 : 0,
+    );
 
     Future<void> runWithProgress({
       required String title,
@@ -70,7 +73,7 @@ class BackupPage extends ConsumerWidget {
                     const _Divider(),
                     // Create backup.
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      padding: explanationPadding,
                       child: BodyLargeText(
                         t.backup.explanation,
                         textAlign: TextAlign.center,
@@ -114,7 +117,7 @@ class BackupPage extends ConsumerWidget {
                     const _Divider(),
                     // Restore backup.
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      padding: explanationPadding,
                       child: BodyLargeText(
                         t.backup.restoreExplanation,
                         textAlign: TextAlign.center,

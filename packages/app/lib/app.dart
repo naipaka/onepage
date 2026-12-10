@@ -5,6 +5,7 @@ import 'package:theme/theme.dart';
 
 import 'pages/src/initialization_page.dart';
 import 'router/router.dart';
+import 'widgets/widgets.dart';
 
 /// {@template onepage.App}
 /// The main application widget.
@@ -23,7 +24,9 @@ class App extends ConsumerWidget {
       locale: context.locale,
       supportedLocales: supportedLocales,
       localizationsDelegates: localizationsDelegates,
-      builder: (_, child) => InitializationPage(onInitialized: (_) => child),
+      builder: (_, child) => AppTwoPaneScope(
+        child: InitializationPage(onInitialized: (_) => child),
+      ),
     );
   }
 }

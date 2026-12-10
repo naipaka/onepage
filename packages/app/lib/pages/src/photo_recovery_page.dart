@@ -40,6 +40,7 @@ class PhotoRecoveryPage extends ConsumerWidget {
 
     final t = context.t;
     final images = externalDiaryImages.value ?? [];
+    final horizontalPadding = TwoPaneScope.of(context) == null ? 24.0 : 16.0;
 
     Future<void> showSettingsDialog() async {
       final result = await showOkCancelAlertDialog(
@@ -130,7 +131,12 @@ class PhotoRecoveryPage extends ConsumerWidget {
       appBar: AppBar(title: Text(t.photoRecovery.title)),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            8,
+            horizontalPadding,
+            32,
+          ),
           children: [
             Center(
               child: Image.asset(

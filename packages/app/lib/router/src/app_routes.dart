@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../pages/pages.dart';
+import 'app_page.dart';
 
 part 'app_routes.g.dart';
 
@@ -44,15 +45,47 @@ class HomeRouteData extends GoRouteData with $HomeRouteData {
   static const path = '/';
 
   @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppPage(
+      key: state.pageKey,
+      name: state.name ?? state.path,
+      arguments: state.uri.queryParameters,
+      restorationId: state.pageKey.value,
+      child: build(context, state),
+    );
+  }
+
+  @override
   Widget build(BuildContext context, GoRouterState state) {
     return const HomePage();
+  }
+}
+
+/// {@template onepage.PaneRouteData}
+/// Route data of a page that fills the pane of a divided window.
+/// {@endtemplate}
+abstract class PaneRouteData extends GoRouteData {
+  /// {@macro onepage.PaneRouteData}
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return PanePage(
+      key: state.pageKey,
+      name: state.name ?? state.path,
+      arguments: state.uri.queryParameters,
+      restorationId: state.pageKey.value,
+      location: state.matchedLocation,
+      child: build(context, state),
+    );
   }
 }
 
 /// {@template onepage.NotificationsRouteData}
 /// Notifications route data.
 /// {@endtemplate}
-class NotificationsRouteData extends GoRouteData with $NotificationsRouteData {
+class NotificationsRouteData extends PaneRouteData
+    with $NotificationsRouteData {
   /// {@macro onepage.NotificationsRouteData}
   const new();
 
@@ -68,7 +101,8 @@ class NotificationsRouteData extends GoRouteData with $NotificationsRouteData {
 /// {@template onepage.PhotoRecoveryRouteData}
 /// Photo recovery route data.
 /// {@endtemplate}
-class PhotoRecoveryRouteData extends GoRouteData with $PhotoRecoveryRouteData {
+class PhotoRecoveryRouteData extends PaneRouteData
+    with $PhotoRecoveryRouteData {
   /// {@macro onepage.PhotoRecoveryRouteData}
   const new({this.imageId});
 
@@ -87,7 +121,7 @@ class PhotoRecoveryRouteData extends GoRouteData with $PhotoRecoveryRouteData {
 /// {@template onepage.BackupRouteData}
 /// Backup route data.
 /// {@endtemplate}
-class BackupRouteData extends GoRouteData with $BackupRouteData {
+class BackupRouteData extends PaneRouteData with $BackupRouteData {
   /// {@macro onepage.BackupRouteData}
   const new();
 
@@ -103,7 +137,7 @@ class BackupRouteData extends GoRouteData with $BackupRouteData {
 /// {@template onepage.ExportRouteData}
 /// Export route data.
 /// {@endtemplate}
-class ExportRouteData extends GoRouteData with $ExportRouteData {
+class ExportRouteData extends PaneRouteData with $ExportRouteData {
   /// {@macro onepage.ExportRouteData}
   const new();
 
@@ -119,7 +153,7 @@ class ExportRouteData extends GoRouteData with $ExportRouteData {
 /// {@template onepage.SettingsRouteData}
 /// Settings route data.
 /// {@endtemplate}
-class SettingsRouteData extends GoRouteData with $SettingsRouteData {
+class SettingsRouteData extends PaneRouteData with $SettingsRouteData {
   /// {@macro onepage.SettingsRouteData}
   const new();
 
@@ -135,7 +169,7 @@ class SettingsRouteData extends GoRouteData with $SettingsRouteData {
 /// {@template onepage.HapticFeedbackRouteData}
 /// Haptic feedback route data.
 /// {@endtemplate}
-class HapticFeedbackRouteData extends GoRouteData
+class HapticFeedbackRouteData extends PaneRouteData
     with $HapticFeedbackRouteData {
   /// {@macro onepage.HapticFeedbackRouteData}
   const new();
@@ -152,7 +186,7 @@ class HapticFeedbackRouteData extends GoRouteData
 /// {@template onepage.LicenseRouteData}
 /// License route data.
 /// {@endtemplate}
-class LicenseRouteData extends GoRouteData with $LicenseRouteData {
+class LicenseRouteData extends PaneRouteData with $LicenseRouteData {
   /// {@macro onepage.LicenseRouteData}
   const new();
 

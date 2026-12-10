@@ -12,6 +12,7 @@ import 'package:hooks_riverpod/misc.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onepage/adapters/adapters.dart';
+import 'package:onepage/widgets/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:photo_storage/photo_storage.dart';
 import 'package:prefs_client/prefs_client.dart';
@@ -67,15 +68,18 @@ abstract final class GoldenTestHelpers {
   /// Takes the golden image `goldens/<name>_<variant suffix>.png` of
   /// [widget], shown as the home of the app.
   ///
-  /// The app runs on an iPhone 11 Pro screen at [now], which defaults to noon
-  /// on 2025-01-15. [act] runs after the first frames settle and before the
-  /// image is taken, to open a dialog or a sheet, and it pumps the frames it
-  /// needs itself.
+  /// The app runs on a screen of [size] with the folds of [displayFeatures],
+  /// which defaults to the screen of an iPhone 11 Pro, at [now], which defaults
+  /// to noon on 2025-01-15. [act] runs after the first frames settle and
+  /// before the image is taken, to open a dialog or a sheet, and it pumps the
+  /// frames it needs itself.
   static Future<void> expectGoldenMatches(
     WidgetTester tester,
     Widget widget,
     String name, {
     required GoldenVariant variant,
+    Size size = const Size(375, 812),
+    List<ui.DisplayFeature> displayFeatures = const [],
     DateTime? now,
     PrefsClient? prefsClient,
     DbClient? dbClient,
@@ -88,12 +92,12 @@ abstract final class GoldenTestHelpers {
       () => LocaleSettings.setLocaleRaw(variant.locale.languageCode),
     );
 
-    // iPhone 11 Pro
-    await tester.binding.setSurfaceSize(const Size(375, 812));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     tester.view
-      ..physicalSize = const Size(375, 812)
-      ..devicePixelRatio = 1.0;
+      ..physicalSize = size
+      ..devicePixelRatio = 1.0
+      ..displayFeatures = displayFeatures;
     addTearDown(tester.view.reset);
 
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -136,6 +140,7 @@ abstract final class GoldenTestHelpers {
               localizationsDelegates: localizationsDelegates,
               supportedLocales: AppLocaleUtils.supportedLocales,
               locale: variant.locale,
+              builder: (_, child) => AppTwoPaneScope(child: child!),
               home: widget,
             ),
           ),
