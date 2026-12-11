@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:db_client/db_client.dart';
+import 'package:db_client/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +20,7 @@ import 'package:provider_utils/provider_utils.dart';
 import 'package:theme/theme.dart';
 import 'package:widgets/widgets.dart';
 
+import '../golden/golden_fakes.dart';
 import '../utils/clients.dart';
 
 const _wide = Size(1280, 800);
@@ -60,6 +62,10 @@ void main() {
             ProviderScope(
               retry: noRetry,
               overrides: [
+                devicePhotosProvider.overrideWithValue(FakeDevicePhotos()),
+                photoRecoveryCommandProvider.overrideWithValue(
+                  FakePhotoRecoveryCommand(),
+                ),
                 dbClientProvider.overrideWithValue(dbClient),
                 prefsClientProvider.overrideWithValue(createPrefsClient()),
                 trackerProvider.overrideWithValue(createTracker()),
@@ -166,6 +172,31 @@ void main() {
 
       expect(find.byType(BackupPage), findsNothing);
       expect(calendar, findsOneWidget);
+    });
+
+    testApp('shows the photo recovery when photos are outside the app', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        final diary = await dbClient.insertDiary(content: '', date: _today);
+        await insertExternalDiaryImage(
+          dbClient,
+          diaryId: diary.id,
+          photoId: 'a',
+        );
+      });
+      ProviderScope.containerOf(
+        tester.element(rail),
+      ).invalidate(externalDiaryImagesProvider);
+      await tester.pumpAndSettle();
+
+      await tapRailItem(tester, 'Recover Photos');
+
+      expect(
+        tester.getRect(find.byType(PhotoRecoveryPage)),
+        const Rect.fromLTRB(88, 0, 456, 800),
+      );
+      expect(backButtonOf(PhotoRecoveryPage), findsNothing);
     });
 
     testApp('moves to a page of a page inside the pane', (tester) async {

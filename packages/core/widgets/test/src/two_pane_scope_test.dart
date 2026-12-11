@@ -5,6 +5,34 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgets/widgets.dart';
 
 void main() {
+  group('TwoPaneLayout', () {
+    test('equals a layout with the same edges', () {
+      TwoPaneLayout layout({double railEnd = 88, double detailStart = 460}) {
+        return TwoPaneLayout(
+          railEnd: railEnd,
+          paneEnd: 456,
+          detailStart: detailStart,
+        );
+      }
+
+      expect(layout(), layout());
+      expect(layout().hashCode, layout().hashCode);
+      expect(layout(), isNot(layout(railEnd: 100)));
+      expect(layout(), isNot(layout(detailStart: 456)));
+    });
+
+    test('shows its edges as text', () {
+      expect(
+        const TwoPaneLayout(
+          railEnd: 88,
+          paneEnd: 456,
+          detailStart: 460,
+        ).toString(),
+        'TwoPaneLayout(railEnd: 88.0, paneEnd: 456.0, detailStart: 460.0)',
+      );
+    });
+  });
+
   group('TwoPaneScope', () {
     Future<TwoPaneLayout?> pumpLayout(
       WidgetTester tester, {
