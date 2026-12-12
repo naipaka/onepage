@@ -51,6 +51,13 @@ RouteBase get $homeRouteData => GoRouteData.$route(
       path: 'license',
       hasOverriddenOnExit: false,
       factory: $LicenseRouteData._fromState,
+      routes: [
+        GoRouteData.$route(
+          path: ':packageName',
+          hasOverriddenOnExit: false,
+          factory: $PackageLicenseRouteData._fromState,
+        ),
+      ],
     ),
   ],
 );
@@ -220,6 +227,33 @@ mixin $LicenseRouteData on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/license');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $PackageLicenseRouteData on GoRouteData {
+  static PackageLicenseRouteData _fromState(GoRouterState state) =>
+      PackageLicenseRouteData(
+        packageName: state.pathParameters['packageName']!,
+      );
+
+  PackageLicenseRouteData get _self => this as PackageLicenseRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/license/${Uri.encodeComponent(_self.packageName)}',
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

@@ -273,19 +273,20 @@ void main() {
       await tapRailItem(tester, 'License');
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.byType(LicensePage), findsOneWidget);
-      expect(backButtonOf(LicensePage), findsNothing);
+      expect(find.byType(AppLicensePage), findsOneWidget);
+      expect(backButtonOf(AppLicensePage), findsNothing);
 
       tester.view.physicalSize = _narrow;
       await tester.pump(const Duration(seconds: 1));
 
-      expect(backButtonOf(LicensePage), findsOneWidget);
+      expect(backButtonOf(AppLicensePage), findsOneWidget);
     });
 
     testApp('goes back from a license to the licenses in the pane', (
       tester,
     ) async {
       LicenseRegistry.reset();
+      addTearDown(LicenseRegistry.reset);
       LicenseRegistry.addLicense(
         () => Stream.value(
           const LicenseEntryWithLineBreaks(['a package'], 'a license'),
@@ -296,6 +297,7 @@ void main() {
       await tester.tap(find.text('a package'));
       await tester.pumpAndSettle();
       expect(find.text('a license'), findsOneWidget);
+      expect(backButtonOf(PackageLicensePage), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -306,7 +308,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
-      expect(find.byType(LicensePage), findsNothing);
+      expect(find.byType(AppLicensePage), findsNothing);
       expect(calendar, findsOneWidget);
     });
 

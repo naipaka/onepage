@@ -1,5 +1,5 @@
 import 'package:clock/clock.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,71 +8,94 @@ import 'package:theme/theme.dart';
 import 'package:widgets/widgets.dart';
 
 import '../../app_asset.dart';
+import '../../router/src/app_routes.dart';
+import '../../untranslated_texts.dart';
+import '../../widgets/widgets.dart';
 
 /// {@template onepage.AppLicensePage}
-/// License page to display the app license.
+/// License page to display the app and the packages it is built with.
 /// {@endtemplate}
-class AppLicensePage extends HookConsumerWidget {
+class AppLicensePage extends ConsumerWidget {
   /// {@macro onepage.AppLicensePage}
   const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final packageInfo = ref.watch(packageInfoProvider);
+    final licenses = ref.watch(licensesProvider);
 
-    final licensePageKey = useMemoized(GlobalKey.new);
-    final navigatorKey = useMemoized(GlobalKey<NavigatorState>.new);
+    final localizations = MaterialLocalizations.of(context);
 
-    final t = context.t;
-    final colorScheme = context.colorScheme;
-    final theme = Theme.of(context);
-
-    final now = clock.now();
-
-    return Theme(
-      data: theme.copyWith(
-        cardColor: colorScheme.surface,
-        textTheme: theme.textTheme.apply(
-          bodyColor: colorScheme.onSurface,
-        ),
-      ),
-      child: _PaneNavigator(
-        navigatorKey: navigatorKey,
-        child: LicensePage(
-          key: licensePageKey,
-          applicationName: packageInfo.appName,
-          applicationVersion: packageInfo.version,
-          applicationIcon: Image.asset(
-            AppAsset.icon.path,
-            width: 120,
-            height: 120,
-          ),
-          applicationLegalese: '© ${now.year} ${t.organization}',
+    return Scaffold(
+      appBar: AppBar(title: Text(localizations.licensesPageTitle)),
+      body: SafeArea(
+        child: ListView(
+          children: [
+            const _AboutApp(),
+            ...licenses.when(
+              data: (licenses) => [
+                for (final package in licenses.packages)
+                  HapticNavigationListTile(
+                    title: Text(package),
+                    subtitle: Text(
+                      localizations.licensesPackageDetailText(
+                        licenses.entriesOf(package).length,
+                      ),
+                    ),
+                    onTap: () {
+                      PackageLicenseRouteData(packageName: package).go(context);
+                    },
+                  ),
+              ],
+              error: (error, _) => [
+                Center(child: BodyMediumText(error.toString())),
+              ],
+              loading: () => [centerLoadingIndicator],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Gives [child] a navigator of its own in the pane, because [LicensePage]
-/// shows a back button whenever its navigator can pop.
-class _PaneNavigator extends StatelessWidget {
-  const new({required this.navigatorKey, required this.child});
-
-  final GlobalKey<NavigatorState> navigatorKey;
-  final Widget child;
+/// The name, icon, version, and copyright of the app.
+class _AboutApp extends ConsumerWidget {
+  const new();
 
   @override
-  Widget build(BuildContext context) {
-    if (TwoPaneScope.of(context) == null) {
-      return child;
-    }
-    return NavigatorPopHandler(
-      onPopWithResult: (_) => navigatorKey.currentState?.maybePop(),
-      child: Navigator(
-        key: navigatorKey,
-        pages: [MaterialPage<void>(child: child)],
-        onDidRemovePage: (_) {},
+  Widget build(BuildContext context, WidgetRef ref) {
+    final packageInfo = ref.watch(packageInfoProvider);
+
+    final color = context.colorScheme.onSurface;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: Column(
+        children: [
+          HeadlineSmallText(
+            packageInfo.appName,
+            color: color,
+            textAlign: TextAlign.center,
+          ),
+          Image.asset(AppAsset.icon.path, width: 120, height: 120),
+          BodyMediumText(
+            packageInfo.version,
+            color: color,
+            textAlign: TextAlign.center,
+          ),
+          const Gap(18),
+          BodySmallText(
+            '© ${clock.now().year} ${context.t.organization}',
+            color: color,
+            textAlign: TextAlign.center,
+          ),
+          const Gap(18),
+          BodyMediumText(
+            UntranslatedTexts.poweredByFlutter,
+            color: color,
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

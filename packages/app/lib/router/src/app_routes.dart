@@ -34,6 +34,11 @@ part 'app_routes.g.dart';
     ),
     TypedGoRoute<LicenseRouteData>(
       path: LicenseRouteData.path,
+      routes: [
+        TypedGoRoute<PackageLicenseRouteData>(
+          path: PackageLicenseRouteData.path,
+        ),
+      ],
     ),
   ],
 )
@@ -196,5 +201,25 @@ class LicenseRouteData extends PaneRouteData with $LicenseRouteData {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AppLicensePage();
+  }
+}
+
+/// {@template onepage.PackageLicenseRouteData}
+/// Route data of the licenses of a package.
+/// {@endtemplate}
+class PackageLicenseRouteData extends PaneRouteData
+    with $PackageLicenseRouteData {
+  /// {@macro onepage.PackageLicenseRouteData}
+  const new({required this.packageName});
+
+  /// The route path.
+  static const path = ':packageName';
+
+  /// The name of the package.
+  final String packageName;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return PackageLicensePage(packageName: packageName);
   }
 }
