@@ -1,0 +1,24 @@
+name: Draw golden images
+permissions:
+  contents: read
+on:
+  push:
+    branches: [feat/support-two-panes]
+jobs:
+  draw:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+      - run: flutter test --update-goldens test/golden/pages/app_license_page_golden_test.dart test/golden/pages/two_panes_golden_test.dart
+        working-directory: packages/app
+      - run: flutter test --tags=golden
+        working-directory: packages/app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldens
+          path: |
+            packages/app/test/golden/pages/goldens/app_license_page_*.png
+            packages/app/test/golden/pages/goldens/package_license_page_*.png
+            packages/app/test/golden/pages/goldens/two_panes_*.png
