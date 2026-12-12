@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider_utils/provider_utils.dart';
 import 'package:theme/theme.dart';
@@ -22,7 +23,7 @@ class PackageLicensePage extends ConsumerWidget {
       licenseParagraphsProvider(packageName),
     );
 
-    final localizations = MaterialLocalizations.of(context);
+    final t = context.t;
     final textTheme = context.textTheme;
     final color = context.colorScheme.onSurface;
 
@@ -34,59 +35,84 @@ class PackageLicensePage extends ConsumerWidget {
             Text(packageName),
             if (licenses.value case final licenses?)
               Text(
-                localizations.licensesPackageDetailText(
-                  licenses.entriesOf(packageName).length,
-                ),
+                t.license.count(count: licenses.entriesOf(packageName).length),
                 style: textTheme.titleSmall?.copyWith(color: color),
               ),
           ],
         ),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          children: [
-            ...licenseParagraphs.when(
-              data: (licenses) => [
-                for (final paragraphs in licenses) ...[
-                  const Padding(
-                    padding: EdgeInsets.all(18),
-                    child: Divider(),
-                  ),
-                  for (final paragraph in paragraphs)
-                    if (paragraph.indent == LicenseParagraph.centeredIndent)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 16),
-                        child: BodySmallText(
-                          paragraph.text,
-                          color: color,
-                          textAlign: TextAlign.center,
-                          fontWeight: FontWeight.bold,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              sliver: switch (licenseParagraphs) {
+                AsyncData(value: final licenses) => SliverMainAxisGroup(
+                  slivers: [
+                    for (final paragraphs in licenses) ...[
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.all(18),
+                          child: Divider(),
                         ),
-                      )
-                    else
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          top: 8,
-                          start: 16.0 * paragraph.indent,
-                        ),
-                        child: BodySmallText(paragraph.text, color: color),
                       ),
-                ],
-              ],
-              error: (error, _) => [
-                Center(child: BodyMediumText(error.toString())),
-              ],
-              loading: () => [
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: centerLoadingIndicator,
+                      SliverList.builder(
+                        itemCount: paragraphs.length,
+                        itemBuilder: (context, index) {
+                          return _LicenseParagraph(
+                            paragraph: paragraphs[index],
+                            color: color,
+                          );
+                        },
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+                AsyncError(:final error) => SliverToBoxAdapter(
+                  child: Center(child: BodyMediumText(error.toString())),
+                ),
+                AsyncLoading() => const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: centerLoadingIndicator,
+                  ),
+                ),
+              },
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A paragraph of a license, centered and bold for a heading, and indented
+/// otherwise.
+class _LicenseParagraph extends StatelessWidget {
+  const new({required this.paragraph, required this.color});
+
+  final LicenseParagraph paragraph;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    if (paragraph.indent == LicenseParagraph.centeredIndent) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: BodySmallText(
+          paragraph.text,
+          color: color,
+          textAlign: TextAlign.center,
+          fontWeight: FontWeight.bold,
+        ),
+      );
+    }
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        top: 8,
+        start: 16.0 * paragraph.indent,
+      ),
+      child: BodySmallText(paragraph.text, color: color),
     );
   }
 }

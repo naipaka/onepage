@@ -144,3 +144,8 @@ export:
   actions:
     exportMonth: "Export by Month"
     export: "Export"
+license:
+  title: "Licenses"
+  count(param=count):
+    one: "$count license"
+    other: "$count licenses"

@@ -57,6 +57,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$search$en search = Translations$search$en._(_root);
 	late final Translations$notification$en notification = Translations$notification$en._(_root);
 	late final Translations$export$en export = Translations$export$en._(_root);
+	late final Translations$license$en license = Translations$license$en._(_root);
 }
 
 // Path: initialization
@@ -396,6 +397,24 @@ class Translations$export$en {
 	String get comingSoon => 'Coming in future updates';
 
 	late final Translations$export$actions$en actions = Translations$export$actions$en._(_root);
+}
+
+// Path: license
+class Translations$license$en {
+	Translations$license$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Licenses'
+	String get title => 'Licenses';
+
+	/// en: '(one) {$count license} (other) {$count licenses}'
+	String count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
+		one: '${count} license',
+		other: '${count} licenses',
+	);
 }
 
 // Path: updateRequest.button
@@ -769,6 +788,8 @@ extension on Translations {
 			'export.comingSoon' => 'Coming in future updates',
 			'export.actions.exportMonth' => 'Export by Month',
 			'export.actions.export' => 'Export',
+			'license.title' => 'Licenses',
+			'license.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} license', other: '${count} licenses', ), 
 			_ => null,
 		};
 	}

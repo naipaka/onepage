@@ -23,34 +23,39 @@ class AppLicensePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final licenses = ref.watch(licensesProvider);
 
-    final localizations = MaterialLocalizations.of(context);
+    final t = context.t;
 
     return Scaffold(
-      appBar: AppBar(title: Text(localizations.licensesPageTitle)),
+      appBar: AppBar(title: Text(t.license.title)),
       body: SafeArea(
-        child: ListView(
-          children: [
-            const _AboutApp(),
-            ...licenses.when(
-              data: (licenses) => [
-                for (final package in licenses.packages)
-                  HapticNavigationListTile(
+        child: CustomScrollView(
+          slivers: [
+            const SliverToBoxAdapter(child: _AboutApp()),
+            switch (licenses) {
+              AsyncData(value: final licenses) => SliverList.builder(
+                itemCount: licenses.packages.length,
+                itemBuilder: (context, index) {
+                  final package = licenses.packages[index];
+                  return HapticNavigationListTile(
                     title: Text(package),
                     subtitle: Text(
-                      localizations.licensesPackageDetailText(
-                        licenses.entriesOf(package).length,
+                      t.license.count(
+                        count: licenses.entriesOf(package).length,
                       ),
                     ),
                     onTap: () {
                       PackageLicenseRouteData(packageName: package).go(context);
                     },
-                  ),
-              ],
-              error: (error, _) => [
-                Center(child: BodyMediumText(error.toString())),
-              ],
-              loading: () => [centerLoadingIndicator],
-            ),
+                  );
+                },
+              ),
+              AsyncError(:final error) => SliverToBoxAdapter(
+                child: Center(child: BodyMediumText(error.toString())),
+              ),
+              AsyncLoading() => const SliverToBoxAdapter(
+                child: centerLoadingIndicator,
+              ),
+            },
           ],
         ),
       ),

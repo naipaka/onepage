@@ -141,3 +141,7 @@ export:
   actions:
     exportMonth: "月別エクスポート"
     export: "エクスポート"
+license:
+  title: "ライセンス"
+  count(param=count):
+    other: "ライセンス: $count 件"
