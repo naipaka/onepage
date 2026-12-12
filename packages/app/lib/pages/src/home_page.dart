@@ -163,8 +163,6 @@ class HomePage extends HookConsumerWidget {
                       onVisibleDateChanged: (date) {
                         visibleDateState.value = date;
                       },
-                      // About 43 Japanese characters in a line.
-                      maxWidth: layout == null ? double.infinity : 720,
                     ),
                   ),
                 ),
@@ -182,14 +180,10 @@ class _DiaryList extends ConsumerWidget {
   const new({
     required this.controller,
     required this.onVisibleDateChanged,
-    required this.maxWidth,
   });
 
   final ScrollCalendarController controller;
   final ValueChanged<DateTime> onVisibleDateChanged;
-
-  /// The largest width of a diary.
-  final double maxWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -234,7 +228,8 @@ class _DiaryList extends ConsumerWidget {
             loadMoreNewer: cachedDiariesNotifier.loadMoreNewer,
             onVisibleDateChanged: onVisibleDateChanged,
             loadingIndicator: centerLoadingIndicator,
-            maxContentWidth: maxWidth,
+            // About 43 Japanese characters in a line.
+            maxContentWidth: 720,
             separatorBuilder: (_, date) {
               if (date.day != 1) {
                 return const Gap(32);

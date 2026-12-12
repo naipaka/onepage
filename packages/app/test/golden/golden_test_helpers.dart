@@ -78,7 +78,7 @@ abstract final class GoldenTestHelpers {
     Widget widget,
     String name, {
     required GoldenVariant variant,
-    Size size = const Size(375, 812),
+    Size? size,
     List<ui.DisplayFeature> displayFeatures = const [],
     DateTime? now,
     PrefsClient? prefsClient,
@@ -92,10 +92,11 @@ abstract final class GoldenTestHelpers {
       () => LocaleSettings.setLocaleRaw(variant.locale.languageCode),
     );
 
-    await tester.binding.setSurfaceSize(size);
+    final screenSize = size ?? const Size(375, 812);
+    await tester.binding.setSurfaceSize(screenSize);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     tester.view
-      ..physicalSize = size
+      ..physicalSize = screenSize
       ..devicePixelRatio = 1.0
       ..displayFeatures = displayFeatures;
     addTearDown(tester.view.reset);
