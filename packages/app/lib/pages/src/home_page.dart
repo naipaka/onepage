@@ -48,8 +48,7 @@ class HomePage extends HookConsumerWidget {
     // Create a controller to manage the scroll position of the calendar.
     final scrollCalendarController = useMemoized(ScrollCalendarController.new);
 
-    final layout = AdaptiveLayoutScope.of(context);
-    final isSinglePane = layout is SinglePaneLayout;
+    final isSinglePane = AdaptiveLayoutScope.of(context) is SinglePaneLayout;
     final colorScheme = context.colorScheme;
 
     // Jump to a specified date in the calendar.
@@ -91,188 +90,132 @@ class HomePage extends HookConsumerWidget {
       await jumpToSpecifiedDate(selectedDate);
     }
 
-    return Material(
-      color: colorScheme.surface,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (layout case TwoPaneLayout(
-            :final railEnd,
-            :final paneEnd,
-            :final detailStart,
-          )) ...[
-            SizedBox(
-              width: railEnd,
-              child: NavigationPaneRail(onSearchTap: searchDiary),
-            ),
-            SizedBox(
-              width: paneEnd - railEnd,
-              child: _CalendarPane(onDateSelected: jumpToSpecifiedDate),
-            ),
-            SizedBox(width: detailStart - paneEnd),
-          ],
-          Expanded(
-            key: K.homePage,
-            child: MediaQuery.removePadding(
-              context: context,
-              removeLeft: !isSinglePane,
-              child: Scaffold(
-                appBar: AppBar(
-                  title: ValueListenableBuilder(
-                    valueListenable: visibleDateState,
-                    builder: (context, value, child) {
-                      return Text(value.yMMMM(context.locale.languageCode));
-                    },
-                  ),
-                  automaticallyImplyLeading: isSinglePane,
-                  actions: [
-                    if (isSinglePane) ...[
-                      HapticIconButton(
-                        onPressed: searchDiary,
-                        icon: const Icon(Icons.search),
-                      ),
-                      HapticIconButton(
-                        key: K.diaryDatePickerButton,
-                        onPressed: () async {
-                          final selectedDate =
-                              await _DiaryEntryDatePickerDialog.show(
-                                context,
-                                initialDate: visibleDateState.value,
-                              );
-                          if (!context.mounted || selectedDate == null) {
-                            return;
-                          }
-                          await jumpToSpecifiedDate(selectedDate);
-                        },
-                        icon: const Icon(Icons.calendar_month_outlined),
-                      ),
-                    ],
-                  ],
-                ),
-                drawer: isSinglePane ? const _Drawer() : null,
-                body: KeyboardToolbar(
-                  actions: (scope) {
-                    return [
-                      // Undo/Redo buttons for text editing.
-                      TextHistoryActionButton.undo(scope: scope),
-                      TextHistoryActionButton.redo(scope: scope),
-                      // Image selection button
-                      _ImageSelectionActionButton(scope: scope),
-                    ];
-                  },
-                  onDismiss: checkInAppReview,
-                  child: SafeArea(
-                    bottom: false,
-                    child: _DiaryList(
-                      controller: scrollCalendarController,
-                      onVisibleDateChanged: (date) {
-                        visibleDateState.value = date;
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
+    return AdaptiveScaffold(
+      rail: NavigationPaneRail(onSearchTap: searchDiary),
+      pane: _CalendarPane(onDateSelected: jumpToSpecifiedDate),
+      detail: Scaffold(
+        key: K.homePage,
+        appBar: AppBar(
+          title: ValueListenableBuilder(
+            valueListenable: visibleDateState,
+            builder: (context, value, child) {
+              return Text(value.yMMMM(context.locale.languageCode));
+            },
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The diaries of the dates in a scrollable list.
-class _DiaryList extends ConsumerWidget {
-  const new({
-    required this.controller,
-    required this.onVisibleDateChanged,
-  });
-
-  final ScrollCalendarController controller;
-  final ValueChanged<DateTime> onVisibleDateChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cachedDiaries = ref.watch(cachedDiariesProvider);
-    final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
-
-    final colorScheme = context.colorScheme;
-
-    return cachedDiaries.when(
-      loading: () => centerLoadingIndicator,
-      error: (_, _) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error, color: colorScheme.error),
-            const Gap(8),
-            BodyLargeText(
-              context.t.home.loadFailed,
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            HapticFilledButton(
-              onPressed: cachedDiariesNotifier.retry,
-              child: Text(context.t.home.retry),
-            ),
+          automaticallyImplyLeading: isSinglePane,
+          actions: [
+            if (isSinglePane) ...[
+              HapticIconButton(
+                onPressed: searchDiary,
+                icon: const Icon(Icons.search),
+              ),
+              HapticIconButton(
+                key: K.diaryDatePickerButton,
+                onPressed: () async {
+                  final selectedDate = await _DiaryEntryDatePickerDialog.show(
+                    context,
+                    initialDate: visibleDateState.value,
+                  );
+                  if (!context.mounted || selectedDate == null) {
+                    return;
+                  }
+                  await jumpToSpecifiedDate(selectedDate);
+                },
+                icon: const Icon(Icons.calendar_month_outlined),
+              ),
+            ],
           ],
         ),
-      ),
-      data: (diariesWithDates) {
-        final diaries = diariesWithDates.diaries;
-        final dates = diariesWithDates.dates;
-        // Wrapped with [TextFieldTapRegion] to prevent keyboard
-        // hiding when tapping text fields during scroll.
-        // By wrapping with [TextFieldTapRegion],
-        // the TextField's onTapOutside event will not fire.
-        return TextFieldTapRegion(
-          child: VerticalScrollCalendar(
-            key: K.diaryCalendar,
-            controller: controller,
-            dates: dates,
-            loadMoreOlder: cachedDiariesNotifier.loadMoreOlder,
-            loadMoreNewer: cachedDiariesNotifier.loadMoreNewer,
-            onVisibleDateChanged: onVisibleDateChanged,
-            loadingIndicator: centerLoadingIndicator,
-            // About 43 Japanese characters in a line.
-            maxContentWidth: 720,
-            separatorBuilder: (_, date) {
-              if (date.day != 1) {
-                return const Gap(32);
-              }
-              return const Padding(
-                padding: EdgeInsets.all(32),
-                child: DashedDivider(
-                  dashedHeight: 2,
-                  dashedWidth: 2,
-                  dashedSpace: 16,
-                ),
-              );
-            },
-            dateItemBuilder: (_, date) {
-              final diary = diaries.firstWhereOrNull(
-                (e) => DateUtils.isSameDay(e.entry.date, date),
-              );
+        drawer: isSinglePane ? const _Drawer() : null,
+        body: KeyboardToolbar(
+          actions: (scope) {
+            return [
+              // Undo/Redo buttons for text editing.
+              TextHistoryActionButton.undo(scope: scope),
+              TextHistoryActionButton.redo(scope: scope),
+              // Image selection button
+              _ImageSelectionActionButton(scope: scope),
+            ];
+          },
+          onDismiss: checkInAppReview,
+          child: SafeArea(
+            bottom: false,
+            child: Consumer(
+              builder: (context, ref, child) {
+                final cachedDiaries = ref.watch(cachedDiariesProvider);
+                return cachedDiaries.when(
+                  loading: () => centerLoadingIndicator,
+                  error: (_, _) => Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error, color: colorScheme.error),
+                        const Gap(8),
+                        BodyLargeText(
+                          context.t.home.loadFailed,
+                          textAlign: TextAlign.center,
+                        ),
+                        const Gap(16),
+                        HapticFilledButton(
+                          onPressed: cachedDiariesNotifier.retry,
+                          child: Text(context.t.home.retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                  data: (diariesWithDates) {
+                    final diaries = diariesWithDates.diaries;
+                    final dates = diariesWithDates.dates;
+                    // Wrapped with [TextFieldTapRegion] to prevent keyboard
+                    // hiding when tapping text fields during scroll.
+                    // By wrapping with [TextFieldTapRegion],
+                    // the TextField's onTapOutside event will not fire.
+                    return TextFieldTapRegion(
+                      child: VerticalScrollCalendar(
+                        key: K.diaryCalendar,
+                        controller: scrollCalendarController,
+                        dates: dates,
+                        loadMoreOlder: cachedDiariesNotifier.loadMoreOlder,
+                        loadMoreNewer: cachedDiariesNotifier.loadMoreNewer,
+                        onVisibleDateChanged: (date) {
+                          visibleDateState.value = date;
+                        },
+                        loadingIndicator: centerLoadingIndicator,
+                        maxContentWidth: 720,
+                        separatorBuilder: (_, date) {
+                          if (date.day != 1) {
+                            return const Gap(32);
+                          }
+                          return const Padding(
+                            padding: EdgeInsets.all(32),
+                            child: DashedDivider(
+                              dashedHeight: 2,
+                              dashedWidth: 2,
+                              dashedSpace: 16,
+                            ),
+                          );
+                        },
+                        dateItemBuilder: (_, date) {
+                          final diary = diaries.firstWhereOrNull(
+                            (e) => DateUtils.isSameDay(e.entry.date, date),
+                          );
 
-              return _DiaryItem(
-                scrollCalendarController: controller,
-                date: date,
-                diary: diary,
-              );
-            },
+                          return _DiaryItem(
+                            scrollCalendarController: scrollCalendarController,
+                            date: date,
+                            diary: diary,
+                          );
+                        },
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
           ),
-        );
-      },
+        ),
+      ),
     );
-  }
-}
-
-extension on DiariesWithDates {
-  /// The dates of the diaries with a text.
-  Set<DateTime> get writtenDates {
-    return {
-      for (final diary in this.diaries)
-        if (diary.entry.content.trim().isNotEmpty) diary.entry.date,
-    };
   }
 }
 
@@ -291,6 +234,15 @@ class _CalendarPane extends HookConsumerWidget {
     final selectedDate = useState<DateTime?>(null);
     final location = useLocation();
 
+    final diaries = diariesWithDates?.diaries ?? [];
+
+    final entries = diaries.where((diary) {
+      return diary.entry.content.trim().isNotEmpty;
+    });
+    final entryDates = entries.map((diary) {
+      return diary.entry.date;
+    }).toSet();
+
     return Offstage(
       offstage: location != const HomeRouteData().location,
       child: PaneContent(
@@ -305,7 +257,7 @@ class _CalendarPane extends HookConsumerWidget {
               child: MonthCalendar(
                 initialMonth: today,
                 selectedDate: selectedDate.value,
-                markedDates: diariesWithDates?.writtenDates ?? {},
+                markedDates: entryDates,
                 // Loads the month to mark its diaries.
                 onMonthChanged: cachedDiariesNotifier.loadThrough,
                 onDateSelected: (date) {
@@ -603,9 +555,18 @@ class _DiaryEntryDatePickerDialog extends ConsumerWidget {
     final diariesWithDates = ref.watch(cachedDiariesProvider).value;
     final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
 
+    final diaries = diariesWithDates?.diaries ?? [];
+
+    final entries = diaries.where((diary) {
+      return diary.entry.content.trim().isNotEmpty;
+    });
+    final entryDates = entries.map((diary) {
+      return diary.entry.date;
+    }).toSet();
+
     return CalendarDatePickerDialog(
       initialDate: initialDate,
-      markedDates: diariesWithDates?.writtenDates ?? {},
+      markedDates: entryDates,
       // Loads the month to mark its diaries.
       onMonthChanged: cachedDiariesNotifier.loadThrough,
       cancelLabel: t.home.datePickerCancel,

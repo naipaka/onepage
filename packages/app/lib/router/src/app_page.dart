@@ -132,7 +132,6 @@ class _PanePageRoute<T> extends PageRoute<T>
     if (!_isInPane) {
       return super.reverseTransitionDuration;
     }
-    // The rail moves past the page below, and the back button moves to it.
     final location = GoRouter.of(
       navigator!.context,
     ).routerDelegate.currentConfiguration.uri.path;

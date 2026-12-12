@@ -2,6 +2,7 @@
 library;
 
 export 'src/adaptive_layout_scope.dart';
+export 'src/adaptive_scaffold.dart';
 export 'src/calendar_date_picker_dialog.dart';
 export 'src/center_loading_indicator.dart';
 export 'src/dashed_divider.dart';

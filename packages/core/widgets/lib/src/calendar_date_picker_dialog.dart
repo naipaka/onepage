@@ -49,7 +49,20 @@ class CalendarDatePickerDialog extends StatefulWidget {
 }
 
 class _CalendarDatePickerDialogState extends State<CalendarDatePickerDialog> {
-  late DateTime _selectedDate = widget.initialDate;
+  late DateTime _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = widget.initialDate;
+  }
+
+  /// Select a date
+  void _selectDate(DateTime date) {
+    setState(() {
+      _selectedDate = date;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,11 +82,7 @@ class _CalendarDatePickerDialogState extends State<CalendarDatePickerDialog> {
           lastDate: widget.lastDate,
           markedDates: widget.markedDates,
           onMonthChanged: widget.onMonthChanged,
-          onDateSelected: (date) {
-            setState(() {
-              _selectedDate = date;
-            });
-          },
+          onDateSelected: _selectDate,
         ),
       ),
       actions: [

@@ -6,7 +6,6 @@ import 'package:widgets/widgets.dart';
 /// landscape, shows the same screens as a phone in portrait.
 const appLayoutSizes = AdaptiveLayoutSizes(
   railWidth: 88,
-  // Seven days of 48 in the calendar, and a padding of 16 on both sides.
   paneWidth: 368,
   minPaneWidth: 320,
   minDetailWidth: 360,

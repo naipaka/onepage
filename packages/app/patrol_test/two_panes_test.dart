@@ -12,13 +12,16 @@ void main() {
   patrol('splits a half-open screen at the fold', ($) async {
     await createApp($);
 
-    final fold = MediaQuery.displayFeaturesOf($.tester.element($(App)))
-        .where(
-          (feature) =>
-              feature.state == DisplayFeatureState.postureHalfOpened &&
-              feature.bounds.height > feature.bounds.width,
-        )
-        .firstOrNull;
+    bool isVerticalHalfOpenedFold(DisplayFeature feature) {
+      final isHalfOpened =
+          feature.state == DisplayFeatureState.postureHalfOpened;
+      final isVertical = feature.bounds.height > feature.bounds.width;
+      return isHalfOpened && isVertical;
+    }
+
+    final fold = MediaQuery.displayFeaturesOf(
+      $.tester.element($(App)),
+    ).where(isVerticalHalfOpenedFold).firstOrNull;
     if (fold == null) {
       markTestSkipped('The device is not half open along a vertical fold.');
       return;

@@ -138,13 +138,16 @@ class AdaptiveLayoutScope extends StatelessWidget {
     final railEnd = viewPadding.left + sizes.railWidth;
     final detailEnd = size.width - viewPadding.right;
 
+    bool isVerticalHalfOpenedFold(DisplayFeature feature) {
+      final isHalfOpened =
+          feature.state == DisplayFeatureState.postureHalfOpened;
+      final crossesWindow =
+          feature.bounds.top <= 0 && feature.bounds.bottom >= size.height;
+      return isHalfOpened && crossesWindow;
+    }
+
     final fold = displayFeatures
-        .where(
-          (feature) =>
-              feature.state == DisplayFeatureState.postureHalfOpened &&
-              feature.bounds.top <= 0 &&
-              feature.bounds.bottom >= size.height,
-        )
+        .where(isVerticalHalfOpenedFold)
         .map((feature) => feature.bounds)
         .firstOrNull;
 
