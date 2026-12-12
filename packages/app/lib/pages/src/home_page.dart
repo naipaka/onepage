@@ -48,7 +48,8 @@ class HomePage extends HookConsumerWidget {
     // Create a controller to manage the scroll position of the calendar.
     final scrollCalendarController = useMemoized(ScrollCalendarController.new);
 
-    final layout = TwoPaneScope.of(context);
+    final layout = AdaptiveLayoutScope.of(context);
+    final isSinglePane = layout is SinglePaneLayout;
     final colorScheme = context.colorScheme;
 
     // Jump to a specified date in the calendar.
@@ -95,22 +96,26 @@ class HomePage extends HookConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (layout != null) ...[
+          if (layout case TwoPaneLayout(
+            :final railEnd,
+            :final paneEnd,
+            :final detailStart,
+          )) ...[
             SizedBox(
-              width: layout.railEnd,
+              width: railEnd,
               child: NavigationPaneRail(onSearchTap: searchDiary),
             ),
             SizedBox(
-              width: layout.paneEnd - layout.railEnd,
+              width: paneEnd - railEnd,
               child: _CalendarPane(onDateSelected: jumpToSpecifiedDate),
             ),
-            SizedBox(width: layout.detailStart - layout.paneEnd),
+            SizedBox(width: detailStart - paneEnd),
           ],
           Expanded(
             key: K.homePage,
             child: MediaQuery.removePadding(
               context: context,
-              removeLeft: layout != null,
+              removeLeft: !isSinglePane,
               child: Scaffold(
                 appBar: AppBar(
                   title: ValueListenableBuilder(
@@ -119,9 +124,9 @@ class HomePage extends HookConsumerWidget {
                       return Text(value.yMMMM(context.locale.languageCode));
                     },
                   ),
-                  automaticallyImplyLeading: layout == null,
+                  automaticallyImplyLeading: isSinglePane,
                   actions: [
-                    if (layout == null) ...[
+                    if (isSinglePane) ...[
                       HapticIconButton(
                         onPressed: searchDiary,
                         icon: const Icon(Icons.search),
@@ -144,7 +149,7 @@ class HomePage extends HookConsumerWidget {
                     ],
                   ],
                 ),
-                drawer: layout == null ? const _Drawer() : null,
+                drawer: isSinglePane ? const _Drawer() : null,
                 body: KeyboardToolbar(
                   actions: (scope) {
                     return [

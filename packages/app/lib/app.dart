@@ -2,10 +2,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:theme/theme.dart';
+import 'package:widgets/widgets.dart';
 
+import 'app_layout_sizes.dart';
 import 'pages/src/initialization_page.dart';
 import 'router/router.dart';
-import 'widgets/widgets.dart';
 
 /// {@template onepage.App}
 /// The main application widget.
@@ -24,7 +25,8 @@ class App extends ConsumerWidget {
       locale: context.locale,
       supportedLocales: supportedLocales,
       localizationsDelegates: localizationsDelegates,
-      builder: (_, child) => AppTwoPaneScope(
+      builder: (_, child) => AdaptiveLayoutScope(
+        sizes: appLayoutSizes,
         child: InitializationPage(onInitialized: (_) => child),
       ),
     );

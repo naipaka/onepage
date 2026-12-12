@@ -26,7 +26,10 @@ class NotificationsPage extends HookConsumerWidget {
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
             // The rows have the padding of the pane themselves.
-            horizontal: TwoPaneScope.of(context) == null ? 16 : 0,
+            horizontal: switch (AdaptiveLayoutScope.of(context)) {
+              SinglePaneLayout() => 16,
+              TwoPaneLayout() => 0,
+            },
           ),
           child: const Column(
             children: [

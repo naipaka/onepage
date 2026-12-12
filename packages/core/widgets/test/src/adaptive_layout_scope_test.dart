@@ -33,14 +33,32 @@ void main() {
     });
   });
 
-  group('TwoPaneScope', () {
-    Future<TwoPaneLayout?> pumpLayout(
+  group('SinglePaneLayout', () {
+    test('equals another single-pane layout', () {
+      expect(const SinglePaneLayout(), const SinglePaneLayout());
+      expect(
+        const SinglePaneLayout().hashCode,
+        const SinglePaneLayout().hashCode,
+      );
+      expect(
+        const SinglePaneLayout(),
+        isNot(const TwoPaneLayout(railEnd: 88, paneEnd: 456, detailStart: 456)),
+      );
+    });
+
+    test('shows its name as text', () {
+      expect(const SinglePaneLayout().toString(), 'SinglePaneLayout()');
+    });
+  });
+
+  group('AdaptiveLayoutScope', () {
+    Future<AdaptiveLayout> pumpLayout(
       WidgetTester tester, {
       required Size size,
       EdgeInsets viewPadding = EdgeInsets.zero,
       List<DisplayFeature> displayFeatures = const [],
     }) async {
-      TwoPaneLayout? layout;
+      late AdaptiveLayout layout;
       await tester.pumpWidget(
         MediaQuery(
           data: MediaQueryData(
@@ -48,15 +66,17 @@ void main() {
             viewPadding: viewPadding,
             displayFeatures: displayFeatures,
           ),
-          child: TwoPaneScope(
-            railWidth: 88,
-            paneWidth: 368,
-            minPaneWidth: 320,
-            minDetailWidth: 360,
-            minHeight: 480,
+          child: AdaptiveLayoutScope(
+            sizes: const AdaptiveLayoutSizes(
+              railWidth: 88,
+              paneWidth: 368,
+              minPaneWidth: 320,
+              minDetailWidth: 360,
+              minHeight: 480,
+            ),
             child: Builder(
               builder: (context) {
-                layout = TwoPaneScope.of(context);
+                layout = AdaptiveLayoutScope.of(context);
                 return const SizedBox.shrink();
               },
             ),
@@ -84,11 +104,17 @@ void main() {
       tester,
     ) async {
       expect(await pumpLayout(tester, size: const Size(816, 600)), flatLayout);
-      expect(await pumpLayout(tester, size: const Size(815, 600)), isNull);
+      expect(
+        await pumpLayout(tester, size: const Size(815, 600)),
+        const SinglePaneLayout(),
+      );
     });
 
     testWidgets('does not divide a phone in landscape', (tester) async {
-      expect(await pumpLayout(tester, size: const Size(956, 440)), isNull);
+      expect(
+        await pumpLayout(tester, size: const Size(956, 440)),
+        const SinglePaneLayout(),
+      );
     });
 
     testWidgets('keeps the safe area on the left and the right', (
@@ -110,7 +136,7 @@ void main() {
           size: const Size(875, 600),
           viewPadding: viewPadding,
         ),
-        isNull,
+        const SinglePaneLayout(),
       );
     });
 
@@ -178,21 +204,21 @@ void main() {
             ),
           ],
         ),
-        isNull,
+        const SinglePaneLayout(),
       );
     });
 
-    testWidgets('has no layout without a scope', (tester) async {
-      TwoPaneLayout? layout = flatLayout;
+    testWidgets('shows one screen at a time without a scope', (tester) async {
+      AdaptiveLayout layout = flatLayout;
       await tester.pumpWidget(
         Builder(
           builder: (context) {
-            layout = TwoPaneScope.of(context);
+            layout = AdaptiveLayoutScope.of(context);
             return const SizedBox.shrink();
           },
         ),
       );
-      expect(layout, isNull);
+      expect(layout, const SinglePaneLayout());
     });
   });
 }

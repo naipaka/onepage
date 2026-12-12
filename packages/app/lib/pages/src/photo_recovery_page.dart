@@ -40,7 +40,10 @@ class PhotoRecoveryPage extends ConsumerWidget {
 
     final t = context.t;
     final images = externalDiaryImages.value ?? [];
-    final horizontalPadding = TwoPaneScope.of(context) == null ? 24.0 : 16.0;
+    final horizontalPadding = switch (AdaptiveLayoutScope.of(context)) {
+      SinglePaneLayout() => 24.0,
+      TwoPaneLayout() => 16.0,
+    };
 
     Future<void> showSettingsDialog() async {
       final result = await showOkCancelAlertDialog(

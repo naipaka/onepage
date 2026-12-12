@@ -10,6 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onepage/adapters/adapters.dart';
+import 'package:onepage/app_layout_sizes.dart';
 import 'package:onepage/keys.dart';
 import 'package:onepage/pages/pages.dart';
 import 'package:onepage/router/router.dart';
@@ -94,7 +95,10 @@ void main() {
                   supportedLocales: AppLocaleUtils.supportedLocales,
                   locale: const Locale('en'),
                   routerConfig: router,
-                  builder: (_, child) => AppTwoPaneScope(child: child!),
+                  builder: (_, child) => AdaptiveLayoutScope(
+                    sizes: appLayoutSizes,
+                    child: child!,
+                  ),
                 ),
               ),
             ),

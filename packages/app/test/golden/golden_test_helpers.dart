@@ -12,12 +12,13 @@ import 'package:hooks_riverpod/misc.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onepage/adapters/adapters.dart';
-import 'package:onepage/widgets/widgets.dart';
+import 'package:onepage/app_layout_sizes.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:photo_storage/photo_storage.dart';
 import 'package:prefs_client/prefs_client.dart';
 import 'package:provider_utils/provider_utils.dart';
 import 'package:theme/theme.dart';
+import 'package:widgets/widgets.dart';
 
 import '../utils/clients.dart';
 
@@ -141,7 +142,10 @@ abstract final class GoldenTestHelpers {
               localizationsDelegates: localizationsDelegates,
               supportedLocales: AppLocaleUtils.supportedLocales,
               locale: variant.locale,
-              builder: (_, child) => AppTwoPaneScope(child: child!),
+              builder: (_, child) => AdaptiveLayoutScope(
+                sizes: appLayoutSizes,
+                child: child!,
+              ),
               home: widget,
             ),
           ),

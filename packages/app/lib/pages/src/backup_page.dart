@@ -33,7 +33,10 @@ class BackupPage extends ConsumerWidget {
 
     final t = context.t;
     final explanationPadding = EdgeInsets.symmetric(
-      horizontal: TwoPaneScope.of(context) == null ? 32 : 0,
+      horizontal: switch (AdaptiveLayoutScope.of(context)) {
+        SinglePaneLayout() => 32,
+        TwoPaneLayout() => 0,
+      },
     );
 
     Future<void> runWithProgress({

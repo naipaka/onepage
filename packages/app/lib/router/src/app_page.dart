@@ -70,9 +70,9 @@ class _AppPageRoute<T> extends PageRoute<T>
     return super.buildTransitions(
       context,
       animation,
-      switch (TwoPaneScope.of(context)) {
-        null => secondaryAnimation,
-        _ => kAlwaysDismissedAnimation,
+      switch (AdaptiveLayoutScope.of(context)) {
+        SinglePaneLayout() => secondaryAnimation,
+        TwoPaneLayout() => kAlwaysDismissedAnimation,
       },
       child,
     );
@@ -107,13 +107,13 @@ class _PanePageRoute<T> extends PageRoute<T>
 
   @override
   void install() {
-    _isInPane = TwoPaneScope.of(navigator!.context) != null;
+    _isInPane = AdaptiveLayoutScope.of(navigator!.context) is TwoPaneLayout;
     super.install();
   }
 
   @override
   void changedExternalState() {
-    _isInPane = TwoPaneScope.of(navigator!.context) != null;
+    _isInPane = AdaptiveLayoutScope.of(navigator!.context) is TwoPaneLayout;
     if (animation!.isCompleted) {
       overlayEntries.first.opaque = opaque;
     }
@@ -166,31 +166,30 @@ class _PanePageRoute<T> extends PageRoute<T>
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final layout = TwoPaneScope.of(context);
     final transitions = super.buildTransitions(
       context,
       animation,
       secondaryAnimation,
       child,
     );
-    if (layout == null) {
-      return transitions;
-    }
-    return Padding(
-      padding: EdgeInsets.only(left: layout.railEnd),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: SizedBox(
-          width: layout.paneEnd - layout.railEnd,
-          child: ClipRect(
-            child: ExcludeSemantics(
-              excluding: !isCurrent,
-              child: PaneContent(child: transitions),
+    return switch (AdaptiveLayoutScope.of(context)) {
+      SinglePaneLayout() => transitions,
+      TwoPaneLayout(:final railEnd, :final paneEnd) => Padding(
+        padding: EdgeInsets.only(left: railEnd),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: SizedBox(
+            width: paneEnd - railEnd,
+            child: ClipRect(
+              child: ExcludeSemantics(
+                excluding: !isCurrent,
+                child: PaneContent(child: transitions),
+              ),
             ),
           ),
         ),
       ),
-    );
+    };
   }
 }
 
