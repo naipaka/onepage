@@ -105,6 +105,12 @@ class Translations$home$en {
 	/// en: 'Retry'
 	String get retry => 'Retry';
 
+	/// en: 'Calendar'
+	String get calendar => 'Calendar';
+
+	/// en: 'Search'
+	String get search => 'Search';
+
 	/// en: 'Notifications'
 	String get notifications => 'Notifications';
 
@@ -657,6 +663,8 @@ extension on Translations {
 			'home.title' => 'Home',
 			'home.loadFailed' => 'Could not load your diary',
 			'home.retry' => 'Retry',
+			'home.calendar' => 'Calendar',
+			'home.search' => 'Search',
 			'home.notifications' => 'Notifications',
 			'home.backup' => 'Backup',
 			'home.export' => 'Export',

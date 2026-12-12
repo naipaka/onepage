@@ -149,6 +149,7 @@ void main() {
       String name, {
       required GoldenVariant variant,
       Widget page = const HomePage(),
+      Size? size,
       bool recoveryRuns = false,
       List<String> recentDiarySearchTerms = const [],
       List<Override> overrides = const [],
@@ -161,6 +162,7 @@ void main() {
         page,
         name,
         variant: variant,
+        size: size,
         now: _now,
         dbClient: dbClient,
         photoStorage: photoStorage,
@@ -211,6 +213,17 @@ void main() {
           'home_page',
           variant: variant,
           page: const AutomaticPhotoRecovery(child: HomePage()),
+        );
+      });
+
+      testWidgets('renders the days in the middle of a phone in landscape '
+          'with ${variant.suffix}', (tester) async {
+        await expectGoldenMatches(
+          tester,
+          'home_page_landscape',
+          variant: variant,
+          // The iPhone 17 Pro Max in landscape.
+          size: const Size(956, 440),
         );
       });
 

@@ -83,6 +83,8 @@ class _Translations$home$ja implements Translations$home$en {
 	@override String get title => 'Home';
 	@override String get loadFailed => '日記を読み込めませんでした';
 	@override String get retry => '再試行';
+	@override String get calendar => 'Calendar';
+	@override String get search => 'Search';
 	@override String get notifications => 'Notifications';
 	@override String get backup => 'Backup';
 	@override String get export => 'Export';
@@ -416,6 +418,8 @@ extension on TranslationsJa {
 			'home.title' => 'Home',
 			'home.loadFailed' => '日記を読み込めませんでした',
 			'home.retry' => '再試行',
+			'home.calendar' => 'Calendar',
+			'home.search' => 'Search',
 			'home.notifications' => 'Notifications',
 			'home.backup' => 'Backup',
 			'home.export' => 'Export',
