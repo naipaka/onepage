@@ -12,6 +12,7 @@ void main() {
       WidgetTester tester, {
       required Size size,
       EdgeInsets padding = EdgeInsets.zero,
+      Widget pane = const SizedBox.expand(key: paneKey),
       Widget detail = const SizedBox.expand(key: detailKey),
     }) async {
       tester.view
@@ -32,7 +33,7 @@ void main() {
               ),
               child: AdaptiveScaffold(
                 rail: const SizedBox.expand(key: railKey),
-                pane: const SizedBox.expand(key: paneKey),
+                pane: pane,
                 detail: detail,
               ),
             ),
@@ -41,15 +42,24 @@ void main() {
       );
     }
 
-    testWidgets('shows only the detail in a single-pane layout', (
+    Widget paddingProbe(void Function(EdgeInsets padding) onBuild) {
+      return Builder(
+        builder: (context) {
+          onBuild(MediaQuery.paddingOf(context));
+          return const SizedBox.expand();
+        },
+      );
+    }
+
+    testWidgets('shows only the pane in a single-pane layout', (
       tester,
     ) async {
       await pumpScaffold(tester, size: const Size(400, 800));
 
       expect(find.byKey(railKey), findsNothing);
-      expect(find.byKey(paneKey), findsNothing);
+      expect(find.byKey(detailKey), findsNothing);
       expect(
-        tester.getRect(find.byKey(detailKey)),
+        tester.getRect(find.byKey(paneKey)),
         const Rect.fromLTRB(0, 0, 400, 800),
       );
     });
@@ -72,36 +82,63 @@ void main() {
       );
     });
 
-    testWidgets('removes the safe area on the left of the detail in a '
-        'two-pane layout', (tester) async {
+    testWidgets('removes the safe areas between the panes in a two-pane '
+        'layout', (tester) async {
+      late EdgeInsets panePadding;
       late EdgeInsets detailPadding;
 
       await pumpScaffold(
         tester,
         size: const Size(1280, 800),
-        padding: const EdgeInsets.only(left: 40),
-        detail: Builder(
-          builder: (context) {
-            detailPadding = MediaQuery.paddingOf(context);
-            return const SizedBox.expand();
-          },
-        ),
+        padding: const EdgeInsets.fromLTRB(40, 20, 30, 10),
+        pane: paddingProbe((padding) => panePadding = padding),
+        detail: paddingProbe((padding) => detailPadding = padding),
       );
 
-      expect(detailPadding, EdgeInsets.zero);
+      expect(panePadding, const EdgeInsets.fromLTRB(0, 20, 0, 10));
+      expect(detailPadding, const EdgeInsets.fromLTRB(0, 20, 30, 10));
     });
 
-    testWidgets('keeps the state of the detail when the layout changes', (
+    testWidgets('shows the snack bars of the pane in the pane', (
       tester,
     ) async {
-      final detail = Material(
+      await pumpScaffold(
+        tester,
+        size: const Size(1280, 800),
+        pane: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('pane'))),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+        detail: const Scaffold(),
+      );
+
+      await tester.tap(find.text('show'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        tester.getRect(find.byType(SnackBar)).right,
+        lessThanOrEqualTo(456),
+      );
+    });
+
+    testWidgets('keeps the state of a pane with a global key when the layout '
+        'changes', (tester) async {
+      final pane = Material(
+        key: GlobalKey(),
         child: TextField(controller: TextEditingController()),
       );
 
-      await pumpScaffold(tester, size: const Size(400, 800), detail: detail);
+      await pumpScaffold(tester, size: const Size(400, 800), pane: pane);
       final state = tester.state(find.byType(TextField));
 
-      await pumpScaffold(tester, size: const Size(1280, 800), detail: detail);
+      await pumpScaffold(tester, size: const Size(1280, 800), pane: pane);
 
       expect(find.byKey(railKey), findsOneWidget);
       expect(tester.state(find.byType(TextField)), same(state));

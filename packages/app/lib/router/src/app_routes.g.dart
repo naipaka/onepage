@@ -8,59 +8,69 @@ part of 'app_routes.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$homeRouteData];
+List<RouteBase> get $appRoutes => [$appShellRouteData];
 
-RouteBase get $homeRouteData => GoRouteData.$route(
-  path: '/',
-  hasOverriddenOnExit: false,
-  factory: $HomeRouteData._fromState,
+RouteBase get $appShellRouteData => ShellRouteData.$route(
+  factory: $AppShellRouteDataExtension._fromState,
   routes: [
     GoRouteData.$route(
-      path: 'notifications',
+      path: '/',
       hasOverriddenOnExit: false,
-      factory: $NotificationsRouteData._fromState,
-    ),
-    GoRouteData.$route(
-      path: 'backup',
-      hasOverriddenOnExit: false,
-      factory: $BackupRouteData._fromState,
-    ),
-    GoRouteData.$route(
-      path: 'photo-recovery',
-      hasOverriddenOnExit: false,
-      factory: $PhotoRecoveryRouteData._fromState,
-    ),
-    GoRouteData.$route(
-      path: 'export',
-      hasOverriddenOnExit: false,
-      factory: $ExportRouteData._fromState,
-    ),
-    GoRouteData.$route(
-      path: 'settings',
-      hasOverriddenOnExit: false,
-      factory: $SettingsRouteData._fromState,
+      factory: $HomeRouteData._fromState,
       routes: [
         GoRouteData.$route(
-          path: 'haptic-feedback',
+          path: 'notifications',
           hasOverriddenOnExit: false,
-          factory: $HapticFeedbackRouteData._fromState,
+          factory: $NotificationsRouteData._fromState,
         ),
-      ],
-    ),
-    GoRouteData.$route(
-      path: 'license',
-      hasOverriddenOnExit: false,
-      factory: $LicenseRouteData._fromState,
-      routes: [
         GoRouteData.$route(
-          path: ':packageName',
+          path: 'backup',
           hasOverriddenOnExit: false,
-          factory: $PackageLicenseRouteData._fromState,
+          factory: $BackupRouteData._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'photo-recovery',
+          hasOverriddenOnExit: false,
+          factory: $PhotoRecoveryRouteData._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'export',
+          hasOverriddenOnExit: false,
+          factory: $ExportRouteData._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'settings',
+          hasOverriddenOnExit: false,
+          factory: $SettingsRouteData._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: 'haptic-feedback',
+              hasOverriddenOnExit: false,
+              factory: $HapticFeedbackRouteData._fromState,
+            ),
+          ],
+        ),
+        GoRouteData.$route(
+          path: 'license',
+          hasOverriddenOnExit: false,
+          factory: $LicenseRouteData._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: ':packageName',
+              hasOverriddenOnExit: false,
+              factory: $PackageLicenseRouteData._fromState,
+            ),
+          ],
         ),
       ],
     ),
   ],
 );
+
+extension $AppShellRouteDataExtension on AppShellRouteData {
+  static AppShellRouteData _fromState(GoRouterState state) =>
+      const AppShellRouteData();
+}
 
 mixin $HomeRouteData on GoRouteData {
   static HomeRouteData _fromState(GoRouterState state) => const HomeRouteData();

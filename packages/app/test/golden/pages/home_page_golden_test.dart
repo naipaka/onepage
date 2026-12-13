@@ -159,7 +159,7 @@ void main() {
       final (dbClient, photoStorage) = await _diaries(tester, texts);
       await GoldenTestHelpers.expectGoldenMatches(
         tester,
-        page,
+        DefaultDiaryController(child: page),
         name,
         variant: variant,
         size: size,

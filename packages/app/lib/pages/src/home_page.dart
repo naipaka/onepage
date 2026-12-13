@@ -10,10 +10,8 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:i18n/i18n.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_client/photo_client.dart';
-import 'package:provider_utils/provider_utils.dart';
 import 'package:scroll_calendar/scroll_calendar.dart';
 import 'package:theme/theme.dart';
 import 'package:widgets/widgets.dart';
@@ -21,10 +19,9 @@ import 'package:widgets/widgets.dart';
 import '../../adapters/adapters.dart';
 import '../../app_asset.dart';
 import '../../keys.dart';
-import '../../router/src/app_page.dart';
 import '../../router/src/app_routes.dart';
-import '../../router/src/use_location.dart';
 import '../../widgets/widgets.dart';
+import 'search_diary_dialog.dart';
 
 /// {@template onepage.HomePage}
 /// Home page when the app is opened.
@@ -35,45 +32,19 @@ class HomePage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final haptics = ref.watch(hapticsProvider);
     final inAppReviewer = ref.watch(inAppReviewerProvider);
     final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
-    final isLoadingNotifier = ref.watch(isLoadingProvider.notifier);
 
     // Get the list of dates for the previous month for calendar display.
     final now = useMemoized(() => clock.now());
     // Get the visible date for the calendar.
     final visibleDateState = useMemoized(() => ValueNotifier(now));
 
-    // Create a controller to manage the scroll position of the calendar.
-    final scrollCalendarController = useMemoized(ScrollCalendarController.new);
+    final diaryController = DefaultDiaryController.of(context);
+    final scrollCalendarController = diaryController.scrollCalendarController;
 
     final isSinglePane = AdaptiveLayoutScope.of(context) is SinglePaneLayout;
     final colorScheme = context.colorScheme;
-
-    // Jump to a specified date in the calendar.
-    Future<void> jumpToSpecifiedDate(DateTime? date) async {
-      if (date == null || !context.mounted) {
-        return;
-      }
-
-      isLoadingNotifier.show();
-
-      // Ensure the selected date is loaded before scrolling.
-      await cachedDiariesNotifier.loadThrough(date);
-
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        isLoadingNotifier.hide();
-
-        // Scroll to selected date.
-        await scrollCalendarController.scrollToDate(date);
-
-        // Feedback for successful date selection.
-        haptics.successFeedback();
-
-        await scrollCalendarController.highlightDate(date);
-      });
-    }
 
     Future<void> checkInAppReview() async {
       await switch (inAppReviewer) {
@@ -82,190 +53,130 @@ class HomePage extends HookConsumerWidget {
       };
     }
 
-    Future<void> searchDiary() async {
-      final selectedDate = await _SearchDiaryDialog.show(context);
-      if (!context.mounted || selectedDate == null) {
-        return;
-      }
-      await jumpToSpecifiedDate(selectedDate);
-    }
-
-    return AdaptiveScaffold(
-      rail: NavigationPaneRail(onSearchTap: searchDiary),
-      pane: _CalendarPane(onDateSelected: jumpToSpecifiedDate),
-      detail: Scaffold(
-        key: K.homePage,
-        appBar: AppBar(
-          title: ValueListenableBuilder(
-            valueListenable: visibleDateState,
-            builder: (context, value, child) {
-              return Text(value.yMMMM(context.locale.languageCode));
-            },
-          ),
-          automaticallyImplyLeading: isSinglePane,
-          actions: [
-            if (isSinglePane) ...[
-              HapticIconButton(
-                onPressed: searchDiary,
-                icon: const Icon(Icons.search),
-              ),
-              HapticIconButton(
-                key: K.diaryDatePickerButton,
-                onPressed: () async {
-                  final selectedDate = await _DiaryEntryDatePickerDialog.show(
-                    context,
-                    initialDate: visibleDateState.value,
-                  );
-                  if (!context.mounted || selectedDate == null) {
-                    return;
-                  }
-                  await jumpToSpecifiedDate(selectedDate);
-                },
-                icon: const Icon(Icons.calendar_month_outlined),
-              ),
-            ],
-          ],
-        ),
-        drawer: isSinglePane ? const _Drawer() : null,
-        body: KeyboardToolbar(
-          actions: (scope) {
-            return [
-              // Undo/Redo buttons for text editing.
-              TextHistoryActionButton.undo(scope: scope),
-              TextHistoryActionButton.redo(scope: scope),
-              // Image selection button
-              _ImageSelectionActionButton(scope: scope),
-            ];
+    return Scaffold(
+      key: K.homePage,
+      appBar: AppBar(
+        title: ValueListenableBuilder(
+          valueListenable: visibleDateState,
+          builder: (context, value, child) {
+            return Text(value.yMMMM(context.locale.languageCode));
           },
-          onDismiss: checkInAppReview,
-          child: SafeArea(
-            bottom: false,
-            child: Consumer(
-              builder: (context, ref, child) {
-                final cachedDiaries = ref.watch(cachedDiariesProvider);
-                return cachedDiaries.when(
-                  loading: () => centerLoadingIndicator,
-                  error: (_, _) => Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.error, color: colorScheme.error),
-                        const Gap(8),
-                        BodyLargeText(
-                          context.t.home.loadFailed,
-                          textAlign: TextAlign.center,
-                        ),
-                        const Gap(16),
-                        HapticFilledButton(
-                          onPressed: cachedDiariesNotifier.retry,
-                          child: Text(context.t.home.retry),
-                        ),
-                      ],
-                    ),
-                  ),
-                  data: (diariesWithDates) {
-                    final diaries = diariesWithDates.diaries;
-                    final dates = diariesWithDates.dates;
-                    // Wrapped with [TextFieldTapRegion] to prevent keyboard
-                    // hiding when tapping text fields during scroll.
-                    // By wrapping with [TextFieldTapRegion],
-                    // the TextField's onTapOutside event will not fire.
-                    return TextFieldTapRegion(
-                      child: VerticalScrollCalendar(
-                        key: K.diaryCalendar,
-                        controller: scrollCalendarController,
-                        dates: dates,
-                        loadMoreOlder: cachedDiariesNotifier.loadMoreOlder,
-                        loadMoreNewer: cachedDiariesNotifier.loadMoreNewer,
-                        onVisibleDateChanged: (date) {
-                          visibleDateState.value = date;
-                        },
-                        loadingIndicator: centerLoadingIndicator,
-                        maxContentWidth: 720,
-                        separatorBuilder: (_, date) {
-                          if (date.day != 1) {
-                            return const Gap(32);
-                          }
-                          return const Padding(
-                            padding: EdgeInsets.all(32),
-                            child: DashedDivider(
-                              dashedHeight: 2,
-                              dashedWidth: 2,
-                              dashedSpace: 16,
-                            ),
-                          );
-                        },
-                        dateItemBuilder: (_, date) {
-                          final diary = diaries.firstWhereOrNull(
-                            (e) => DateUtils.isSameDay(e.entry.date, date),
-                          );
-
-                          return _DiaryItem(
-                            scrollCalendarController: scrollCalendarController,
-                            date: date,
-                            diary: diary,
-                          );
-                        },
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
         ),
-      ),
-    );
-  }
-}
-
-/// The calendar in the pane of a divided window.
-class _CalendarPane extends HookConsumerWidget {
-  const new({required this.onDateSelected});
-
-  final ValueChanged<DateTime> onDateSelected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final diariesWithDates = ref.watch(cachedDiariesProvider).value;
-    final cachedDiariesNotifier = ref.watch(cachedDiariesProvider.notifier);
-
-    final today = useMemoized(clock.now);
-    final selectedDate = useState<DateTime?>(null);
-    final location = useLocation();
-
-    final diaries = diariesWithDates?.diaries ?? [];
-
-    final entries = diaries.where((diary) {
-      return diary.entry.content.trim().isNotEmpty;
-    });
-    final entryDates = entries.map((diary) {
-      return diary.entry.date;
-    }).toSet();
-
-    return Offstage(
-      offstage: location != const HomeRouteData().location,
-      child: PaneContent(
-        child: Scaffold(
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            title: Text(context.t.home.calendar),
-          ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: MonthCalendar(
-                initialMonth: today,
-                selectedDate: selectedDate.value,
-                markedDates: entryDates,
-                // Loads the month to mark its diaries.
-                onMonthChanged: cachedDiariesNotifier.loadThrough,
-                onDateSelected: (date) {
-                  selectedDate.value = date;
-                  onDateSelected(date);
-                },
-              ),
+        automaticallyImplyLeading: isSinglePane,
+        actions: [
+          if (isSinglePane) ...[
+            HapticIconButton(
+              onPressed: () async {
+                final selectedDate = await SearchDiaryDialog.show(context);
+                if (!context.mounted || selectedDate == null) {
+                  return;
+                }
+                await diaryController.jumpTo(selectedDate);
+              },
+              icon: const Icon(Icons.search),
             ),
+            HapticIconButton(
+              key: K.diaryDatePickerButton,
+              onPressed: () async {
+                final selectedDate = await _DiaryEntryDatePickerDialog.show(
+                  context,
+                  initialDate: visibleDateState.value,
+                );
+                if (!context.mounted || selectedDate == null) {
+                  return;
+                }
+                await diaryController.jumpTo(selectedDate);
+              },
+              icon: const Icon(Icons.calendar_month_outlined),
+            ),
+          ],
+        ],
+      ),
+      drawer: isSinglePane ? const _Drawer() : null,
+      body: KeyboardToolbar(
+        actions: (scope) {
+          return [
+            // Undo/Redo buttons for text editing.
+            TextHistoryActionButton.undo(scope: scope),
+            TextHistoryActionButton.redo(scope: scope),
+            // Image selection button
+            _ImageSelectionActionButton(scope: scope),
+          ];
+        },
+        onDismiss: checkInAppReview,
+        child: SafeArea(
+          bottom: false,
+          child: Consumer(
+            builder: (context, ref, child) {
+              final cachedDiaries = ref.watch(cachedDiariesProvider);
+              return cachedDiaries.when(
+                loading: () => centerLoadingIndicator,
+                error: (_, _) => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.error, color: colorScheme.error),
+                      const Gap(8),
+                      BodyLargeText(
+                        context.t.home.loadFailed,
+                        textAlign: TextAlign.center,
+                      ),
+                      const Gap(16),
+                      HapticFilledButton(
+                        onPressed: cachedDiariesNotifier.retry,
+                        child: Text(context.t.home.retry),
+                      ),
+                    ],
+                  ),
+                ),
+                data: (diariesWithDates) {
+                  final diaries = diariesWithDates.diaries;
+                  final dates = diariesWithDates.dates;
+                  // Wrapped with [TextFieldTapRegion] to prevent keyboard
+                  // hiding when tapping text fields during scroll.
+                  // By wrapping with [TextFieldTapRegion],
+                  // the TextField's onTapOutside event will not fire.
+                  return TextFieldTapRegion(
+                    child: VerticalScrollCalendar(
+                      key: K.diaryCalendar,
+                      controller: scrollCalendarController,
+                      dates: dates,
+                      loadMoreOlder: cachedDiariesNotifier.loadMoreOlder,
+                      loadMoreNewer: cachedDiariesNotifier.loadMoreNewer,
+                      onVisibleDateChanged: (date) {
+                        visibleDateState.value = date;
+                      },
+                      loadingIndicator: centerLoadingIndicator,
+                      maxContentWidth: 720,
+                      separatorBuilder: (_, date) {
+                        if (date.day != 1) {
+                          return const Gap(32);
+                        }
+                        return const Padding(
+                          padding: EdgeInsets.all(32),
+                          child: DashedDivider(
+                            dashedHeight: 2,
+                            dashedWidth: 2,
+                            dashedSpace: 16,
+                          ),
+                        );
+                      },
+                      dateItemBuilder: (_, date) {
+                        final diary = diaries.firstWhereOrNull(
+                          (e) => DateUtils.isSameDay(e.entry.date, date),
+                        );
+
+                        return _DiaryItem(
+                          scrollCalendarController: scrollCalendarController,
+                          date: date,
+                          diary: diary,
+                        );
+                      },
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ),
       ),
@@ -571,570 +482,6 @@ class _DiaryEntryDatePickerDialog extends ConsumerWidget {
       onMonthChanged: cachedDiariesNotifier.loadThrough,
       cancelLabel: t.home.datePickerCancel,
       confirmLabel: t.home.datePickerConfirm,
-    );
-  }
-}
-
-/// Search dialog for diary entries.
-class _SearchDiaryDialog extends HookConsumerWidget {
-  /// Creates a search dialog.
-  const new();
-
-  /// Shows a search dialog for diary entries and returns the selected date.
-  static Future<DateTime?> show(BuildContext context) async {
-    return showDialog<DateTime?>(
-      context: context,
-      builder: (context) => const _SearchDiaryDialog(),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final diarySearchTerm = ref.watch(diarySearchTermProvider);
-    final diarySearchTermNotifier = ref.watch(
-      diarySearchTermProvider.notifier,
-    );
-
-    final searchController = useTextEditingController(text: diarySearchTerm);
-    final hasText = useListenableSelector(
-      searchController,
-      () => searchController.text.trim().isNotEmpty,
-    );
-    final searchFocusNode = useFocusNode();
-
-    useEffect(() {
-      searchFocusNode.requestFocus();
-      return null;
-    }, []);
-
-    void searchRecentTerm(String term) {
-      searchController.value = TextEditingValue(
-        text: term,
-        selection: TextSelection.collapsed(offset: term.length),
-      );
-      diarySearchTermNotifier.set(term);
-    }
-
-    return Dialog(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _SearchBar(
-              controller: searchController,
-              focusNode: searchFocusNode,
-              onChanged: diarySearchTermNotifier.set,
-            ),
-            const Gap(16),
-            Flexible(
-              child: switch (hasText) {
-                true => const _SearchResultsView(),
-                false => _RecentSearchTermsView(onSelected: searchRecentTerm),
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchBar extends HookConsumerWidget {
-  const new({
-    required this.controller,
-    required this.focusNode,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final void Function(String) onChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isSearching = ref.watch(
-      diarySearchProvider.select((search) => search.isLoading),
-    );
-    final hasText = useListenableSelector(
-      controller,
-      () => controller.text.isNotEmpty,
-    );
-
-    final colorScheme = context.colorScheme;
-
-    return Container(
-      height: 36,
-      decoration: BoxDecoration(
-        color: colorScheme.onSurface.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 8),
-          Icon(
-            Icons.search,
-            color: colorScheme.onSurface.withValues(alpha: 0.6),
-            size: 20,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              decoration: InputDecoration(
-                hintText: context.t.search.searchHint,
-                hintStyle: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontSize: 17,
-                  fontWeight: FontWeight.w400,
-                ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-              textInputAction: TextInputAction.search,
-              onChanged: onChanged,
-            ),
-          ),
-          if (isSearching) ...[
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-            const SizedBox(width: 8),
-          ] else if (hasText) ...[
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () {
-                controller.clear();
-                onChanged('');
-              },
-              child: Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  color: colorScheme.onSurface.withValues(alpha: 0.3),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.clear, color: colorScheme.surface, size: 14),
-              ),
-            ),
-            const SizedBox(width: 8),
-          ] else
-            const SizedBox(width: 8),
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchResultsView extends ConsumerWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final diarySearch = ref.watch(diarySearchProvider);
-
-    // While a new term is searched for, the value is the result of the
-    // previous term.
-    return switch (diarySearch.value) {
-      _ when diarySearch is AsyncError => const Padding(
-        padding: EdgeInsets.all(16),
-        child: _SearchFailedView(),
-      ),
-      null || SearchResult(searchTerm: '') => const _SearchPlaceholder(),
-      SearchResult(diaries: []) => const Padding(
-        padding: EdgeInsets.all(16),
-        child: _NoSearchResultsView(),
-      ),
-      final result => _SearchResultListView(
-        // A new term shows its results from the top.
-        key: ValueKey(result.searchTerm),
-        result: result,
-      ),
-    };
-  }
-}
-
-class _SearchPlaceholder extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(
-          Icons.search,
-          size: 64,
-          color: context.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-        ),
-        const SizedBox(height: 16),
-        BodyLargeText(
-          context.t.search.placeholder,
-          color: context.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-        ),
-      ],
-    );
-  }
-}
-
-class _RecentSearchTermsView extends ConsumerWidget {
-  const new({required this.onSelected});
-
-  final void Function(String term) onSelected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final recentDiarySearchTerms = ref.watch(recentDiarySearchTermsProvider);
-    final recentDiarySearchTermsNotifier = ref.watch(
-      recentDiarySearchTermsProvider.notifier,
-    );
-
-    final t = context.t.search;
-    final colorScheme = context.colorScheme;
-
-    if (recentDiarySearchTerms.isEmpty) {
-      return const _SearchPlaceholder();
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: TitleSmallText(
-                t.recentTitle,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            HapticTextButton(
-              onPressed: recentDiarySearchTermsNotifier.clear,
-              child: Text(t.clearRecent),
-            ),
-          ],
-        ),
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                for (final term in recentDiarySearchTerms)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      Icons.history,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    title: BodyLargeText(term, maxLines: 1),
-                    trailing: IconButton(
-                      tooltip: t.removeRecent,
-                      onPressed: () =>
-                          recentDiarySearchTermsNotifier.remove(term),
-                      icon: Icon(
-                        Icons.close,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    onTap: () => onSelected(term),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _NoSearchResultsView extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    return BodyLargeText(
-      context.t.search.noResults,
-      color: context.colorScheme.onSurfaceVariant,
-    );
-  }
-}
-
-class _SearchFailedView extends ConsumerWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final diarySearchNotifier = ref.watch(diarySearchProvider.notifier);
-
-    final t = context.t.search;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        BodyLargeText(
-          t.failed,
-          color: context.colorScheme.onSurfaceVariant,
-          textAlign: TextAlign.center,
-        ),
-        const Gap(16),
-        HapticTextButton(
-          onPressed: diarySearchNotifier.retry,
-          child: Text(t.retry),
-        ),
-      ],
-    );
-  }
-}
-
-class _SearchResultListView extends HookConsumerWidget {
-  const new({required this.result, super.key});
-
-  final SearchResult result;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tracker = ref.watch(trackerProvider);
-    final diarySearchNotifier = ref.watch(diarySearchProvider.notifier);
-    final recentDiarySearchTermsNotifier = ref.watch(
-      recentDiarySearchTermsProvider.notifier,
-    );
-    final loadMoreFailed = useState(false);
-
-    Future<void> loadMore() async {
-      loadMoreFailed.value = false;
-      try {
-        await diarySearchNotifier.loadMore();
-      } on Object catch (e, stackTrace) {
-        unawaited(tracker.recordError(e, stackTrace));
-        if (context.mounted) {
-          loadMoreFailed.value = true;
-        }
-      }
-    }
-
-    return ScrollEndReachedListener(
-      onEndReached: result.hasMore && !loadMoreFailed.value ? loadMore : null,
-      child: ListView.separated(
-        shrinkWrap: true,
-        itemCount: result.diaries.length + (result.hasMore ? 1 : 0),
-        separatorBuilder: (context, index) => const Gap(8),
-        itemBuilder: (context, index) {
-          if (index == result.diaries.length) {
-            return switch (loadMoreFailed.value) {
-              true => _LoadMoreFailedItem(onRetry: loadMore),
-              false => const _LoadingMoreItem(),
-            };
-          }
-
-          final diary = result.diaries[index];
-          return _SearchResultTile(
-            diary: diary,
-            searchTerm: result.searchTerm,
-            onTap: () async {
-              await recentDiarySearchTermsNotifier.add(result.searchTerm);
-              if (context.mounted) {
-                Navigator.of(context).pop(diary.date);
-              }
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _LoadMoreFailedItem extends StatelessWidget {
-  const new({required this.onRetry});
-
-  final void Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.search;
-    return Column(
-      children: [
-        BodyMediumText(
-          t.loadMoreFailed,
-          color: context.colorScheme.onSurfaceVariant,
-          textAlign: TextAlign.center,
-        ),
-        const Gap(8),
-        HapticTextButton(onPressed: onRetry, child: Text(t.retry)),
-      ],
-    );
-  }
-}
-
-class _LoadingMoreItem extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        color: context.colorScheme.primary,
-      ),
-    );
-  }
-}
-
-class _SearchResultTile extends StatelessWidget {
-  const new({
-    required this.diary,
-    required this.searchTerm,
-    required this.onTap,
-  });
-
-  final DiaryEntry diary;
-  final String searchTerm;
-  final void Function() onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.2)),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              LabelMediumText(
-                DateFormat.yMd(context.locale.languageCode).format(diary.date),
-                color: colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(height: 12),
-              _HighlightedText(text: diary.content, searchTerm: searchTerm),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HighlightedText extends StatelessWidget {
-  const new({required this.text, required this.searchTerm});
-
-  final String text;
-  final String searchTerm;
-
-  @override
-  Widget build(BuildContext context) {
-    if (searchTerm.isEmpty) {
-      return BodyMediumText(text);
-    }
-
-    final colorScheme = context.colorScheme;
-    // Replace newlines with spaces to make search targets more visible.
-    final normalizedText = text
-        .replaceAll('\n', ' ')
-        .replaceAll(RegExp(r'\s+'), ' ');
-    final lowerText = normalizedText.toLowerCase();
-    final lowerSearchTerm = searchTerm.toLowerCase();
-
-    // Find the first occurrence position of the search term.
-    final searchIndex = lowerText.indexOf(lowerSearchTerm);
-    if (searchIndex == -1) {
-      return BodyMediumText(normalizedText);
-    }
-
-    // Extract display text.
-    // Total 60 characters regardless of search word length.
-    const totalDisplayLength = 60;
-    const halfLength = totalDisplayLength ~/ 2;
-    // Simple calculation to ensure the search term is centered.
-    final startIndex = (searchIndex - halfLength).clamp(
-      0,
-      normalizedText.length,
-    );
-    final endIndex = (startIndex + totalDisplayLength).clamp(
-      0,
-      normalizedText.length,
-    );
-    final displayText = normalizedText.substring(startIndex, endIndex);
-
-    // Add ellipsis.
-    final prefix = startIndex > 0 ? '...' : '';
-    final suffix = endIndex < normalizedText.length ? '...' : '';
-
-    // Create spans for highlighting.
-    final spans = <TextSpan>[];
-
-    // Add prefix.
-    if (prefix.isNotEmpty) {
-      spans.add(TextSpan(text: prefix));
-    }
-
-    // Search and highlight all matches within displayText.
-    final lowerDisplayText = displayText.toLowerCase();
-    var currentIndex = 0;
-
-    var matchIndex = lowerDisplayText.indexOf(lowerSearchTerm);
-    while (matchIndex != -1) {
-      // Text before match.
-      if (matchIndex > currentIndex) {
-        spans.add(
-          TextSpan(text: displayText.substring(currentIndex, matchIndex)),
-        );
-      }
-
-      // Highlighted text.
-      final actualMatch = displayText.substring(
-        matchIndex,
-        matchIndex + lowerSearchTerm.length,
-      );
-      spans.add(
-        TextSpan(
-          text: actualMatch,
-          style: TextStyle(
-            backgroundColor: colorScheme.primaryContainer,
-            color: colorScheme.onPrimaryContainer,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
-
-      currentIndex = matchIndex + lowerSearchTerm.length;
-      matchIndex = lowerDisplayText.indexOf(lowerSearchTerm, currentIndex);
-    }
-
-    // Remaining text.
-    if (currentIndex < displayText.length) {
-      spans.add(TextSpan(text: displayText.substring(currentIndex)));
-    }
-
-    // Add suffix.
-    if (suffix.isNotEmpty) {
-      spans.add(TextSpan(text: suffix));
-    }
-
-    return RichText(
-      text: TextSpan(
-        children: spans,
-        style: context.textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurface,
-        ),
-      ),
     );
   }
 }

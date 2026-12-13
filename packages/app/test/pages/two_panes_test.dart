@@ -233,12 +233,29 @@ void main() {
       expect(find.byType(SettingsPage), findsOneWidget);
     });
 
-    testApp('leaves a page of a page at once', (tester) async {
+    testApp('leaves a page of a page at once for another item', (
+      tester,
+    ) async {
       await tapRailItem(tester, 'Settings');
       await tester.tap(find.text('Haptic Feedback'));
       await tester.pumpAndSettle();
 
-      await tapRailItem(tester, 'Calendar');
+      await tapRailItem(tester, 'Notifications');
+
+      expect(find.byType(HapticFeedbackPage), findsNothing);
+      expect(find.byType(SettingsPage), findsNothing);
+      expect(find.byType(NotificationsPage), findsOneWidget);
+    });
+
+    testApp('goes back from a page of a page to the calendar', (
+      tester,
+    ) async {
+      await tapRailItem(tester, 'Settings');
+      await tester.tap(find.text('Haptic Feedback'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(railItem('Calendar'));
+      await tester.pumpAndSettle();
 
       expect(find.byType(HapticFeedbackPage), findsNothing);
       expect(find.byType(SettingsPage), findsNothing);
@@ -271,6 +288,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(Dialog), findsOneWidget);
+    });
+
+    testApp('jumps to the date of a result searched from the rail', (
+      tester,
+    ) async {
+      final date = DateTime(2024, 6, 3);
+      await tester.runAsync(() async {
+        await dbClient.insertDiary(content: 'cafe', date: date);
+      });
+      final dialog = find.byType(Dialog);
+      await tester.tap(railItem('Search'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(of: dialog, matching: find.byType(TextField)),
+        'cafe',
+      );
+      // Waits for the search after typing stops.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(InkWell),
+          matching: find.text('cafe', findRichText: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(dialog, findsNothing);
+      expect(
+        find.byKey(K.diaryTextField(date)).hitTestable(),
+        findsOneWidget,
+      );
     });
 
     testApp('shows no back button on the license page', (tester) async {

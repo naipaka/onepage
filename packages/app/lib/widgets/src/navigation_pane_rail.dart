@@ -6,18 +6,19 @@ import 'package:theme/theme.dart';
 
 import '../../adapters/adapters.dart';
 import '../../app_asset.dart';
+import '../../pages/pages.dart';
 import '../../router/src/app_routes.dart';
-import '../../router/src/use_location.dart';
+import 'diary_controller.dart';
 
 /// {@template onepage.NavigationPaneRail}
 /// The items that switch the pane of a divided window.
 /// {@endtemplate}
-class NavigationPaneRail extends HookConsumerWidget {
+class NavigationPaneRail extends ConsumerWidget {
   /// {@macro onepage.NavigationPaneRail}
-  const new({super.key, required this.onSearchTap});
+  const new({super.key, required this.location});
 
-  /// Called when the search item is tapped.
-  final VoidCallback onSearchTap;
+  /// The location of the page that the app shows, such as `/settings`.
+  final String location;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +27,6 @@ class NavigationPaneRail extends HookConsumerWidget {
         (images) => images.value?.isNotEmpty ?? false,
       ),
     );
-    final location = useLocation();
 
     final t = context.t;
     final colorScheme = context.colorScheme;
@@ -60,7 +60,13 @@ class NavigationPaneRail extends HookConsumerWidget {
                 icon: Icons.search,
                 label: t.home.search,
                 selected: false,
-                onTap: onSearchTap,
+                onTap: () async {
+                  final selectedDate = await SearchDiaryDialog.show(context);
+                  if (!context.mounted || selectedDate == null) {
+                    return;
+                  }
+                  await DefaultDiaryController.of(context).jumpTo(selectedDate);
+                },
               ),
               const Gap(10),
               _RailItem(
