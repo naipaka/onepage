@@ -29,17 +29,13 @@ class NavigationPaneRail extends ConsumerWidget {
     );
 
     final t = context.t;
-    final colorScheme = context.colorScheme;
 
     bool isSelected(String itemLocation) {
       return location == itemLocation || location.startsWith('$itemLocation/');
     }
 
     return Material(
-      color: colorScheme.surface,
-      shape: Border(
-        right: BorderSide(color: colorScheme.onSurface.withValues(alpha: 0.15)),
-      ),
+      type: MaterialType.transparency,
       child: SafeArea(
         right: false,
         child: SingleChildScrollView(

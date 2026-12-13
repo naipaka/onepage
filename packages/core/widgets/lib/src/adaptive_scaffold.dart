@@ -7,8 +7,9 @@ import 'adaptive_layout_scope.dart';
 /// nearest [AdaptiveLayoutScope].
 ///
 /// A [SinglePaneLayout] shows only the pane. A [TwoPaneLayout] shows the three
-/// side by side. The pane has no safe area on its left and right, and shows
-/// its own snack bars. The detail has no safe area on its left.
+/// side by side, with a line on the right of the rail and the pane. The pane
+/// has no safe area on its left and right, and shows its own snack bars. The
+/// detail has no safe area on its left.
 /// {@endtemplate}
 class AdaptiveScaffold extends StatelessWidget {
   /// {@macro widgets.AdaptiveScaffold}
@@ -31,30 +32,23 @@ class AdaptiveScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return switch (AdaptiveLayoutScope.of(context)) {
       SinglePaneLayout() => pane,
       TwoPaneLayout(:final railEnd, :final paneEnd, :final detailStart) =>
         ColoredBox(
-          color: colorScheme.surface,
+          color: Theme.of(context).colorScheme.surface,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(width: railEnd, child: rail),
+              SizedBox(
+                width: railEnd,
+                child: _RightBorder(child: rail),
+              ),
               SizedBox(
                 width: paneEnd - railEnd,
                 child: Semantics(
                   container: true,
-                  child: DecoratedBox(
-                    position: DecorationPosition.foreground,
-                    decoration: BoxDecoration(
-                      border: Border(
-                        right: BorderSide(
-                          color: colorScheme.onSurface.withValues(alpha: 0.15),
-                        ),
-                      ),
-                    ),
+                  child: _RightBorder(
                     child: MediaQuery.removePadding(
                       context: context,
                       removeLeft: true,
@@ -76,5 +70,28 @@ class AdaptiveScaffold extends StatelessWidget {
           ),
         ),
     };
+  }
+}
+
+/// Draws a line on the right of [child].
+class _RightBorder extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border(
+          right: BorderSide(
+            color: colorScheme.onSurface.withValues(alpha: 0.15),
+          ),
+        ),
+      ),
+      child: child,
+    );
   }
 }

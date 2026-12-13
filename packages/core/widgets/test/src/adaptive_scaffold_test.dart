@@ -82,6 +82,33 @@ void main() {
       );
     });
 
+    testWidgets('draws a line on the right of the rail and the pane in a '
+        'two-pane layout', (tester) async {
+      await pumpScaffold(tester, size: const Size(1280, 800));
+
+      Border? borderAbove(Key key) {
+        final box = tester.widget<DecoratedBox>(
+          find
+              .ancestor(
+                of: find.byKey(key),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        return (box.decoration as BoxDecoration).border as Border?;
+      }
+
+      expect(borderAbove(railKey)?.right.width, 1);
+      expect(borderAbove(paneKey)?.right.width, 1);
+      expect(
+        find.ancestor(
+          of: find.byKey(detailKey),
+          matching: find.byType(DecoratedBox),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('removes the safe areas between the panes in a two-pane '
         'layout', (tester) async {
       late EdgeInsets panePadding;
