@@ -146,6 +146,12 @@ class AdaptiveLayoutScope extends StatelessWidget {
       return isHalfOpened && crossesWindow;
     }
 
+    bool hasRoomAround(Rect fold) {
+      final paneFits = fold.left - railEnd >= sizes.minPaneWidth;
+      final detailFits = detailEnd - fold.right >= sizes.minDetailWidth;
+      return paneFits && detailFits;
+    }
+
     final fold = displayFeatures
         .where(isVerticalHalfOpenedFold)
         .map((feature) => feature.bounds)
@@ -154,9 +160,7 @@ class AdaptiveLayoutScope extends StatelessWidget {
     final AdaptiveLayout layout;
     if (size.height < sizes.minHeight) {
       layout = const SinglePaneLayout();
-    } else if (fold != null &&
-        fold.left - railEnd >= sizes.minPaneWidth &&
-        detailEnd - fold.right >= sizes.minDetailWidth) {
+    } else if (fold case final fold? when hasRoomAround(fold)) {
       layout = TwoPaneLayout(
         railEnd: railEnd,
         paneEnd: fold.left,
