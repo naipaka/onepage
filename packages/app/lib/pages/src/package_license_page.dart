@@ -47,26 +47,9 @@ class PackageLicensePage extends ConsumerWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               sliver: switch (licenseParagraphs) {
-                AsyncData(value: final licenses) => SliverMainAxisGroup(
-                  slivers: [
-                    for (final paragraphs in licenses) ...[
-                      const SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.all(18),
-                          child: Divider(),
-                        ),
-                      ),
-                      SliverList.builder(
-                        itemCount: paragraphs.length,
-                        itemBuilder: (context, index) {
-                          return _LicenseParagraph(
-                            paragraph: paragraphs[index],
-                            color: color,
-                          );
-                        },
-                      ),
-                    ],
-                  ],
+                AsyncData(value: final licenses) => _SliverLicenseParagraphs(
+                  licenses: licenses,
+                  color: color,
                 ),
                 AsyncError(:final error) => SliverToBoxAdapter(
                   child: Center(child: BodyMediumText(error.toString())),
@@ -82,6 +65,37 @@ class PackageLicensePage extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The paragraphs of all the licenses in one list, with a line above each
+/// license.
+class _SliverLicenseParagraphs extends StatelessWidget {
+  const new({required this.licenses, required this.color});
+
+  final List<List<LicenseParagraph>> licenses;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final paragraphs = licenses.expand((license) => license.indexed).toList();
+    return SliverList.builder(
+      itemCount: paragraphs.length,
+      itemBuilder: (context, index) {
+        final (indexInLicense, paragraph) = paragraphs[index];
+        final text = _LicenseParagraph(paragraph: paragraph, color: color);
+        if (indexInLicense > 0) {
+          return text;
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Padding(padding: EdgeInsets.all(18), child: Divider()),
+            text,
+          ],
+        );
+      },
     );
   }
 }
