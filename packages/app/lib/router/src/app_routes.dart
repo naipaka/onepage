@@ -103,6 +103,7 @@ abstract class RailDestinationRouteData extends GoRouteData {
       name: state.name ?? state.path,
       arguments: state.uri.queryParameters,
       restorationId: state.pageKey.value,
+      isInPane: AdaptiveLayoutScope.of(context) is TwoPaneLayout,
       child: build(context, state),
     );
   }

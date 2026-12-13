@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:widgets/widgets.dart';
 
 /// {@template onepage.RailDestinationPage}
 /// A page that an item of the rail opens.
 ///
-/// In two panes, the page switches at once with no back button, as the
-/// first page of the pane.
+/// In the pane, the page switches at once with no back button, as the first
+/// page of the pane.
 /// {@endtemplate}
 class RailDestinationPage<T> extends Page<T> {
   /// {@macro onepage.RailDestinationPage}
@@ -14,8 +13,12 @@ class RailDestinationPage<T> extends Page<T> {
     required super.name,
     required super.arguments,
     required super.restorationId,
+    required this.isInPane,
     required this.child,
   });
+
+  /// Whether the page is shown in the pane of two panes.
+  final bool isInPane;
 
   /// The content of the page.
   final Widget child;
@@ -31,44 +34,26 @@ class _RailDestinationRoute<T> extends PageRoute<T>
 
   RailDestinationPage<T> get _page => settings as RailDestinationPage<T>;
 
-  /// Whether the window is divided into two panes.
-  ///
-  /// The navigator depends on the layout from [install] on, and calls
-  /// [changedExternalState] when the layout changes.
-  bool _isTwoPane = false;
-
   @override
   bool get maintainState => true;
 
   @override
   Duration get transitionDuration {
-    return _isTwoPane ? Duration.zero : super.transitionDuration;
+    return _page.isInPane ? Duration.zero : super.transitionDuration;
   }
 
   @override
   Duration get reverseTransitionDuration {
-    return _isTwoPane ? Duration.zero : super.reverseTransitionDuration;
+    return _page.isInPane ? Duration.zero : super.reverseTransitionDuration;
   }
 
   @override
   bool get impliesAppBarDismissal {
-    return !_isTwoPane && super.impliesAppBarDismissal;
+    return !_page.isInPane && super.impliesAppBarDismissal;
   }
 
   @override
-  bool get popGestureEnabled => !_isTwoPane && super.popGestureEnabled;
-
-  @override
-  void install() {
-    _isTwoPane = AdaptiveLayoutScope.of(navigator!.context) is TwoPaneLayout;
-    super.install();
-  }
-
-  @override
-  void changedExternalState() {
-    _isTwoPane = AdaptiveLayoutScope.of(navigator!.context) is TwoPaneLayout;
-    super.changedExternalState();
-  }
+  bool get popGestureEnabled => !_page.isInPane && super.popGestureEnabled;
 
   @override
   Widget buildContent(BuildContext context) => _page.child;
