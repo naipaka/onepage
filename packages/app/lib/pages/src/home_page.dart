@@ -21,7 +21,6 @@ import '../../app_asset.dart';
 import '../../keys.dart';
 import '../../router/src/app_routes.dart';
 import '../../widgets/widgets.dart';
-import 'search_diary_dialog.dart';
 
 /// {@template onepage.HomePage}
 /// Home page when the app is opened.

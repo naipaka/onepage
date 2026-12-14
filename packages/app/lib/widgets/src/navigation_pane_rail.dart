@@ -6,9 +6,9 @@ import 'package:theme/theme.dart';
 
 import '../../adapters/adapters.dart';
 import '../../app_asset.dart';
-import '../../pages/pages.dart';
 import '../../router/src/app_routes.dart';
 import 'diary_controller.dart';
+import 'search_diary_dialog.dart';
 
 /// {@template onepage.NavigationPaneRail}
 /// The items that switch the pane of a divided window.

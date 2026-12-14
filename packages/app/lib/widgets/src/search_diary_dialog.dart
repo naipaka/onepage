@@ -11,7 +11,7 @@ import 'package:theme/theme.dart';
 import 'package:widgets/widgets.dart';
 
 import '../../adapters/adapters.dart';
-import '../../widgets/widgets.dart';
+import 'haptic_button.dart';
 
 /// {@template onepage.SearchDiaryDialog}
 /// Search dialog for diary entries.
