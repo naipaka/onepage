@@ -49,6 +49,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$search$ja search = _Translations$search$ja._(_root);
 	@override late final _Translations$notification$ja notification = _Translations$notification$ja._(_root);
 	@override late final _Translations$export$ja export = _Translations$export$ja._(_root);
+	@override late final _Translations$license$ja license = _Translations$license$ja._(_root);
 }
 
 // Path: initialization
@@ -83,6 +84,8 @@ class _Translations$home$ja implements Translations$home$en {
 	@override String get title => 'Home';
 	@override String get loadFailed => '日記を読み込めませんでした';
 	@override String get retry => '再試行';
+	@override String get calendar => 'Calendar';
+	@override String get search => 'Search';
 	@override String get notifications => 'Notifications';
 	@override String get backup => 'Backup';
 	@override String get export => 'Export';
@@ -222,6 +225,19 @@ class _Translations$export$ja implements Translations$export$en {
 	@override String get month => '月';
 	@override String get comingSoon => '今後追加予定です';
 	@override late final _Translations$export$actions$ja actions = _Translations$export$actions$ja._(_root);
+}
+
+// Path: license
+class _Translations$license$ja implements Translations$license$en {
+	_Translations$license$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'ライセンス';
+	@override String count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
+		other: 'ライセンス: ${count} 件',
+	);
 }
 
 // Path: updateRequest.button
@@ -416,6 +432,8 @@ extension on TranslationsJa {
 			'home.title' => 'Home',
 			'home.loadFailed' => '日記を読み込めませんでした',
 			'home.retry' => '再試行',
+			'home.calendar' => 'Calendar',
+			'home.search' => 'Search',
 			'home.notifications' => 'Notifications',
 			'home.backup' => 'Backup',
 			'home.export' => 'Export',
@@ -520,6 +538,8 @@ extension on TranslationsJa {
 			'export.comingSoon' => '今後追加予定です',
 			'export.actions.exportMonth' => '月別エクスポート',
 			'export.actions.export' => 'エクスポート',
+			'license.title' => 'ライセンス',
+			'license.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: 'ライセンス: ${count} 件', ), 
 			_ => null,
 		};
 	}

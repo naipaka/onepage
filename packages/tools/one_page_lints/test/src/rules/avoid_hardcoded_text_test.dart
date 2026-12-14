@@ -73,6 +73,7 @@ const separator = ' • ';
     await assertNoDiagnostics(r'''
 const channelId = 'diary_reminder';
 const path = 'photo-recovery';
+const pathParameter = ':packageName';
 const url = 'https://example.com/a b';
 const asset = 'assets/icon.png';
 const icon = '@drawable/ic_notification';
