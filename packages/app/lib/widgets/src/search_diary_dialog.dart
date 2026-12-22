@@ -265,11 +265,14 @@ class _RecentSearchTermsView extends ConsumerWidget {
           ],
         ),
         Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                for (final term in recentDiarySearchTerms)
-                  ListTile(
+          child: CustomScrollView(
+            shrinkWrap: true,
+            slivers: [
+              SliverList.builder(
+                itemCount: recentDiarySearchTerms.length,
+                itemBuilder: (context, index) {
+                  final term = recentDiarySearchTerms[index];
+                  return ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
                       Icons.history,
@@ -286,9 +289,10 @@ class _RecentSearchTermsView extends ConsumerWidget {
                       ),
                     ),
                     onTap: () => onSelected(term),
-                  ),
-              ],
-            ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ],
