@@ -5,14 +5,17 @@ import 'src/assists/add_macro_document_comment.dart';
 import 'src/assists/add_macro_template_document_comment.dart';
 import 'src/assists/wrap_with_macro_template_document_comment.dart';
 import 'src/fixes/replace_with_clock_now.dart';
+import 'src/fixes/replace_with_list_builder.dart';
 import 'src/rules/avoid_chained_calls_in_arguments.dart';
 import 'src/rules/avoid_collection_equality_checks.dart';
 import 'src/rules/avoid_consecutive_sliver_to_box_adapter.dart';
+import 'src/rules/avoid_for_in_scrollable_children.dart';
 import 'src/rules/avoid_guards_on_or_patterns.dart';
 import 'src/rules/avoid_hardcoded_color.dart';
 import 'src/rules/avoid_hardcoded_text.dart';
 import 'src/rules/avoid_ignore_comments.dart';
 import 'src/rules/avoid_long_conditions.dart';
+import 'src/rules/avoid_material_localizations.dart';
 import 'src/rules/avoid_optional_parameters_in_immutable_classes.dart';
 import 'src/rules/avoid_ref_invalidate_in_widgets.dart';
 import 'src/rules/avoid_ref_read_in_widgets.dart';
@@ -48,11 +51,13 @@ class OnePageLintsPlugin extends Plugin {
       ..registerLintRule(AvoidChainedCallsInArguments())
       ..registerLintRule(AvoidCollectionEqualityChecks())
       ..registerLintRule(AvoidConsecutiveSliverToBoxAdapter())
+      ..registerLintRule(AvoidForInScrollableChildren())
       ..registerLintRule(AvoidGuardsOnOrPatterns())
       ..registerLintRule(AvoidHardcodedColor())
       ..registerLintRule(AvoidHardcodedText())
       ..registerLintRule(AvoidIgnoreComments())
       ..registerLintRule(AvoidLongConditions())
+      ..registerLintRule(AvoidMaterialLocalizations())
       ..registerLintRule(AvoidOptionalParametersInImmutableClasses())
       ..registerLintRule(AvoidRefInvalidateInWidgets())
       ..registerLintRule(AvoidRefReadInWidgets())
@@ -71,6 +76,10 @@ class OnePageLintsPlugin extends Plugin {
       ..registerLintRule(PreferSpaceBetweenElements())
       ..registerLintRule(PreferToIncludeSliverInName())
       ..registerLintRule(PreferWidgetClass())
+      ..registerFixForRule(
+        AvoidForInScrollableChildren.code,
+        ReplaceWithListBuilder.new,
+      )
       ..registerFixForRule(PreferClockNow.code, ReplaceWithClockNow.new)
       ..registerAssist(AddMacroDocumentComment.new)
       ..registerAssist(AddMacroTemplateDocumentComment.new)

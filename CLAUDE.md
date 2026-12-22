@@ -65,6 +65,7 @@ Detailed package placement, dependency, and DI rules: `.claude/rules/architectur
 - Text that stays the same in every language goes in a `static const` field of a class named `UntranslatedTexts`, with a doc comment that says why.
 - Sample data for checks and screenshots, such as `StubDbClient`, goes in a `stub` folder, which `avoid_hardcoded_text` skips.
 - **ALWAYS** add strings to both `packages/core/i18n/lib/src/i18n/app_ja.yaml` and `app_en.yaml`.
+- Read every text from `context.t`, also where `MaterialLocalizations` has the same text (checked by the `avoid_material_localizations` rule).
 - Access via `context.t.section.key`. Run `fvm dart run melos run slang` after updating YAML files.
 
 ## Assets

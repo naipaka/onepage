@@ -95,17 +95,22 @@ void main() {
   testWidgets('ignores a scrollable nested inside', (tester) async {
     final calls = await pumpListener(
       tester,
-      child: ListView(
-        itemExtent: itemExtent,
-        children: [
-          const SizedBox(
-            height: itemExtent,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Text('nested'),
+      child: CustomScrollView(
+        slivers: [
+          const SliverToBoxAdapter(
+            child: SizedBox(
+              height: itemExtent,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Text('nested'),
+              ),
             ),
           ),
-          for (var i = 0; i < 100; i++) Text('$i'),
+          SliverFixedExtentList.builder(
+            itemExtent: itemExtent,
+            itemCount: 100,
+            itemBuilder: (context, index) => Text('$index'),
+          ),
         ],
       ),
     );
