@@ -1582,10 +1582,10 @@ packages:
     dependency: transitive
     description:
       name: slang
-      sha256: "4dc638afbcbb95392dbad4ae1d89d8fac568a1a9651c0c546a28856d10438698"
+      sha256: b61123cf906837a2b99d0ad330ec7f4da1b64affb729ca5d3752d05cdd24ffc4
       url: "https://pub.dev"
     source: hosted
-    version: "4.19.3"
+    version: "4.19.4"
   slang_flutter:
     dependency: transitive
     description:
