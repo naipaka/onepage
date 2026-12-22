@@ -21,6 +21,8 @@ void main() {
       DateTime? firstDate,
       DateTime? lastDate,
       Set<DateTime> markedDates = const {},
+      List<DateShortcut> shortcuts = const [],
+      double horizontalPadding = 0,
       bool hasOnMonthChanged = true,
     }) {
       testWidgets(
@@ -39,6 +41,8 @@ void main() {
                       firstDate: firstDate,
                       lastDate: lastDate,
                       markedDates: markedDates,
+                      shortcuts: shortcuts,
+                      horizontalPadding: horizontalPadding,
                       onMonthChanged: hasOnMonthChanged ? months.add : null,
                       onDateSelected: dates.add,
                     ),
@@ -231,5 +235,64 @@ void main() {
         expect(dotOf('17'), findsNothing);
       },
     );
+
+    group('shortcuts', () {
+      final shortcuts = [
+        (label: 'Today', date: DateTime(2025, 1, 15)),
+        (label: '1 month ago', date: DateTime(2024, 12, 15)),
+      ];
+
+      testCalendar(
+        'selects the date and shows its month',
+        (tester) async {
+          await tester.tap(find.text('1 month ago'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('December 2024'), findsOneWidget);
+          expect(months, [DateTime(2024, 12)]);
+          expect(dates, [DateTime(2024, 12, 15)]);
+        },
+        shortcuts: shortcuts,
+      );
+
+      testCalendar(
+        'stays on the month of the date',
+        (tester) async {
+          await tester.tap(find.text('Today'));
+          await tester.pumpAndSettle();
+
+          expect(months, isEmpty);
+          expect(dates, [DateTime(2025, 1, 15)]);
+        },
+        shortcuts: shortcuts,
+      );
+
+      testCalendar(
+        'returns to the month of the date that is already selected',
+        (tester) async {
+          await tester.tap(find.byIcon(Icons.chevron_right));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Today'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('January 2025'), findsOneWidget);
+          expect(months, [DateTime(2025, 2), DateTime(2025)]);
+        },
+        selectedDate: DateTime(2025, 1, 15),
+        shortcuts: shortcuts,
+      );
+
+      testCalendar(
+        'starts the row at the padding and scrolls it to the edge',
+        (tester) async {
+          expect(tester.getRect(find.byType(ActionChip).first).left, 16);
+          expect(tester.getRect(find.byType(GridView)).left, 16);
+          expect(tester.getRect(find.byType(GridView)).right, 352);
+          expect(tester.getSize(find.byType(TrailingFade)).width, 368);
+        },
+        shortcuts: shortcuts,
+        horizontalPadding: 16,
+      );
+    });
   });
 }
