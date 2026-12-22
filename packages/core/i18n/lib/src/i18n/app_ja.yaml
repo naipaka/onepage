@@ -21,8 +21,11 @@ home:
   license: "License"
   errorSavingDiary: "日記の保存中にエラーが発生しました"
   errorSavingDiarySolution: "申し訳ありませんが、入力中のテキストをコピーしてからアプリを再起動してください"
-  datePickerCancel: "キャンセル"
-  datePickerConfirm: "決定"
+  dateShortcuts:
+    today: "今日"
+    weekAgo: "1週間前"
+    monthAgo: "1か月前"
+    yearAgo: "1年前"
   photoSelector:
     notice:
       title: "写真の注意点"

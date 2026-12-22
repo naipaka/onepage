@@ -283,6 +283,23 @@ void main() {
       );
     });
 
+    testApp('jumps to the date of a shortcut of the calendar', (tester) async {
+      final shortcut = find.text('1 month ago');
+      await tester.ensureVisible(shortcut);
+      await tester.pumpAndSettle();
+      await tester.tap(shortcut);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: calendar, matching: find.text('December 2024')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(K.diaryTextField(DateTime(2024, 12, 15))).hitTestable(),
+        findsOneWidget,
+      );
+    });
+
     testApp('searches the diary from the rail', (tester) async {
       await tester.tap(railItem('Search'));
       await tester.pumpAndSettle();

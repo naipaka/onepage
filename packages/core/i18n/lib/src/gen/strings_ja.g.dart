@@ -93,8 +93,7 @@ class _Translations$home$ja implements Translations$home$en {
 	@override String get license => 'License';
 	@override String get errorSavingDiary => '日記の保存中にエラーが発生しました';
 	@override String get errorSavingDiarySolution => '申し訳ありませんが、入力中のテキストをコピーしてからアプリを再起動してください';
-	@override String get datePickerCancel => 'キャンセル';
-	@override String get datePickerConfirm => '決定';
+	@override late final _Translations$home$dateShortcuts$ja dateShortcuts = _Translations$home$dateShortcuts$ja._(_root);
 	@override late final _Translations$home$photoSelector$ja photoSelector = _Translations$home$photoSelector$ja._(_root);
 	@override late final _Translations$home$deleteImage$ja deleteImage = _Translations$home$deleteImage$ja._(_root);
 }
@@ -248,6 +247,19 @@ class _Translations$updateRequest$button$ja implements Translations$updateReques
 
 	// Translations
 	@override String get updateNow => '更新する';
+}
+
+// Path: home.dateShortcuts
+class _Translations$home$dateShortcuts$ja implements Translations$home$dateShortcuts$en {
+	_Translations$home$dateShortcuts$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get today => '今日';
+	@override String get weekAgo => '1週間前';
+	@override String get monthAgo => '1か月前';
+	@override String get yearAgo => '1年前';
 }
 
 // Path: home.photoSelector
@@ -441,8 +453,10 @@ extension on TranslationsJa {
 			'home.license' => 'License',
 			'home.errorSavingDiary' => '日記の保存中にエラーが発生しました',
 			'home.errorSavingDiarySolution' => '申し訳ありませんが、入力中のテキストをコピーしてからアプリを再起動してください',
-			'home.datePickerCancel' => 'キャンセル',
-			'home.datePickerConfirm' => '決定',
+			'home.dateShortcuts.today' => '今日',
+			'home.dateShortcuts.weekAgo' => '1週間前',
+			'home.dateShortcuts.monthAgo' => '1か月前',
+			'home.dateShortcuts.yearAgo' => '1年前',
 			'home.photoSelector.notice.title' => '写真の注意点',
 			'home.photoSelector.notice.message' => '• 日付ごとに1枚まで添付できます\n• 機種変更で失われる可能性があります\n• クラウド保存は将来的に対応予定です',
 			'home.photoSelector.notice.confirm' => 'OK',
