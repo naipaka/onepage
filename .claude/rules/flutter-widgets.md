@@ -31,6 +31,12 @@ paths:
 - **Code organization**: No global private functions - use class methods or inline code
 - **NO Widget Variables**: NEVER use `final child = Widget()` - return widgets directly
 
+## Scrollable Lists
+
+- Build the rows of items lazily (checked by the `avoid_for_in_scrollable_children` rule of one_page_lints):
+  - Only rows from the items: `ListView.builder`
+  - Rows from the items and fixed rows: `CustomScrollView` with `SliverList.builder` for the items and `SliverToBoxAdapter` for a fixed row
+
 ## Method Organization in Widgets
 
 - **Build Method Nested Functions**: Write helper functions inside build method, NOT as separate class methods

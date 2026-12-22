@@ -1,11 +1,12 @@
 import 'package:analysis_server_plugin/registry.dart';
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:one_page_lints/main.dart';
+import 'package:one_page_lints/src/rules/avoid_for_in_scrollable_children.dart';
 import 'package:one_page_lints/src/rules/prefer_clock_now.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('the plugin registers the rules, the fix, and the assists', () {
+  test('the plugin registers the rules, the fixes, and the assists', () {
     final registry = _RecordingRegistry();
 
     plugin.register(registry);
@@ -21,11 +22,13 @@ void main() {
         'avoid_chained_calls_in_arguments',
         'avoid_collection_equality_checks',
         'avoid_consecutive_sliver_to_box_adapter',
+        'avoid_for_in_scrollable_children',
         'avoid_guards_on_or_patterns',
         'avoid_hardcoded_color',
         'avoid_hardcoded_text',
         'avoid_ignore_comments',
         'avoid_long_conditions',
+        'avoid_material_localizations',
         'avoid_optional_parameters_in_immutable_classes',
         'avoid_ref_invalidate_in_widgets',
         'avoid_ref_read_in_widgets',
@@ -48,7 +51,7 @@ void main() {
     );
     expect(
       registry.calls(#registerFixForRule).map((arguments) => arguments.first),
-      [PreferClockNow.code],
+      [AvoidForInScrollableChildren.code, PreferClockNow.code],
     );
     expect(registry.calls(#registerAssist), hasLength(3));
   });

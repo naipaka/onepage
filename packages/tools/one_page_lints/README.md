@@ -9,11 +9,13 @@ An analyzer plugin with the lint rules, fixes, and assists of One Page.
 | `avoid_chained_calls_in_arguments` | An argument that chains 3 or more method calls, counting a list or set literal at its start, except an argument of a widget constructor |
 | `avoid_collection_equality_checks` | `==` and `!=` between two collections (`Iterable`, `List`, `Set`, or `Map`) |
 | `avoid_consecutive_sliver_to_box_adapter` | A `SliverToBoxAdapter` that follows another one in a list |
+| `avoid_for_in_scrollable_children` | A `ListView`, a `SliverList`, or a `Column` in a `SingleChildScrollView` whose `children` have a `for` element or a `map` |
 | `avoid_guards_on_or_patterns` | A `when` guard on a logical-or pattern |
 | `avoid_hardcoded_color` | Colors written in code outside a `ColorScheme`, except `Colors.transparent` |
 | `avoid_hardcoded_text` | String literals with text in `lib`, in any language, except values for machines and the documented constants of `UntranslatedTexts` |
 | `avoid_ignore_comments` | `// ignore:` and `// ignore_for_file:` comments |
 | `avoid_long_conditions` | The condition of an `if` and the guard of a `when` with 3 or more `&&` and `||` operators, or with `&&` and `||` mixed without parentheses |
+| `avoid_material_localizations` | `MaterialLocalizations.of` in `lib` |
 | `avoid_optional_parameters_in_immutable_classes` | An optional parameter of a constructor of an `@immutable` class |
 | `avoid_ref_invalidate_in_widgets` | `ref.invalidate` in a widget, and `invalidate` of a `ProviderContainer` in a widget or its state |
 | `avoid_ref_read_in_widgets` | `ref.read` in a widget, and `read` of a `ProviderContainer` in a widget or its state, such as `ProviderScope.containerOf(context).read` |
@@ -37,8 +39,30 @@ An analyzer plugin with the lint rules, fixes, and assists of One Page.
 
 The rules tell generated files by name: `*.g.dart`, `*.steps.dart`, `test_bundle.dart`, `firebase_options_*.dart`, and the files in a `generated` folder.
 
-## Fix and assists
+### Lists that build their rows from items
 
+`avoid_for_in_scrollable_children` reports a list that builds the rows of all the items at once. Change it by the rows it has:
+
+- Only rows from the items: `ListView.builder`.
+- Rows from the items and fixed rows: a `CustomScrollView` with a `SliverList.builder` for the items and a `SliverToBoxAdapter` for a fixed row. The fixed rows scroll together with the items.
+
+```dart
+CustomScrollView(
+  slivers: [
+    const SliverToBoxAdapter(child: Header()),
+    SliverList.builder(
+      itemCount: diaries.length,
+      itemBuilder: (context, index) => DiaryTile(diaries[index]),
+    ),
+  ],
+);
+```
+
+Children written one by one, as on the settings page, are not reported.
+
+## Fixes and assists
+
+- `avoid_for_in_scrollable_children` has a fix that rewrites the list to one of the two forms above. It is offered when the items are a `List` read from a variable or a property, and when the new widgets take every argument of the old ones.
 - `prefer_clock_now` has a fix that replaces the call with `clock.now()` of package:clock.
 - The assists add the `{@template}` and `{@macro}` documentation comments that `.claude/rules/documentation.md` asks for:
   - Add a macro template documentation comment, on the name of a class, an enum, a mixin, an extension type, or a type alias.
@@ -65,4 +89,4 @@ The tests use test_reflective_loader, which needs dart:mirrors, so run them with
 
 ## License
 
-The lint rules, the fix, and the assists are based on altive_lints_plugin. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for its license.
+The lint rules, the fixes, and the assists are based on altive_lints_plugin. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for its license.

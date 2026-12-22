@@ -89,20 +89,57 @@ class MediaQueryData {
   MediaQueryData copyWith() => this;
 }
 ''');
+    newFile('${lib.path}/src/material/material_localizations.dart', '''
+import 'package:flutter/widgets.dart';
+
+abstract class MaterialLocalizations {
+  static MaterialLocalizations of(BuildContext context) => throw 0;
+
+  String get licensesPageTitle;
+}
+''');
+    _insertAfter(
+      lib.getFile('material.dart'),
+      "export 'src/material/colors.dart';",
+      "export 'src/material/material_localizations.dart';",
+    );
     newFile('${lib.path}/src/widgets/extra_widgets.dart', '''
+import 'package:flutter/painting.dart';
+import 'package:flutter/rendering.dart';
+
 import 'framework.dart';
 import 'scroll_view.dart';
 
 abstract class BoxScrollView extends ScrollView {
-  const BoxScrollView({super.key, super.shrinkWrap});
+  const BoxScrollView({
+    super.key,
+    super.scrollDirection,
+    super.shrinkWrap,
+    EdgeInsetsGeometry? padding,
+  });
 }
 
 class ListView extends BoxScrollView {
   const ListView({
     super.key,
+    super.scrollDirection,
     super.shrinkWrap,
+    super.padding,
+    double? itemExtent,
     List<Widget> children = const <Widget>[],
   });
+}
+
+class SingleChildScrollView extends StatelessWidget {
+  const SingleChildScrollView({
+    super.key,
+    Axis scrollDirection = Axis.vertical,
+    EdgeInsetsGeometry? padding,
+    Widget? child,
+  });
+
+  @override
+  Widget build(BuildContext context) => throw 0;
 }
 
 class GridView extends BoxScrollView {
