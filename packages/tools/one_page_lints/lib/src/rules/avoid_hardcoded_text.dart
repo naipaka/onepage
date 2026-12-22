@@ -25,8 +25,9 @@ import '../types.dart';
 ///   `MethodChannel`, the `fromEnvironment` constructors, and the SQL of
 ///   drift and sqlite3.
 /// - URLs, paths, and file names.
-/// - Identifiers, such as `'diary_reminder'` or `'photo-recovery'`, except
-///   when they are passed straight to a `String` parameter of a widget.
+/// - Identifiers, such as `'diary_reminder'` or `'photo-recovery'`, and
+///   path parameters, such as `':packageName'`, except when they are passed
+///   straight to a `String` parameter of a widget.
 /// - The `static const` fields of a class named `UntranslatedTexts`, for text
 ///   that stays the same in every language. Each field needs a documentation
 ///   comment that says why.
@@ -90,9 +91,9 @@ class _Visitor extends SimpleAstVisitor<void> {
   /// A path or a file name: no spaces, and a slash or an extension.
   static final _path = RegExp(r'^\S*(/\S*|\.[A-Za-z0-9]+)$');
 
-  /// An identifier: a lowercase letter, then letters, digits, `_`, `.`, or
-  /// `-`.
-  static final _identifier = RegExp(r'^[a-z][A-Za-z0-9_.\-]*$');
+  /// An identifier or a path parameter: an optional `:`, a lowercase letter,
+  /// then letters, digits, `_`, `.`, or `-`.
+  static final _identifier = RegExp(r'^:?[a-z][A-Za-z0-9_.\-]*$');
 
   @override
   void visitSimpleStringLiteral(SimpleStringLiteral node) {

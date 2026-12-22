@@ -4,6 +4,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepage/adapters/adapters.dart';
 import 'package:onepage/pages/pages.dart';
+import 'package:onepage/widgets/widgets.dart';
 
 import '../../utils/fake_initialization.dart';
 import '../golden_fakes.dart';
@@ -35,7 +36,11 @@ void main() {
       ) async {
         await GoldenTestHelpers.expectGoldenMatches(
           tester,
-          InitializationPage(onInitialized: (_) => const HomePage()),
+          InitializationPage(
+            onInitialized: (_) => const DefaultDiaryController(
+              child: HomePage(),
+            ),
+          ),
           'initialization_page_update_request',
           variant: variant,
           overrides: [
