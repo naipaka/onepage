@@ -9,7 +9,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  analysis_server_plugin: ^0.3.26
+  analysis_server_plugin: ^0.3.27
   analyzer: ^14.7.0
   analyzer_plugin: ^0.14.20
   yaml: ^3.1.4

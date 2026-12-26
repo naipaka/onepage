@@ -20,7 +20,7 @@ dependencies:
   collection: ^1.19.1
   configurator:
     path: ../core/configurator/
-  cupertino_ui: ^1.1.7
+  cupertino_ui: ^1.1.8
   db_client:
     path: ../core/db_client/
   device_photos:
