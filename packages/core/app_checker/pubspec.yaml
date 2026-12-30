@@ -8,7 +8,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  firebase_app_check: ^0.5.2
+  firebase_app_check: ^0.5.3
   flutter:
     sdk: flutter
   meta: ^1.19.0

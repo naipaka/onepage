@@ -13,7 +13,7 @@ executables:
 
 dependencies:
   args: ^2.7.0
-  dart_jsonwebtoken: ^3.4.1
+  dart_jsonwebtoken: ^3.4.2
   googleapis: ^19.0.0
   googleapis_auth: ^2.4.0
   http: ^1.6.0
