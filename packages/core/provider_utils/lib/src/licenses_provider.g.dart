@@ -121,7 +121,7 @@ final class LicenseParagraphsProvider
   }
 }
 
-String _$licenseParagraphsHash() => r'ea43a6c89015438848fa50db0673183efed03031';
+String _$licenseParagraphsHash() => r'46f5c26ad0e8fab6b4b1b83659d31a0c57e04c8c';
 
 /// The paragraphs of each license of [package].
 ///
