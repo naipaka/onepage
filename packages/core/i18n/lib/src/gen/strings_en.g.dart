@@ -133,12 +133,7 @@ class Translations$home$en {
 	/// en: 'We apologize, but please copy your text and restart the app'
 	String get errorSavingDiarySolution => 'We apologize, but please copy your text and restart the app';
 
-	/// en: 'Cancel'
-	String get datePickerCancel => 'Cancel';
-
-	/// en: 'OK'
-	String get datePickerConfirm => 'OK';
-
+	late final Translations$home$dateShortcuts$en dateShortcuts = Translations$home$dateShortcuts$en._(_root);
 	late final Translations$home$photoSelector$en photoSelector = Translations$home$photoSelector$en._(_root);
 	late final Translations$home$deleteImage$en deleteImage = Translations$home$deleteImage$en._(_root);
 }
@@ -429,6 +424,27 @@ class Translations$updateRequest$button$en {
 	String get updateNow => 'Update Now';
 }
 
+// Path: home.dateShortcuts
+class Translations$home$dateShortcuts$en {
+	Translations$home$dateShortcuts$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Today'
+	String get today => 'Today';
+
+	/// en: '1 week ago'
+	String get weekAgo => '1 week ago';
+
+	/// en: '1 month ago'
+	String get monthAgo => '1 month ago';
+
+	/// en: '1 year ago'
+	String get yearAgo => '1 year ago';
+}
+
 // Path: home.photoSelector
 class Translations$home$photoSelector$en {
 	Translations$home$photoSelector$en._(this._root);
@@ -691,8 +707,10 @@ extension on Translations {
 			'home.license' => 'License',
 			'home.errorSavingDiary' => 'An error occurred while saving your diary',
 			'home.errorSavingDiarySolution' => 'We apologize, but please copy your text and restart the app',
-			'home.datePickerCancel' => 'Cancel',
-			'home.datePickerConfirm' => 'OK',
+			'home.dateShortcuts.today' => 'Today',
+			'home.dateShortcuts.weekAgo' => '1 week ago',
+			'home.dateShortcuts.monthAgo' => '1 month ago',
+			'home.dateShortcuts.yearAgo' => '1 year ago',
 			'home.photoSelector.notice.title' => 'Important Notes about Photos',
 			'home.photoSelector.notice.message' => '• One photo per date\n• May not transfer when switching devices\n• Cloud backup planned for the future',
 			'home.photoSelector.notice.confirm' => 'OK',

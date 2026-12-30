@@ -477,10 +477,9 @@ class _DiaryEntryDatePickerDialog extends ConsumerWidget {
     return CalendarDatePickerDialog(
       initialDate: initialDate,
       markedDates: entryDates,
+      shortcuts: clock.now().shortcuts(context.t),
       // Loads the month to mark its diaries.
       onMonthChanged: cachedDiariesNotifier.loadThrough,
-      cancelLabel: t.home.datePickerCancel,
-      confirmLabel: t.home.datePickerConfirm,
     );
   }
 }

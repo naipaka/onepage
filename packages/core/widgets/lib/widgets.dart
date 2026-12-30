@@ -12,3 +12,4 @@ export 'src/scroll_end_reached_listener.dart';
 export 'src/snack_bar.dart';
 export 'src/text_history_action_button.dart';
 export 'src/toast.dart';
+export 'src/trailing_fade.dart';

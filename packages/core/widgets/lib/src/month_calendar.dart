@@ -2,11 +2,17 @@ import 'package:clock/clock.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'trailing_fade.dart';
+
+/// A date that a calendar offers with a label, such as today.
+typedef DateShortcut = ({String label, DateTime date});
+
 /// {@template widgets.MonthCalendar}
 /// A calendar of one month, which moves to another month with the arrows or a
 /// horizontal swipe.
 ///
-/// Dates can be marked with dots.
+/// Dates can be marked with dots. The shortcuts above the days select a date at
+/// once and show its month.
 /// {@endtemplate}
 class MonthCalendar extends StatefulWidget {
   /// {@macro widgets.MonthCalendar}
@@ -17,6 +23,8 @@ class MonthCalendar extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     required this.markedDates,
+    required this.shortcuts,
+    this.horizontalPadding = 0,
     this.onMonthChanged,
     required this.onDateSelected,
   });
@@ -36,11 +44,18 @@ class MonthCalendar extends StatefulWidget {
   /// Dates that should be marked with indicators
   final Set<DateTime> markedDates;
 
+  /// The dates to select with one tap, in a row that scrolls horizontally.
+  final List<DateShortcut> shortcuts;
+
+  /// The space on the left and the right of the calendar, which the row of
+  /// [shortcuts] scrolls through.
+  final double horizontalPadding;
+
   /// Callback when user navigates to a different month
   /// (returns the 1st day of the month)
   final void Function(DateTime month)? onMonthChanged;
 
-  /// Called with the date that the user taps.
+  /// Called with the date that the user taps, or the date of the shortcut.
   final ValueChanged<DateTime> onDateSelected;
 
   @override
@@ -81,6 +96,18 @@ class _MonthCalendarState extends State<MonthCalendar> {
     );
   }
 
+  /// Shows the month of the date of [shortcut] and selects the date
+  void _selectShortcut(DateShortcut shortcut) {
+    final month = DateTime(shortcut.date.year, shortcut.date.month);
+    if (month != _displayDate) {
+      setState(() {
+        _displayDate = month;
+      });
+      widget.onMonthChanged?.call(month);
+    }
+    widget.onDateSelected(shortcut.date);
+  }
+
   /// Get weekday labels using intl
   List<String> _getWeekdayLabels(BuildContext context) {
     final locale = Localizations.localeOf(context);
@@ -98,72 +125,108 @@ class _MonthCalendarState extends State<MonthCalendar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final padding = EdgeInsets.symmetric(horizontal: widget.horizontalPadding);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: _previousMonth,
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Expanded(
-              child: Text(
-                DateFormat.yMMMM(
-                  Localizations.localeOf(context).toString(),
-                ).format(_displayDate),
-                style: theme.textTheme.titleLarge,
-                textAlign: TextAlign.center,
+        Padding(
+          padding: padding,
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: _previousMonth,
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Expanded(
+                child: Text(
+                  DateFormat.yMMMM(
+                    Localizations.localeOf(context).toString(),
+                  ).format(_displayDate),
+                  style: theme.textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              IconButton(
+                onPressed: _nextMonth,
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          width: double.infinity,
+          child: TrailingFade(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: padding,
+              child: Row(
+                spacing: 8,
+                children: [
+                  for (final shortcut in widget.shortcuts)
+                    ActionChip(
+                      label: Text(shortcut.label),
+                      labelStyle: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      backgroundColor: colorScheme.surface,
+                      side: BorderSide(
+                        color: colorScheme.onSurface.withValues(alpha: 0.3),
+                      ),
+                      onPressed: () => _selectShortcut(shortcut),
+                    ),
+                ],
               ),
             ),
-            IconButton(
-              onPressed: _nextMonth,
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+          ),
         ),
-        const SizedBox(height: 8),
         // Weekday header
-        Row(
-          children: _getWeekdayLabels(context)
-              .map(
-                (day) => Expanded(
-                  child: Text(
-                    day,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+        Padding(
+          padding: padding,
+          child: Row(
+            children: _getWeekdayLabels(context)
+                .map(
+                  (day) => Expanded(
+                    child: Text(
+                      day,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
-              )
-              .toList(),
+                )
+                .toList(),
+          ),
         ),
         const SizedBox(height: 16),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          // Use GestureDetector instead of PageView for swipe functionality
-          // because PageView forces all pages to have the same height,
-          // preventing dynamic height changes based on calendar content.
-          child: GestureDetector(
-            onHorizontalDragEnd: (details) {
-              if (details.primaryVelocity! > 0) {
-                // Swipe right - previous month
-                _previousMonth();
-              } else if (details.primaryVelocity! < 0) {
-                // Swipe left - next month
-                _nextMonth();
-              }
-            },
-            child: _CalendarGrid(
-              displayDate: _displayDate,
-              selectedDate: widget.selectedDate,
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              markedDates: widget.markedDates,
-              onDateSelected: widget.onDateSelected,
+        Padding(
+          padding: padding,
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            // Use GestureDetector instead of PageView for swipe functionality
+            // because PageView forces all pages to have the same height,
+            // preventing dynamic height changes based on calendar content.
+            child: GestureDetector(
+              onHorizontalDragEnd: (details) {
+                if (details.primaryVelocity! > 0) {
+                  // Swipe right - previous month
+                  _previousMonth();
+                } else if (details.primaryVelocity! < 0) {
+                  // Swipe left - next month
+                  _nextMonth();
+                }
+              },
+              child: _CalendarGrid(
+                displayDate: _displayDate,
+                selectedDate: widget.selectedDate,
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                markedDates: widget.markedDates,
+                onDateSelected: widget.onDateSelected,
+              ),
             ),
           ),
         ),

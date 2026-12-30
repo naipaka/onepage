@@ -219,7 +219,6 @@ void main() {
             matching: find.text('$day'),
           ),
         );
-        await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
       }
 
@@ -240,6 +239,18 @@ void main() {
           expectOnScreen(tester, target);
         });
       }
+
+      testWidgets('moves to the date of a shortcut', (tester) async {
+        await pumpHome(tester);
+        final now = clock.now();
+        await tester.tap(find.byKey(K.diaryDatePickerButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('1 week ago'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expectOnScreen(tester, DateTime(now.year, now.month, now.day - 7));
+      });
     });
 
     group('search', () {

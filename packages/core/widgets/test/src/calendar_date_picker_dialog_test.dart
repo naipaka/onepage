@@ -31,9 +31,10 @@ void main() {
                   builder: (_) => CalendarDatePickerDialog(
                     initialDate: DateTime(2025, 1, 10),
                     markedDates: const {},
+                    shortcuts: [
+                      (label: 'Last year', date: DateTime(2024, 1, 15)),
+                    ],
                     onMonthChanged: onMonthChanged,
-                    cancelLabel: 'Cancel',
-                    confirmLabel: 'OK',
                   ),
                 );
                 closed = true;
@@ -47,34 +48,36 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('returns the initial date when no date is tapped', (
-      tester,
-    ) async {
+    testWidgets('selects the initial date', (tester) async {
       await showDatePickerDialog(tester);
-      await tester.tap(find.text('OK'));
+
+      final calendar = tester.widget<MonthCalendar>(find.byType(MonthCalendar));
+      expect(calendar.selectedDate, DateTime(2025, 1, 10));
+    });
+
+    testWidgets('closes with the tapped date', (tester) async {
+      await showDatePickerDialog(tester);
+      await tester.tap(find.text('20'));
       await tester.pumpAndSettle();
 
       expect(closed, isTrue);
-      expect(result, DateTime(2025, 1, 10));
-    });
-
-    testWidgets('returns the tapped date', (tester) async {
-      await showDatePickerDialog(tester);
-      await tester.tap(find.text('20'));
-      await tester.pumpAndSettle();
-      expect(closed, isFalse);
-
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-
       expect(result, DateTime(2025, 1, 20));
     });
 
-    testWidgets('returns no date when it is canceled', (tester) async {
+    testWidgets('closes with the date of the tapped shortcut', (tester) async {
       await showDatePickerDialog(tester);
-      await tester.tap(find.text('20'));
+      await tester.tap(find.text('Last year'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel'));
+
+      expect(closed, isTrue);
+      expect(result, DateTime(2024, 1, 15));
+    });
+
+    testWidgets('closes with no date when the outside is tapped', (
+      tester,
+    ) async {
+      await showDatePickerDialog(tester);
+      await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
       expect(closed, isTrue);
@@ -90,10 +93,10 @@ void main() {
       expect(months, [DateTime(2025, 2)]);
     });
 
-    testWidgets('is at most 400 wide', (tester) async {
+    testWidgets('shows days in at most 400 of width', (tester) async {
       await showDatePickerDialog(tester);
 
-      expect(tester.getSize(find.byType(MonthCalendar)).width, 400);
+      expect(tester.getSize(find.byType(GridView)).width, 400);
     });
 
     testWidgets('fits in a narrow window', (tester) async {

@@ -41,11 +41,12 @@ class CalendarPage extends HookConsumerWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: MonthCalendar(
             initialMonth: today,
             selectedDate: selectedDate.value,
             markedDates: entryDates,
+            shortcuts: clock.now().shortcuts(context.t),
+            horizontalPadding: 16,
             // Loads the month to mark its diaries.
             onMonthChanged: cachedDiariesNotifier.loadThrough,
             onDateSelected: (date) async {

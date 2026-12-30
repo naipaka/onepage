@@ -5,10 +5,11 @@ import 'month_calendar.dart';
 /// {@template calendar_date_picker_dialog}
 /// A calendar dialog widget for date selection.
 ///
-/// Displays a monthly calendar view where users can select dates.
+/// Displays a monthly calendar view. Tapping a date or a shortcut closes the
+/// dialog with the date.
 /// Special dates can be marked with dot indicators.
 /// {@endtemplate}
-class CalendarDatePickerDialog extends StatefulWidget {
+class CalendarDatePickerDialog extends StatelessWidget {
   /// {@macro calendar_date_picker_dialog}
   const new({
     super.key,
@@ -16,9 +17,8 @@ class CalendarDatePickerDialog extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     required this.markedDates,
+    required this.shortcuts,
     this.onMonthChanged,
-    required this.cancelLabel,
-    required this.confirmLabel,
   });
 
   /// Initial selected date
@@ -33,36 +33,12 @@ class CalendarDatePickerDialog extends StatefulWidget {
   /// Dates that should be marked with indicators
   final Set<DateTime> markedDates;
 
+  /// The dates to select with one tap.
+  final List<DateShortcut> shortcuts;
+
   /// Callback when user navigates to a different month
   /// (returns the 1st day of the month)
   final void Function(DateTime month)? onMonthChanged;
-
-  /// Label for cancel button
-  final String cancelLabel;
-
-  /// Label for confirm button
-  final String confirmLabel;
-
-  @override
-  State<CalendarDatePickerDialog> createState() =>
-      _CalendarDatePickerDialogState();
-}
-
-class _CalendarDatePickerDialogState extends State<CalendarDatePickerDialog> {
-  late DateTime _selectedDate;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedDate = widget.initialDate;
-  }
-
-  /// Select a date
-  void _selectDate(DateTime date) {
-    setState(() {
-      _selectedDate = date;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,31 +46,24 @@ class _CalendarDatePickerDialogState extends State<CalendarDatePickerDialog> {
 
     // Calculate responsive width with maximum constraint
     final maxWidth = screenSize.width * 0.9;
-    final dialogWidth = maxWidth > 400 ? 400.0 : maxWidth;
+    final calendarWidth = maxWidth > 400 ? 400.0 : maxWidth;
+    const horizontalPadding = 16.0;
     return AlertDialog(
-      contentPadding: const EdgeInsets.all(24),
+      contentPadding: const EdgeInsets.only(top: 20, bottom: 16),
       content: SizedBox(
-        width: dialogWidth,
+        width: calendarWidth + horizontalPadding * 2,
         child: MonthCalendar(
-          initialMonth: widget.initialDate,
-          selectedDate: _selectedDate,
-          firstDate: widget.firstDate,
-          lastDate: widget.lastDate,
-          markedDates: widget.markedDates,
-          onMonthChanged: widget.onMonthChanged,
-          onDateSelected: _selectDate,
+          initialMonth: initialDate,
+          selectedDate: initialDate,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          markedDates: markedDates,
+          shortcuts: shortcuts,
+          horizontalPadding: horizontalPadding,
+          onMonthChanged: onMonthChanged,
+          onDateSelected: (date) => Navigator.of(context).pop(date),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(widget.cancelLabel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(_selectedDate),
-          child: Text(widget.confirmLabel),
-        ),
-      ],
     );
   }
 }

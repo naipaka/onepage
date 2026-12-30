@@ -21,8 +21,11 @@ home:
   license: "License"
   errorSavingDiary: "An error occurred while saving your diary"
   errorSavingDiarySolution: "We apologize, but please copy your text and restart the app"
-  datePickerCancel: "Cancel"
-  datePickerConfirm: "OK"
+  dateShortcuts:
+    today: "Today"
+    weekAgo: "1 week ago"
+    monthAgo: "1 month ago"
+    yearAgo: "1 year ago"
   photoSelector:
     notice:
       title: "Important Notes about Photos"
