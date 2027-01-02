@@ -16,11 +16,11 @@ dependencies:
   file_picker: ^13.4.1
   flutter:
     sdk: flutter
-  gap: ^3.1.0
+  gap: ^3.1.1
   intl: ^0.20.3
   package_info_plus: ^10.2.2
   path: ^1.9.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   photo_storage:
     path: ../../core/photo_storage/
   share_plus: ^13.3.1

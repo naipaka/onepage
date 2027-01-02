@@ -14,7 +14,7 @@ dependencies:
   native_image_compressor:
     path: ../native_image_compressor
   path: ^1.9.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   uuid: ^4.6.0
 
 dev_dependencies:
